@@ -89,7 +89,9 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   assert.equal(t.periods.length,2);assert.equal((await (await get('/refill-tokens?since='+encodeURIComponent(t.periods[1].since))).json()).report.rows[0].output_tokens,1);
   assert.equal((await (await get('/windows')).json()).windows[0].status,'wall-ahead');
   assert.equal((await get('/dashboard',{})).status,403);assert.equal((await get('/missing')).status,404);
-  const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767|Codex/);
+  const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767/);
+  // Only the combined-hours line, in the wrapper's own script, may name Codex.
+  assert.doesNotMatch(html.replace(/<div id="claude-windows"[\s\S]*?<\/script>/,''),/Codex/);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
   assert.ok(html.includes(scopeNote));for(const text of ['This Mac only · All time','This Mac only · All projects','per refill · This Mac only'])assert.ok(html.includes(text),text);
   for(const text of ['awaiting update','will reassess your plan','check is needed'])assert.ok(!html.includes(text),text);

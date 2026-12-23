@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DEFAULT_SETTINGS,createSettingsStore,validateSettings,resolvedTimeZone} from '../bin/steward-settings.mjs';
 import {createProjectMetricsReader} from '../bin/project-metrics.mjs';
+import {combineHours,readCodexDashboard} from './combined-hours.mjs';
 import {readCloudReports,withCloudReports,cloudCoverage} from './claude-cloud.mjs';
 import {readProjectIcons} from '../bin/project-icons.mjs';
 import {exportDashboardPdf} from '../bin/dashboard-pdf.mjs';
@@ -18,7 +19,7 @@ import {rateSource} from './claude-cost.mjs';
 // Cloud chats leave no history here, so every count below the limits omits them.
 export const scopeNote='Projects, costs and time count only Claude Code chats saved on this Mac. Cloud chats are not included.';
 // The strip is part of the wrapper page, so the shared layout is untouched.
-const strip=`<div id="claude-windows" role="status" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></div><p id="claude-scope" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)">${scopeNote}</p><script>
+const strip=`<div id="claude-windows" role="status" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></div><p id="claude-scope" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)">${scopeNote}</p><p id="combined-hours" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></p><script>
 (()=>{const box=document.getElementById('claude-windows');const time=s=>new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const text=w=>{const name=w.label.replace(/ limit$/i,'')+' limit';
  if(w.status==='blocked')return name+' reached. Work can resume at '+time(w.resetsAt)+'.';
@@ -32,6 +33,12 @@ async function update(){try{const r=await fetch('/windows');if(!r.ok)return;cons
  const rows=body.windows.filter(w=>w.status!=='unavailable');
  const next=rows.map(w=>{const p=document.createElement('p'),loud=w.status==='blocked'||w.status==='wall-ahead';p.style.cssText='margin:0 0 4px'+(loud?';padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px;'+(w.status==='blocked'?'background:#a32d2d;color:#fff':'background:#fac775;color:#412402'):'');p.textContent=(loud?'⚠ ':'')+text(w);return p;});
  if(next.map(p=>p.textContent).join()!==[...box.children].map(p=>p.textContent).join())box.replaceChildren(...next);}catch{}}
+const hours=n=>n.toLocaleString(undefined,{maximumFractionDigits:2})+' h';
+const missing={codex:'the Codex dashboard is not available',claude:'Claude activity is not available','matching-days':'the two dashboards do not cover the same days'};
+async function updateHours(){const p=document.getElementById('combined-hours');try{const r=await fetch('/combined-hours');if(!r.ok)throw Error();const h=await r.json();
+ p.textContent=h.status==='ok'?'Your estimated hours, Codex and Claude combined: '+hours(h.today.combined)+' today, '+(h.incomplete?'at least ':'')+hours(h.week.combined)+' over the last 7 full days ('+hours(h.week.codex)+' Codex, '+hours(h.week.claude)+' Claude, '+hours(h.week.both)+' of it on both at once).':'Combined hours: '+(missing[h.missing]||'not available')+'.';
+}catch{p.textContent='Combined hours: not available.';}}
+updateHours();setInterval(updateHours,900000);
 update();setInterval(update,60000);})();
 </script>`;
 // Replacement text containing $ must come from a function, or $& is expanded.
@@ -52,7 +59,7 @@ export function claudePage(html,origin,cloud=false){
   .replace('<body>',()=>'<body>'+strip);
 }
 
-export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date()}={}){
+export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date(),codexOrigin='http://127.0.0.1:8767'}={}){
  const host='127.0.0.1',paths=storePaths(base);
  await mkdir(paths.state,{recursive:true});
  const archive=createClaudeArchive(paths.archive,root?{root}:{}),reports=()=>readCloudReports(paths.data),refresh=async()=>withCloudReports(await archive({now:now()}),await reports()),settings=createSettingsStore(join(paths.state,'settings.json'),structuredClone(DEFAULT_SETTINGS));
@@ -103,6 +110,10 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
     const records=await refresh(),snapshot=claudeDashboard(records,await evidence(),await settings.read(),now()),inventory=claudeInventory(records);
     await metrics(snapshot.conversation,[],inventory);
     json(200,{...snapshot,projectIcons:await readProjectIcons(inventory)});return;
+   }
+   if(url.pathname==='/combined-hours'){
+    const [codex,records]=await Promise.all([readCodexDashboard(codexOrigin),refresh()]);
+    json(200,combineHours(codex,claudeDashboard(records,await evidence(),await settings.read(),now())));return;
    }
    if(url.pathname==='/refill-tokens'){json(200,claudeTokenReport(await refresh(),await evidence(),url.searchParams.get('since')||undefined,now()));return;}
    res.writeHead(404).end();

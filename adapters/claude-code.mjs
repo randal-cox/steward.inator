@@ -23,6 +23,8 @@ import {responseCost,rateSource,rateVersion} from './claude-cost.mjs';
 
 export const adapterVersion=1;
 const recordVersion=1;
+// Raise when a scan learns something new, so unchanged histories are read again.
+const scanVersion=2;
 export const defaultRoot=()=>join(process.env.CLAUDE_CONFIG_DIR||join(homedir(),'.claude'),'projects');
 const count=x=>Number.isFinite(x)&&x>=0?x:0;
 const iso=x=>Number.isFinite(Date.parse(x))?new Date(x).toISOString():null;
@@ -86,7 +88,7 @@ const emptyRecords=()=>({version:recordVersion,files:{},sessions:{},responses:{}
 async function scan(file,until,signal){
  const main=!file.parent,counts={invalidLines:0,futureRows:0,missingUsage:0,repeatedUsageRows:0,conflictingUsage:0,unclassifiedMessages:0,unreadable:0};
  const session={cwd:null,title:null,updatedAt:null,createdAt:null,context:null},responses=new Map(),messages=[];
- let home=false;
+ let home=false,scheduled=false,typed=false;
  const input=createReadStream(file.path,{encoding:'utf8',signal});
  const message=(role,text,at)=>{
   // The shared counter keeps word counts comparable between providers.
@@ -126,6 +128,8 @@ async function scan(file,until,signal){
    }
    if(main){
     const human=humanMessage(r);
+    if(r.type==='user'&&r.origin?.subkind==='scheduled-trigger')scheduled=true;
+    if(human)typed=true;
     if(human?.status==='unclassified')counts.unclassifiedMessages++;
     if(human?.status==='human'&&human.at&&human.at<=until)message('user',human.text,human.at);
     if(at&&(human||r.type==='assistant')){
@@ -136,6 +140,8 @@ async function scan(file,until,signal){
   }
  }catch(error){if(signal?.aborted)throw error;counts.unreadable=1;}
  finally{input.destroy();}
+ // A scheduled run that nobody typed in costs tokens but is not one of the user's chats.
+ if(scheduled&&!typed)session.automated=true;
  return {session,responses,messages,counts};
 }
 
@@ -150,11 +156,11 @@ export async function collectClaudeRecords({root=defaultRoot(),now=new Date(),si
   const info=await stat(file.path).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
   if(!info)continue;
   const known=records.files[key];
-  if(known&&!known.counts.unreadable&&known.size===info.size&&known.mtimeMs===info.mtimeMs)continue;
+  if(known&&known.scan===scanVersion&&!known.counts.unreadable&&known.size===info.size&&known.mtimeMs===info.mtimeMs)continue;
   const {session,responses,messages,counts}=await scan(file,until,signal);
   changed=true;
   const sessionId=file.parent??file.id;
-  records.files[key]={size:info.size,mtimeMs:info.mtimeMs,sessionId,subagent:!!file.parent,counts};
+  records.files[key]={scan:scanVersion,size:info.size,mtimeMs:info.mtimeMs,sessionId,subagent:!!file.parent,counts};
   if(!file.parent){
    const saved=records.sessions[sessionId];
    records.sessions[sessionId]={...session,cwd:session.cwd??saved?.cwd??null,title:session.title??saved?.title??null};
@@ -196,7 +202,7 @@ export function projectLabels(records){
  const sessions=Object.values(records.sessions).filter(s=>s.cwd&&!s.orphan).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??''));
  const paths=[...new Set(sessions.map(s=>projectPath(s.cwd)))].sort(),names=projectNames(paths),used=new Set(paths.filter(p=>!scratchFolder.test(p)).map(p=>names.get(p)));
  for(const path of paths.filter(p=>scratchFolder.test(p))){
-  const title=sessions.find(s=>projectPath(s.cwd)===path&&s.title?.trim())?.title.trim();if(!title)continue;
+  const title=sessions.find(s=>projectPath(s.cwd)===path&&!s.automated&&s.title?.trim())?.title.trim();if(!title)continue;
   const name=used.has(title)?`${title} (${names.get(path)})`:title;
   used.add(name);names.set(path,name);
  }
@@ -238,7 +244,7 @@ export function summarizeClaude(records,{since,now=new Date(),timeZone='UTC',inc
  const sessions=Object.entries(records.sessions).filter(([,s])=>s.cwd&&!s.orphan&&include(projectPath(s.cwd))).map(([id,s])=>({id,...s,projectId:projectPath(s.cwd)}));
  for(const s of sessions){
   if(!projects.has(s.projectId))projects.set(s.projectId,{provider:'claude',id:s.projectId,name:names.get(s.projectId),myWords:0,yourWords:0,chatCount:0,unavailableChats:0,wordsUnknown:false,days:new Set()});
-  const p=projects.get(s.projectId);p.chatCount++;if(s.cloud)p.wordsUnknown=true;if(unreadable.has(s.id))p.unavailableChats++;
+  const p=projects.get(s.projectId);if(!s.automated)p.chatCount++;if(s.cloud)p.wordsUnknown=true;if(unreadable.has(s.id))p.unavailableChats++;
  }
  for(const [id,m] of Object.entries(records.messages)){
   const cwd=records.sessions[m.sessionId]?.cwd,p=cwd&&projects.get(projectPath(cwd));if(!p)continue;
@@ -247,7 +253,7 @@ export function summarizeClaude(records,{since,now=new Date(),timeZone='UTC',inc
  }
  return {provider:'claude',adapterVersion,observedAt:until,
   scope:'Claude Code histories on this computer. Claude web and other devices are not included.',
-  threads:sessions.map(s=>({provider:'claude',id:s.id,projectId:s.projectId,project:projects.get(s.projectId).name,title:s.title,updatedAt:s.updatedAt,createdAt:s.createdAt,context:s.context?.limit>0?s.context:null,contextReading:s.context})).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')),
+  threads:sessions.filter(s=>!s.automated).map(s=>({provider:'claude',id:s.id,projectId:s.projectId,project:projects.get(s.projectId).name,title:s.title,updatedAt:s.updatedAt,createdAt:s.createdAt,context:s.context?.limit>0?s.context:null,contextReading:s.context})).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')),
   engagement:{events:events.sort((a,b)=>a.at.localeCompare(b.at)),method:'recorded-human-origin'},
   conversation:{projects:[...projects.values()].map(({days,wordsUnknown,...p})=>({...p,...(wordsUnknown?{myWords:null,yourWords:null}:{}),activeDays:days.size}))},
   tokens:{since:since??null,until,rateSource,rateVersion,rows:claudeTokenRows(records,{since,include})},

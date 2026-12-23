@@ -70,3 +70,9 @@ test('a session that moves folders belongs to the project its history is filed u
   '-work-my-atlas/a/subagents/agent-1.jsonl':[reply('m4',at,usage(1,0,0,6),{cwd:'/tmp/scratch'})]});
  assert.deepEqual(r.tokens.rows.map(x=>[x.projectId,x.output_tokens]),[['/work/my.atlas',18]]);assert.equal(r.threads[0].project,'my.atlas');
 });
+test('an unattended scheduled run costs tokens but is not a chat',async()=>{
+ const trigger=typed('take a reading','2030-01-02T09:00:00Z',{origin:{kind:'task-notification',subkind:'scheduled-trigger'}}),u=usage(1,0,0,7);
+ const quiet=await fixture({'p/a.jsonl':[typed('go','2030-01-01T09:00:00Z'),reply('m1','2030-01-01T10:00:00Z',usage(1,0,0,1))],'p/b.jsonl':[trigger,reply('m2','2030-01-02T10:00:00Z',u)]});
+ assert.equal(quiet.tokens.rows[0].output_tokens,8);assert.equal(quiet.threads.length,1);assert.equal(quiet.conversation.projects[0].chatCount,1);assert.equal(quiet.engagement.events.length,1);
+ const joined=await fixture({'p/b.jsonl':[trigger,reply('m2','2030-01-02T10:00:00Z',u),typed('thanks','2030-01-02T10:01:00Z')]});assert.equal(joined.threads.length,1);
+});
