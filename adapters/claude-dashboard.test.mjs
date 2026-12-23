@@ -6,7 +6,7 @@ import {responseCost,modelKey} from './claude-cost.mjs';
 import {claudeUsage,createClaudeArchive,summarizeClaude,projectNames,projectLabels} from './claude-code.mjs';
 import {normalizeUsage,recordObservation,readAllowance,windowHistory,wallCheck,weeklyState,short,weekly} from './claude-allowance.mjs';
 import {claudeDashboard,claudeTokenReport,claudeWindows} from './claude-dashboard.mjs';
-import {createClaudeServer,claudePage} from './claude-server.mjs';
+import {createClaudeServer,claudePage,scopeNote} from './claude-server.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} is not ${b}`);
 const temp=async fn=>{const dir=await mkdtemp(join(tmpdir(),'steward claude '));try{return await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}};
 const usage=(fresh,read,write,hour,out)=>claudeUsage({input_tokens:fresh,cache_read_input_tokens:read,cache_creation_input_tokens:write,cache_creation:{ephemeral_1h_input_tokens:hour},output_tokens:out});
@@ -91,6 +91,7 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   assert.equal((await get('/dashboard',{})).status,403);assert.equal((await get('/missing')).status,404);
   const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767|Codex/);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
+  assert.ok(html.includes(scopeNote));for(const text of ['This Mac only · All time','This Mac only · All projects','per refill · This Mac only'])assert.ok(html.includes(text),text);
   const scripts=[...decode(html).matchAll(/<script(?![^>]*type=)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>5);
   for(const [,code] of scripts)new Script(code);
   const c=await (await get('/settings')).json();assert.deepEqual(c.value,DEFAULT_SETTINGS);

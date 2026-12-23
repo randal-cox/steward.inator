@@ -14,8 +14,10 @@ import {readAllowance} from './claude-allowance.mjs';
 import {claudeDashboard,claudeTokenReport,claudeInventory,claudeWindows,storePaths} from './claude-dashboard.mjs';
 import {rateSource} from './claude-cost.mjs';
 
+// Cloud chats leave no history here, so every count below the limits omits them.
+export const scopeNote='Projects, costs and time count only Claude Code chats saved on this Mac. Cloud chats are not included.';
 // The strip is part of the wrapper page, so the shared layout is untouched.
-const strip=`<div id="claude-windows" role="status" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></div><script>
+const strip=`<div id="claude-windows" role="status" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></div><p id="claude-scope" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)">${scopeNote}</p><script>
 (()=>{const box=document.getElementById('claude-windows');const time=s=>new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const text=w=>{const name=w.label.replace(/ limit$/i,'')+' limit';
  if(w.status==='blocked')return name+' reached. Work can resume at '+time(w.resetsAt)+'.';
@@ -34,6 +36,7 @@ export function claudePage(html,origin){
   .replaceAll('Codex','Claude').replaceAll('Credit equivalent',()=>'API price (US$)').replaceAll('credit equivalent','API price in US dollars')
   .replaceAll(' credits&#x27;',()=>' US$&#x27;').replaceAll('https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business',rateSource)
   .replaceAll('Excludes Skydive time and free safety reviews.','API list prices, not what a subscription charges.').replaceAll('Fresh input','New input')
+  .replaceAll('All time · ','This Mac only · All time · ').replaceAll('All local projects','This Mac only · All projects').replaceAll('per refill · Top five','per refill · This Mac only · Top five')
   .replace('<body>',()=>'<body>'+strip);
 }
 
