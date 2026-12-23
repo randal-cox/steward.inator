@@ -91,11 +91,11 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   assert.equal((await get('/dashboard',{})).status,403);assert.equal((await get('/missing')).status,404);
   const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767/);
   // Only the combined-hours line, in the wrapper's own script, may name Codex.
-  assert.doesNotMatch(html.replace(/<div id="claude-windows"[\s\S]*?<\/script>/,''),/Codex/);
+  assert.doesNotMatch(html.replace(/<style>#claude-top[\s\S]*?<\/script>/,''),/Codex/);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
-  assert.ok(html.includes(scopeNote));for(const text of ['This Mac only · All time','This Mac only · All projects','per refill · This Mac only'])assert.ok(html.includes(text),text);
+  assert.ok(html.includes(scopeNote));assert.ok(!html.includes('This Mac only'));
   for(const text of ['awaiting update','will reassess your plan','check is needed'])assert.ok(!html.includes(text),text);
-  assert.ok(html.includes('Number.isFinite(a[sort])'));assert.ok(claudePage(html,'http://127.0.0.1:1',true));
+  assert.ok(html.includes('Number.isFinite(a[sort])'));
   const scripts=[...decode(html).matchAll(/<script(?![^>]*type=)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>5);
   for(const [,code] of scripts)new Script(code);
   const c=await (await get('/settings')).json();assert.deepEqual(c.value,DEFAULT_SETTINGS);

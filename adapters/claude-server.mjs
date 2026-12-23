@@ -16,34 +16,26 @@ import {readAllowance} from './claude-allowance.mjs';
 import {claudeDashboard,claudeTokenReport,claudeInventory,claudeWindows,storePaths} from './claude-dashboard.mjs';
 import {rateSource} from './claude-cost.mjs';
 
-// Cloud chats leave no history here, so every count below the limits omits them.
-export const scopeNote='Projects, costs and time count only Claude Code chats saved on this Mac. Cloud chats are not included.';
-// The strip is part of the wrapper page, so the shared layout is untouched.
-const strip=`<div id="claude-windows" role="status" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></div><p id="claude-scope" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)">${scopeNote}</p><p id="combined-hours" style="margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)"></p><script>
-(()=>{const box=document.getElementById('claude-windows');const time=s=>new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-const text=w=>{const name=w.label.replace(/ limit$/i,'')+' limit';
- if(w.status==='blocked')return name+' reached. Work can resume at '+time(w.resetsAt)+'.';
- if(w.status==='wall-ahead')return name+' may run out around '+time(w.wallAt)+', before it resets at '+time(w.resetsAt)+' ('+w.usedPercent+'% used).';
- if(w.status==='reset-due')return name+': started over at '+time(w.resetsAt)+'. No usage reading since then.';
- return name+': '+w.usedPercent+'% used, resets at '+time(w.resetsAt)+'. Checked at '+time(w.observedAt)+'.';};
-const day=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
-const scope=c=>'Projects, costs and time count Claude Code chats saved on this Mac, plus cloud chats that reported their totals: '+c.map(x=>x.project+' (as of '+day(x.observedAt)+', '+time(x.observedAt)+(x.incomplete?'; nothing before '+day(x.historyFrom):'')+')').join(', ')+'. Each cloud chat adds one message per active 15 minutes.';
-async function update(){try{const r=await fetch('/windows');if(!r.ok)return;const body=await r.json();
- if(body.cloud?.length)document.getElementById('claude-scope').textContent=scope(body.cloud);
- const rows=body.windows.filter(w=>w.status!=='unavailable');
- const next=rows.map(w=>{const p=document.createElement('p'),loud=w.status==='blocked'||w.status==='wall-ahead';p.style.cssText='margin:0 0 4px'+(loud?';padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px;'+(w.status==='blocked'?'background:#a32d2d;color:#fff':'background:#fac775;color:#412402'):'');p.textContent=(loud?'⚠ ':'')+text(w);return p;});
- if(next.map(p=>p.textContent).join()!==[...box.children].map(p=>p.textContent).join())box.replaceChildren(...next);}catch{}}
-const hours=n=>n.toLocaleString(undefined,{maximumFractionDigits:2})+' h';
-const missing={codex:'the Codex dashboard is not available',claude:'Claude activity is not available','matching-days':'the two dashboards do not cover the same days'};
-async function updateHours(){const p=document.getElementById('combined-hours');try{const r=await fetch('/combined-hours');if(!r.ok)throw Error();const h=await r.json();
- p.textContent=h.status==='ok'?'Your estimated hours, Codex and Claude combined: '+hours(h.today.combined)+' today, '+(h.incomplete?'at least ':'')+hours(h.week.combined)+' over the last 7 full days ('+hours(h.week.codex)+' Codex, '+hours(h.week.claude)+' Claude, '+hours(h.week.both)+' of it on both at once).':'Combined hours: '+(missing[h.missing]||'not available')+'.';
-}catch{p.textContent='Combined hours: not available.';}}
-updateHours();setInterval(updateHours,900000);
-update();setInterval(update,60000);})();
+// One line above the shared page: the short limit and the person's hours. Coverage
+// notes stay behind Details. A limit turns loud only when it would stop work.
+export const scopeNote='Cloud chats count only after they report their totals.';
+const strip=`<style>#claude-top{display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;margin:0 0 8px;font:13px system-ui;color:light-dark(#666,#aaa)}#claude-top p{margin:0}#claude-top details[open]{flex-basis:100%}#claude-top summary{cursor:pointer}#claude-loud p{margin:0 0 8px;padding:8px 12px;border-radius:6px;font:600 15px system-ui;background:#fac775;color:#412402}#claude-loud p.blocked{background:#a32d2d;color:#fff}</style>
+<div id="claude-loud" role="status"></div><div id="claude-top"><p id="claude-windows"></p><p id="combined-hours"></p><details><summary>Details</summary><p id="combined-split"></p><p id="claude-scope">${scopeNote}</p></details></div><script>
+(()=>{const $=id=>document.getElementById(id),time=s=>new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),day=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text;},name=w=>w.label.replace(/ limit$/i,'')+' limit';
+const loud=w=>w.status==='blocked'?name(w)+' reached. Work can resume at '+time(w.resetsAt)+'.':name(w)+' may run out around '+time(w.wallAt)+', before it resets at '+time(w.resetsAt)+'.';
+async function update(){try{const r=await fetch('/windows');if(!r.ok)return;const body=await r.json(),rows=body.windows.filter(w=>w.status!=='unavailable'),alarms=rows.filter(w=>w.status==='blocked'||w.status==='wall-ahead');
+ const text=alarms.map(loud).join();if($('claude-loud').dataset.text!==text){$('claude-loud').dataset.text=text;$('claude-loud').replaceChildren(...alarms.map(w=>{const p=document.createElement('p');p.className=w.status;p.textContent='⚠ '+loud(w);return p;}));}
+ set('claude-windows',rows.filter(w=>!alarms.includes(w)).map(w=>name(w)+': '+(w.status==='reset-due'?'reset '+time(w.resetsAt):w.usedPercent+'% used')).join(' · '));
+ set('claude-scope',[...(body.cloud??[]).map(c=>c.project+' (cloud): updated '+day(c.observedAt)+', '+time(c.observedAt)+(c.incomplete?', from '+day(c.historyFrom):'')+'.'),'${scopeNote}'].join(' '));}catch{}}
+const hours=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+async function updateHours(){let h={};try{const r=await fetch('/combined-hours');if(r.ok)h=await r.json();}catch{}
+ const ok=h.status==='ok';set('combined-hours',ok?'Hours: '+hours(h.today.combined)+' today · '+(h.incomplete?'≥ ':'')+hours(h.week.combined)+' past 7 days':'');
+ set('combined-split',ok?'Past 7 days: Codex '+hours(h.week.codex)+' h, Claude '+hours(h.week.claude)+' h, both at once '+hours(h.week.both)+' h.':h.missing==='codex'?'Hours need the Codex dashboard to be running.':'Hours are unavailable.');}
+updateHours();setInterval(updateHours,900000);update();setInterval(update,60000);})();
 </script>`;
 // Replacement text containing $ must come from a function, or $& is expanded.
-export function claudePage(html,origin,cloud=false){
- const scope=cloud?'This Mac and reported cloud chats':'This Mac only';
+export function claudePage(html,origin){
  return html.replaceAll('http://127.0.0.1:8767',origin).replaceAll('127.0.0.1:8767',new URL(origin).host)
   .replaceAll('Chat actions require Codex.','Opening chats is not available for Claude yet.')
   .replaceAll('Codex','Claude').replaceAll('Credit equivalent',()=>'API price (US$)').replaceAll('credit equivalent','API price in US dollars')
@@ -53,7 +45,6 @@ export function claudePage(html,origin,cloud=false){
   // inside single-quoted page scripts, so they must not contain an apostrophe.
   .replaceAll('Plan assessment awaiting update','No plan advice yet').replaceAll('The next monitoring check will reassess your plan.','Steward cannot yet judge whether your Claude plan fits your use.').replaceAll('No current plan assessment is available.','Plan advice for Claude has not been built.')
   .replaceAll('Availability awaiting update','No recent usage reading').replaceAll('A new account check is needed.','Your remaining allowance is unknown until the next reading.')
-  .replaceAll('All time · ',scope+' · All time · ').replaceAll('All local projects',scope+' · All projects').replaceAll('per refill · Top five','per refill · '+scope+' · Top five')
   // An unknown word count is a dash; keep those rows after the known ones.
   .replace(':a[sort]-b[sort])',':(Number.isFinite(a[sort])?a[sort]:-1)-(Number.isFinite(b[sort])?b[sort]:-1))')
   .replace('<body>',()=>'<body>'+strip);
@@ -98,7 +89,7 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
     if(url.pathname==='/open-chat'){json(409,{error:'Opening Claude chats from Steward is not available yet. Open the chat in Claude and paste the instructions.'});return;}
     res.writeHead(404).end();return;
    }
-   if(page){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(claudePage(await readFile(new URL('../reports/refill-pattern.html',import.meta.url),'utf8'),origin,(await reports()).length>0));return;}
+   if(page){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(claudePage(await readFile(new URL('../reports/refill-pattern.html',import.meta.url),'utf8'),origin));return;}
    if(saved){
     const name=url.pathname.slice(9);if(!/^Steward-dashboard-[\dTZ.-]+\.pdf$/.test(name)){res.writeHead(404).end();return;}
     const bytes=await readFile(join(base,'output/pdf',name)).catch(()=>null);if(!bytes){res.writeHead(404).end();return;}
