@@ -4,12 +4,12 @@ import {join} from 'node:path';
 import {localParts,engagementStart,monitoringAssessment,refillPace,planFitStatus} from '../bin/dashboard-data.mjs';
 import {refillPeriods} from '../bin/refill-token-report.mjs';
 import {selectThreads,resolvedTimeZone} from '../bin/steward-settings.mjs';
-import {summarizeClaude,claudeTokenRows,claudeCoverage,projectPath,projectNames} from './claude-code.mjs';
+import {summarizeClaude,claudeTokenRows,claudeCoverage,projectPath,projectLabels} from './claude-code.mjs';
 import {rateSource,rateVersion} from './claude-cost.mjs';
 import {weekly,weeklyState,windowHistory,wallCheck,contextLimits} from './claude-allowance.mjs';
 
 export function claudeInventory(records){
- const paths=[...new Set(Object.values(records.sessions).filter(s=>s.cwd&&!s.orphan).map(s=>projectPath(s.cwd)))].sort(),names=projectNames(paths);
+ const paths=[...new Set(Object.values(records.sessions).filter(s=>s.cwd&&!s.orphan).map(s=>projectPath(s.cwd)))].sort(),names=projectLabels(records);
  return {projects:paths.map(id=>({id,name:names.get(id)})),roots:paths.map(id=>({project_id:id,path:id}))};
 }
 export function inScope(settings){

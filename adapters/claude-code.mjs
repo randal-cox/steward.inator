@@ -187,7 +187,21 @@ export function projectNames(paths){
  }
  return names;
 }
-const namesOf=records=>projectNames(Object.values(records.sessions).filter(s=>s.cwd).map(s=>projectPath(s.cwd)));
+// The Claude app gives a chat started without a project its own scratch folder,
+// whose name means nothing to a reader. Label it with the chat's title instead.
+// The path stays the project's identity, and a title never takes another
+// project's name.
+const scratchFolder=/\/Claude\/scratch-workspaces\//;
+export function projectLabels(records){
+ const sessions=Object.values(records.sessions).filter(s=>s.cwd&&!s.orphan).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??''));
+ const paths=[...new Set(sessions.map(s=>projectPath(s.cwd)))].sort(),names=projectNames(paths),used=new Set(paths.filter(p=>!scratchFolder.test(p)).map(p=>names.get(p)));
+ for(const path of paths.filter(p=>scratchFolder.test(p))){
+  const title=sessions.find(s=>projectPath(s.cwd)===path&&s.title?.trim())?.title.trim();if(!title)continue;
+  const name=used.has(title)?`${title} (${names.get(path)})`:title;
+  used.add(name);names.set(path,name);
+ }
+ return names;
+}
 
 export function claudeCoverage(records){
  const coverage={histories:0,subagentHistories:0,deletedHistories:0,orphanSubagents:0,unreadable:0,invalidLines:0,repeatedUsageRows:0,conflictingUsage:0,missingUsage:0,unclassifiedMessages:0,futureRows:0};
@@ -200,7 +214,7 @@ export function claudeCoverage(records){
 }
 
 export function claudeTokenRows(records,{since,until,include=()=>true}={}){
- const rows=new Map(),names=namesOf(records);
+ const rows=new Map(),names=projectLabels(records);
  for(const r of Object.values(records.responses)){
   if(since&&r.at<since||until&&r.at>=until)continue;
   const cwd=records.sessions[r.sessionId]?.cwd;if(!cwd)continue;
@@ -218,7 +232,7 @@ export function claudeTokenRows(records,{since,until,include=()=>true}={}){
 export function summarizeClaude(records,{since,now=new Date(),timeZone='UTC',include=()=>true}={}){
  const until=new Date(now).toISOString(),projects=new Map(),events=[];
  const days=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
- const names=namesOf(records);
+ const names=projectLabels(records);
  const unreadable=new Set(Object.values(records.files).filter(f=>!f.subagent&&f.counts.unreadable).map(f=>f.sessionId));
  const sessions=Object.entries(records.sessions).filter(([,s])=>s.cwd&&!s.orphan&&include(projectPath(s.cwd))).map(([id,s])=>({id,...s,projectId:projectPath(s.cwd)}));
  for(const s of sessions){

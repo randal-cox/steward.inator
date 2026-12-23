@@ -3,7 +3,7 @@ import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';import {joi
 import {DEFAULT_SETTINGS} from '../bin/steward-settings.mjs';
 import {refillAvailability} from '../bin/refill-availability.mjs';
 import {responseCost,modelKey} from './claude-cost.mjs';
-import {claudeUsage,createClaudeArchive,summarizeClaude,projectNames} from './claude-code.mjs';
+import {claudeUsage,createClaudeArchive,summarizeClaude,projectNames,projectLabels} from './claude-code.mjs';
 import {normalizeUsage,recordObservation,readAllowance,windowHistory,wallCheck,weeklyState,short,weekly} from './claude-allowance.mjs';
 import {claudeDashboard,claudeTokenReport,claudeWindows} from './claude-dashboard.mjs';
 import {createClaudeServer,claudePage} from './claude-server.mjs';
@@ -108,4 +108,10 @@ test('without allowance readings, activity still shows and balances stay unknown
 });
 test('projects that share a folder name stay separate',()=>{
  assert.deepEqual([...projectNames(['/work/a/site','/work/b/site','/work/atlas']).values()],['a/site','b/site','atlas']);
+});
+
+test('labels a scratch chat by its title without taking another project\'s name',()=>{
+ const base='/work/Claude/scratch-workspaces/a/b/',session=(cwd,title)=>({cwd,title,updatedAt:'2026-01-01T00:00:00.000Z'});
+ const names=projectLabels({sessions:{1:session(base+'scratch-1','my.atlas'),2:session(base+'scratch-2','site'),3:session(base+'scratch-3',null),4:session('/work/site','Renamed chat'),5:session(base+'scratch-5','my.atlas')}});
+ assert.deepEqual(Object.fromEntries([...names].map(([p,n])=>[p.replace(base,''),n])),{'scratch-1':'my.atlas','scratch-2':'site (scratch-2)','scratch-3':'scratch-3','/work/site':'site','scratch-5':'my.atlas (scratch-5)'});
 });
