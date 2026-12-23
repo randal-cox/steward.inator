@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DEFAULT_SETTINGS,createSettingsStore,validateSettings,resolvedTimeZone} from '../bin/steward-settings.mjs';
 import {createProjectMetricsReader} from '../bin/project-metrics.mjs';
+import {runOutForecast} from './claude-forecast.mjs';
 import {providerHours} from './combined-hours.mjs';
 import {readCloudReports,withCloudReports,cloudCoverage} from './claude-cloud.mjs';
 import {readProjectIcons} from '../bin/project-icons.mjs';
@@ -23,8 +24,19 @@ const line=`<style>#claude-top{display:flex;flex-wrap:wrap;gap:0 16px;align-item
 <div id="claude-top"><p id="claude-loud" role="status" hidden></p><p id="claude-windows"></p><p id="claude-hours"></p><details><summary>Details</summary><p id="claude-scope"></p></details></div><script>
 (()=>{const $=id=>document.getElementById(id),zone=()=>({timeZone:window.stewardTimeZone?.()}),time=s=>new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',...zone()}),day=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric',...zone()});
 const set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text;},name=w=>w.label.replace(/ limit$/i,'')+' limit',hours=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+const when=s=>{let d=new Date(s),h=d.toLocaleTimeString(undefined,{hour:'numeric',...zone()});
+ if(d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',...zone()})==='00:00'){h='midnight';d=new Date(+d-60000);}return h+' '+d.toLocaleDateString(undefined,{weekday:'short',...zone()});},rate=n=>n.toFixed(1)+'%';
+const card=document.createElement('article');card.className='monitoring-card';card.id='run-out-card';card.hidden=true;
+const forecast=f=>{if(!card.isConnected)document.querySelector('.refill-status-cards')?.append(card);card.hidden=!f||f.status==='unavailable';if(card.hidden)return;const open=card.querySelector('details')?.open??false,g=f.goal,make=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
+ card.dataset.verdict=f.status==='used-up'||g?.status==='on-pace'?'good-fit':g?'review':'';
+ const title=f.status==='used-up'?'Used up':f.status==='lasts'?'Lasts until the refill':'Runs out around '+when(f.runsOutAt);
+ const parts=[make('h2',title)];if(g)parts.push(make('p',{'on-pace':'On pace for ',close:'Close: only a busy pace makes ',behind:'Behind pace for '}[g.status]+when(g.at),'monitoring-summary'));
+ if(f.percentPerHour){const d=make('details','','monitoring-details');d.open=open;d.append(make('summary','Details'),make('p','Using '+rate(f.percentPerHour)+' an hour'+(g?'; '+rate(g.neededPercentPerHour)+' needed.':'.')));
+  if(f.recentRunsOutAt)d.append(make('p','At the last few hours’ pace: '+when(f.recentRunsOutAt)+'.'));parts.push(d);}
+ card.replaceChildren(...parts);};
 const loud=w=>'⚠ '+(w.status==='blocked'?name(w)+' reached. Work can resume at '+time(w.resetsAt)+'.':name(w)+' may run out around '+time(w.wallAt)+', before it resets at '+time(w.resetsAt)+'.');
 window.addEventListener('steward:thread-health-result',event=>{const top=event.detail?.claudeTop;if(!top)return;
+ forecast(top.forecast);
  const rows=top.windows.filter(w=>w.status!=='unavailable'),alarms=rows.filter(w=>w.status==='blocked'||w.status==='wall-ahead'),box=$('claude-loud');
  set('claude-loud',alarms.map(loud).join(' '));box.hidden=!alarms.length;box.className='claude-loud'+(alarms.some(w=>w.status==='blocked')?' blocked':'');
  set('claude-windows',rows.filter(w=>!alarms.includes(w)).map(w=>name(w)+': '+(w.status==='reset-due'?'reset '+time(w.resetsAt):w.usedPercent+'% used')).join(' · '));
@@ -100,7 +112,7 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
    if(url.pathname==='/dashboard'||url.pathname==='/thread-health'){
     const records=await refresh(),snapshot=claudeDashboard(records,await evidence(),await settings.read(),now()),inventory=claudeInventory(records);
     await metrics(snapshot.conversation,[],inventory);
-    json(200,{...snapshot,claudeTop:{windows:claudeWindows(await evidence(),now()),hours:providerHours(snapshot),cloud:cloudCoverage(await reports())},projectIcons:await readProjectIcons(inventory)});return;
+    json(200,{...snapshot,claudeTop:{forecast:await evidence().then(e=>runOutForecast(e.observations,e.events,now())),windows:claudeWindows(await evidence(),now()),hours:providerHours(snapshot),cloud:cloudCoverage(await reports())},projectIcons:await readProjectIcons(inventory)});return;
    }
    if(url.pathname==='/refill-tokens'){json(200,claudeTokenReport(await refresh(),await evidence(),url.searchParams.get('since')||undefined,now()));return;}
    res.writeHead(404).end();
