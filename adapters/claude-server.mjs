@@ -22,7 +22,7 @@ const strip=`<div id="claude-windows" role="status" style="margin:0 0 8px;font:1
 const text=w=>{const name=w.label.replace(/ limit$/i,'')+' limit';
  if(w.status==='blocked')return name+' reached. Work can resume at '+time(w.resetsAt)+'.';
  if(w.status==='wall-ahead')return name+' may run out around '+time(w.wallAt)+', before it resets at '+time(w.resetsAt)+' ('+w.usedPercent+'% used).';
- if(w.status==='reset-due')return name+': reset time has passed. A new check is needed.';
+ if(w.status==='reset-due')return name+': started over at '+time(w.resetsAt)+'. No usage reading since then.';
  return name+': '+w.usedPercent+'% used, resets at '+time(w.resetsAt)+'. Checked at '+time(w.observedAt)+'.';};
 async function update(){try{const r=await fetch('/windows');if(!r.ok)return;const rows=(await r.json()).windows.filter(w=>w.status!=='unavailable');
  const next=rows.map(w=>{const p=document.createElement('p'),loud=w.status==='blocked'||w.status==='wall-ahead';p.style.cssText='margin:0 0 4px'+(loud?';padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px;'+(w.status==='blocked'?'background:#a32d2d;color:#fff':'background:#fac775;color:#412402'):'');p.textContent=(loud?'⚠ ':'')+text(w);return p;});
@@ -36,6 +36,10 @@ export function claudePage(html,origin){
   .replaceAll('Codex','Claude').replaceAll('Credit equivalent',()=>'API price (US$)').replaceAll('credit equivalent','API price in US dollars')
   .replaceAll(' credits&#x27;',()=>' US$&#x27;').replaceAll('https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business',rateSource)
   .replaceAll('Excludes Skydive time and free safety reviews.','API list prices, not what a subscription charges.').replaceAll('Fresh input','New input')
+  // Say what the reader can rely on, not what Steward still has to do. These land
+  // inside single-quoted page scripts, so they must not contain an apostrophe.
+  .replaceAll('Plan assessment awaiting update','No plan advice yet').replaceAll('The next monitoring check will reassess your plan.','Steward cannot yet judge whether your Claude plan fits your use.').replaceAll('No current plan assessment is available.','Plan advice for Claude has not been built.')
+  .replaceAll('Availability awaiting update','No recent usage reading').replaceAll('A new account check is needed.','Your remaining allowance is unknown until the next reading.')
   .replaceAll('All time · ','This Mac only · All time · ').replaceAll('All local projects','This Mac only · All projects').replaceAll('per refill · Top five','per refill · This Mac only · Top five')
   .replace('<body>',()=>'<body>'+strip);
 }

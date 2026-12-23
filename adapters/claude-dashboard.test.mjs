@@ -92,6 +92,7 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767|Codex/);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
   assert.ok(html.includes(scopeNote));for(const text of ['This Mac only · All time','This Mac only · All projects','per refill · This Mac only'])assert.ok(html.includes(text),text);
+  for(const text of ['awaiting update','will reassess your plan','check is needed'])assert.ok(!html.includes(text),text);
   const scripts=[...decode(html).matchAll(/<script(?![^>]*type=)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>5);
   for(const [,code] of scripts)new Script(code);
   const c=await (await get('/settings')).json();assert.deepEqual(c.value,DEFAULT_SETTINGS);
