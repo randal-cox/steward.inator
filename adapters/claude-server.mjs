@@ -31,7 +31,7 @@ async function update(){try{const r=await fetch('/windows');if(!r.ok)return;cons
 const hours=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
 async function updateHours(){let h={};try{const r=await fetch('/combined-hours');if(r.ok)h=await r.json();}catch{}
  const ok=h.status==='ok';set('combined-hours',ok?'Hours: '+hours(h.today.combined)+' today · '+(h.incomplete?'≥ ':'')+hours(h.week.combined)+' past 7 days':'');
- set('combined-split',ok?'Past 7 days: Codex '+hours(h.week.codex)+' h, Claude '+hours(h.week.claude)+' h, both at once '+hours(h.week.both)+' h.':h.missing==='codex'?'Hours need the Codex dashboard to be running.':'Hours are unavailable.');}
+ set('combined-split',ok?'Past 7 days: Codex '+hours(h.week.codex)+' h, Claude '+hours(h.week.claude)+' h, both at once '+hours(h.week.both)+' h.':'Combined hours are not available.');}
 updateHours();setInterval(updateHours,900000);update();setInterval(update,60000);})();
 </script>`;
 // Replacement text containing $ must come from a function, or $& is expanded.

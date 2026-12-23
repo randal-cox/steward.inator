@@ -14,9 +14,10 @@ test('gives no total when a provider or its days are missing',()=>{
  const short=view({});delete short.engagement.data['2026-03-02'];assert.equal(combineHours(short,ok).missing,'matching-days');
  assert.equal(combineHours(view({},{unavailableHistories:1}),ok).incomplete,true);
 });
-test('reads only a local dashboard and treats failure as missing',async t=>{
- let status=200;const s=createServer((q,r)=>r.writeHead(q.headers['sec-fetch-site']==='same-origin'?status:403).end(JSON.stringify({...view({}),threads:['private']})));
+test('never claims to be the Codex page and treats a refusal as missing',async t=>{
+ let status=200;const seen=[],s=createServer((q,r)=>{seen.push(q.headers);r.writeHead(status).end(JSON.stringify({...view({}),threads:['private']}));});
  await new Promise(r=>s.listen(0,'127.0.0.1',r));t.after(()=>s.close());const origin='http://127.0.0.1:'+s.address().port;
- assert.deepEqual(await readCodexDashboard(origin),view({}));status=503;assert.equal(await readCodexDashboard(origin),null);
+ assert.deepEqual(await readCodexDashboard(origin),view({}));status=403;assert.equal(await readCodexDashboard(origin),null);
+ assert.ok(seen.every(h=>!('sec-fetch-site' in h)&&!('origin' in h)));
  assert.equal(await readCodexDashboard('http://example.com'),null);assert.equal(await readCodexDashboard('http://127.0.0.1:1'),null);
 });

@@ -21,10 +21,11 @@ export function combineHours(codex,claude){
  return {status:'ok',today:total([b.today]),week:{from:week[0],to:week[6],...total(week)},incomplete:(a.unavailableHistories??0)+(b.unavailableHistories??0)>0};
 }
 
-// Reads the Codex dashboard's own local response. It changes nothing there.
+// Asks the Codex service as an ordinary local client. Its same-origin check is an
+// access boundary, so a refusal means unavailable; never imitate its own page.
 export const readCodexDashboard=(origin,timeout=60000)=>new Promise(done=>{
  const url=new URL('/dashboard',origin);if(url.hostname!=='127.0.0.1'){done(null);return;}
- const req=request(url,{headers:{'Sec-Fetch-Site':'same-origin'},signal:AbortSignal.timeout(timeout)},res=>{
+ const req=request(url,{signal:AbortSignal.timeout(timeout)},res=>{
   let text='';res.setEncoding('utf8');
   res.on('data',c=>{text+=c;if(text.length>32*1024*1024)req.destroy();}).on('error',()=>done(null)).on('close',()=>done(null))
    .on('end',()=>{try{const d=res.statusCode===200?JSON.parse(text):null;done(d&&{timeZone:d.timeZone,engagement:d.engagement});}catch{done(null);}});
