@@ -13,7 +13,7 @@
     </div>
 
   <hr class="refill-charts-divider">
-  <p class="text-small text-muted">Drag to zoom · Shift-drag to pan · Double-click to reset</p>
+  <p class="text-small text-muted chart-mouse-help">Drag to zoom · Shift-drag to pan · Double-click to reset</p>
 
     <div class="viz-row refill-legend" aria-label="Refill legend">
       <span><i class="delta-swatch delta-swatch--early" aria-hidden="true"></i>Early refill</span>
@@ -68,14 +68,14 @@
       <select id="refill-token-period" class="form-control"><option value="">Current refill</option></select>
       <p id="refill-token-efficiency" class="tabular-nums" role="status"></p>
       <p class="text-small text-muted">All local projects · Ranked by estimated standard-rate cost</p>
-      <div class="conversation-table-scroll"><table class="conversation-table" aria-label="Estimated token cost by project"><thead><tr><th scope="col">Rank</th><th scope="col">Project</th><th scope="col">Share of estimated cost</th><th scope="col">Credit equivalent</th><th scope="col">Fresh input</th><th scope="col">Cached input</th><th scope="col">Output</th></tr></thead><tbody id="refill-token-rows"></tbody></table></div>
+      <div class="conversation-table-scroll" tabindex="0" role="region" aria-label="Project costs, scroll horizontally"><table class="conversation-table" aria-label="Estimated token cost by project"><thead><tr><th scope="col">Rank</th><th scope="col">Project</th><th scope="col">Share of estimated cost</th><th scope="col">Credit equivalent</th><th scope="col">Fresh input</th><th scope="col">Cached input</th><th scope="col">Output</th></tr></thead><tbody id="refill-token-rows"></tbody></table></div>
       <p id="refill-token-status" class="text-small text-muted" role="status">Open to load usage.</p>
       <p class="text-small text-muted">Rough cost shares · <a href="https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business" target="_blank" rel="noopener">Standard model rates</a> · Excludes Skydive time and free safety reviews.</p>
     </div>
   </details>
       <details data-steward-section="project-totals"><summary>Overall project use</summary><div class="steward-disclosure-content">
       <p class="text-small text-muted">All time · Main threads, including archived</p>
-      <div class="conversation-table-scroll">
+      <div class="conversation-table-scroll" tabindex="0" role="region" aria-label="Project totals, scroll horizontally">
         <table class="conversation-table" aria-label="Conversation volume by project">
           <thead><tr><th scope="col">Rank</th><th scope="col"><button type="button" data-volume-sort="name">Project</button></th><th scope="col"><button type="button" data-volume-sort="myWords">Your words</button></th><th scope="col"><button type="button" data-volume-sort="yourWords">Assistant words</button></th><th scope="col"><button type="button" data-volume-sort="chatCount">Thread count</button></th><th scope="col"><button type="button" data-volume-sort="folderBytes">Folder size</button></th><th scope="col"><button type="button" data-volume-sort="sourceBytes">Source size</button></th><th scope="col"><button type="button" data-volume-sort="activeDays">Active days</button></th></tr></thead>
           <tbody id="conversation-rows"></tbody>
@@ -107,8 +107,10 @@
     <label class="form-label">Ends <input class="form-control" type="time" id="rhythm-end"></label>
   </div>
   <p id="rhythm-summary" aria-live="polite"></p>
+  <div class="rhythm-grid-scroll" tabindex="0" role="region" aria-label="Activity grid, scroll horizontally"><div class="rhythm-grid-inner">
   <div class="rhythm-row text-small text-muted"><span>Date</span><div class="rhythm-axis"><span style="left:0%">12 AM</span><span style="left:12.5%">3 AM</span><span style="left:25%">6 AM</span><span style="left:37.5%">9 AM</span><span style="left:50%">Noon</span><span style="left:62.5%">3 PM</span><span style="left:75%">6 PM</span><span style="left:87.5%">9 PM</span><span style="left:100%">12 AM</span></div><span class="rhythm-tot">Est. hours</span></div>
   <div id="rhythm-grid" role="group" aria-label="Daily message density by time of day"></div>
+  </div></div>
   <div class="viz-row text-small" id="rhythm-scale" aria-label="Messages per bin color scale"></div>
   <p id="rhythm-note" class="text-small text-muted">Outline marks family time; stripes mark time after today’s snapshot. Purple marks weekends.</p>
   </div></details>
@@ -2811,6 +2813,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     onClose:()=>{if(record){fill(record.value);transaction?.begin();}announceDialog(false);}
   }});
   surface.backdrop.classList.add("steward-settings-backdrop");
+  // A moved dialog must remain reachable after narrowing the window or rotating a phone.
+  window.addEventListener("resize",()=>{
+    surface.dialog.style.removeProperty("--inator-dialog-x");
+    surface.dialog.style.removeProperty("--inator-dialog-y");
+  });
   const close=document.createElement("button");close.type="button";close.className="btn steward-dialog-close";close.setAttribute("aria-label","Close settings");close.dataset.dialogClose="";close.textContent="×";surface.heading.append(close);
   footer.remove();content.remove();
   const toggle = root.commons.createToolButton({label:"Settings",icon:root.commons.createInatorIcon("parameters"),onClick:()=>{
@@ -2902,9 +2909,13 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
     root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
     const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
+    const originalWidth=root.style.width,originalMaxWidth=root.style.maxWidth;
     try {
       await root.prepareRefillTokens?.();
       for(const {el} of details)el.open=true;
+      // Capture full tables even when the report is opened on a phone.
+      root.style.width=Math.max(960,Math.ceil(root.getBoundingClientRect().width))+'px';
+      root.style.maxWidth='none';
       await frame();await frame();await new Promise(resolve=>setTimeout(resolve,150));
       const clone=root.cloneNode(true);
       for(const el of clone.querySelectorAll('script,.inator-dialog-backdrop,.steward-fix-panel,.range-popover'))el.remove();
@@ -2926,6 +2937,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       status.textContent='Exporting PDF…';
     }catch(error){status.textContent='Could not capture the dashboard. Try again.';button.disabled=false;}
     finally {
+      root.style.width=originalWidth;root.style.maxWidth=originalMaxWidth;
       for(const {el,open} of details)el.open=open;
       await frame();await frame();root.exporting=false;
     }
@@ -3097,3 +3109,116 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 <style>#steward-refill-pattern .steward-section-icon,#steward-refill-pattern .steward-attention-icon{display:inline-block;width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-right:.4em}#steward-refill-pattern .steward-section-icon{opacity:.6}#steward-refill-pattern .steward-attention-icon{opacity:.95}</style>
 
 <style>#steward-refill-pattern .steward-project-icon{display:inline-block;width:1.2em;height:1.2em;object-fit:contain;margin-right:.4em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#steward-refill-pattern svg.steward-project-icon{opacity:.5}</style>
+
+<style id="steward-responsive-style">
+/* Keep the lantern and tool labels visible without letting the masthead own the page. */
+#steward-refill-pattern {min-width:0;max-width:100%;}
+#steward-refill-pattern .steward-header {
+  grid-template-columns:minmax(0,1fr) auto auto;gap:12px;
+  padding:8px 0;align-items:start;
+}
+#steward-refill-pattern .steward-brand {font-size:2rem;min-height:64px;gap:10px;justify-self:start;}
+#steward-refill-pattern .steward-brand svg {width:52px;height:52px;}
+#steward-refill-pattern .steward-brand-copy {gap:6px;line-height:1.1;overflow-wrap:anywhere;}
+#steward-refill-pattern .steward-brand-subtitle {font-size:12px;line-height:1.35;}
+#steward-refill-pattern .steward-horizon {grid-column:auto;grid-row:auto;justify-self:start;min-width:88px;}
+#steward-refill-pattern #time-range-toggle {min-height:64px;padding:7px 10px;gap:5px;}
+#steward-refill-pattern #time-range-toggle > span {font-size:13px;}
+#steward-refill-pattern #time-range-toggle strong {font-size:15px;}
+#steward-refill-pattern .steward-tools {grid-column:auto;grid-row:auto;justify-self:end;gap:0;min-width:0;}
+#steward-refill-pattern .steward-tools .inator-tool-button {
+  min-width:76px;min-height:64px;width:auto;padding:7px 10px;
+  grid-template-rows:24px auto;gap:4px;
+}
+#steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:13px;line-height:1.2;}
+#steward-refill-pattern .steward-tools .inator-tool-button__status[hidden] {display:none;}
+#steward-refill-pattern .steward-tools .inator-tool-button__icon svg {width:22px;height:22px;}
+#steward-refill-pattern .steward-refresh {gap:3px;}
+#steward-refill-pattern #dashboard-refresh-status {font-size:12px;line-height:1.3;max-width:112px;}
+#steward-refill-pattern #dashboard-refresh-status:empty {display:none;}
+#steward-refill-pattern #pdf-export-status:empty {display:none;}
+#steward-refill-pattern .range-popover {box-sizing:border-box;}
+#steward-refill-pattern .range-popover .btn {min-height:44px;}
+#steward-refill-pattern .range-popover input {min-height:44px;min-width:0;}
+#steward-refill-pattern .refresh-help {max-height:min(480px,60dvh);}
+
+/* Let content reflow, and give data that needs two axes its own scroll region. */
+#steward-refill-pattern details[data-steward-section],
+#steward-refill-pattern .steward-disclosure-content,
+#steward-refill-pattern .viz-row > *,
+#steward-refill-pattern .monitoring-card {min-width:0;}
+#steward-refill-pattern .steward-disclosure-content {overflow-wrap:anywhere;}
+#steward-refill-pattern .viz-row {flex-wrap:wrap;}
+#steward-refill-pattern .viz-row .form-label {max-width:100%;}
+#steward-refill-pattern .viz-row .form-control,
+#steward-refill-pattern .viz-row .form-select,
+#steward-refill-pattern #refill-token-period {max-width:100%;box-sizing:border-box;}
+#steward-refill-pattern .conversation-table-scroll,
+#steward-refill-pattern .rhythm-grid-scroll {min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+#steward-refill-pattern .conversation-table {width:max-content;min-width:100%;}
+#steward-refill-pattern .conversation-table th {max-width:10rem;}
+#steward-refill-pattern .rhythm-grid-inner {min-width:640px;}
+#steward-refill-pattern .thread-health-bars {grid-template-columns:minmax(0,max-content) minmax(0,1fr);}
+#steward-refill-pattern .thread-identity {min-width:0;flex-wrap:wrap;}
+#steward-refill-pattern .thread-identity .steward-fix {white-space:normal;overflow-wrap:anywhere;text-align:left;}
+#steward-refill-pattern .thread-health-row > div {min-width:0;}
+#steward-refill-pattern .steward-fix-panel {margin-left:0;}
+#steward-refill-pattern .steward-fix-panel .btn {white-space:normal;min-height:44px;}
+#steward-refill-pattern #refill-cost-history-legend {overflow-wrap:anywhere;}
+.inator-dialog.steward-settings-dialog.is-resizable {max-height:calc(100dvh - 44px);min-height:min(430px,calc(100dvh - 44px));}
+
+@media(max-width:900px) {
+  #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;}
+  #steward-refill-pattern .steward-brand {grid-column:1/-1;min-height:52px;font-size:1.8rem;}
+  #steward-refill-pattern .steward-brand svg {width:44px;height:44px;}
+  #steward-refill-pattern .steward-horizon {grid-column:1;grid-row:2;}
+  #steward-refill-pattern .steward-tools {grid-column:2;grid-row:2;justify-self:end;}
+  #steward-refill-pattern .range-popover {left:0;transform:none;}
+  #steward-refill-pattern .steward-summary-metrics {float:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0 1.6rem;}
+}
+@media(max-width:600px) {
+  #steward-refill-pattern .steward-header {gap:4px 6px;}
+  #steward-refill-pattern .steward-brand {font-size:1.65rem;}
+  #steward-refill-pattern .steward-brand-subtitle {font-size:12px;}
+  #steward-refill-pattern .steward-tools .inator-tool-button {min-width:64px;padding-inline:7px;}
+  #steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:12px;}
+  #steward-refill-pattern .steward-horizon {min-width:76px;}
+  #steward-refill-pattern #time-range-toggle {padding-inline:4px;}
+  #steward-refill-pattern details[data-steward-section] > summary {padding:12px 10px;line-height:1.45;overflow-wrap:anywhere;}
+  #steward-refill-pattern .steward-disclosure-content {padding:12px 10px;}
+  #steward-refill-pattern .thread-health-bars {grid-template-columns:minmax(0,1fr);}
+  #steward-refill-pattern .thread-health-row {padding:12px 0;border-bottom:1px solid var(--border);}
+  #steward-refill-pattern .thread-health-filter label {flex-wrap:wrap;}
+  #steward-refill-pattern .refill-legend {gap:8px 16px;}
+  #steward-refill-pattern .refill-status-cards {grid-template-columns:minmax(0,1fr);}
+  #steward-refill-pattern .monitoring-card {padding:12px;}
+  #steward-refill-pattern .conversation-table th,
+  #steward-refill-pattern .conversation-table td {padding:8px;}
+  #steward-refill-pattern .viz-row :is(select,input,button) {min-height:44px;}
+  .inator-dialog-backdrop.steward-settings-backdrop {padding:8px;}
+  .inator-dialog.steward-settings-dialog.is-resizable {
+    width:calc(100vw - 16px);max-width:calc(100vw - 16px);min-width:0;
+    height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);min-height:min(430px,calc(100dvh - 16px));
+  }
+  .inator-dialog.steward-settings-dialog .inator-dialog__heading {padding:16px 56px 16px 16px;min-height:56px;}
+  .inator-dialog.steward-settings-dialog .inator-dialog__body {padding:12px;}
+  .inator-dialog.steward-settings-dialog #steward-settings-form > fieldset {padding:12px;}
+  .inator-dialog.steward-settings-dialog .steward-settings-grid,
+  .inator-dialog.steward-settings-dialog .steward-choices {grid-template-columns:minmax(0,1fr);}
+  .inator-dialog.steward-settings-dialog :is(input:not([type=checkbox]),select,button) {min-height:44px;}
+  .inator-dialog.steward-settings-dialog .steward-choice {min-height:44px;overflow-wrap:anywhere;}
+  .inator-dialog.steward-settings-dialog .inator-dialog__footer {padding:10px 12px;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #steward-refill-pattern .steward-header {position:relative;}
+}
+@media(hover:none) and (pointer:coarse) {
+  #steward-refill-pattern .chart-mouse-help {display:none;}
+}
+@media print {
+  #steward-refill-pattern .steward-header {position:static;}
+  #steward-refill-pattern .conversation-table-scroll,
+  #steward-refill-pattern .rhythm-grid-scroll {overflow:visible;max-width:none;}
+}
+
+</style>
