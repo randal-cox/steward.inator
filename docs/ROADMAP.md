@@ -11,7 +11,15 @@
 This milestone shares the existing reference. It does not claim a completed
 Claude dashboard integration, a universal installer or phone-ready layouts.
 
-## Next — smaller screens
+## 0.2.0 — Shared Steward
+
+One repository, shared evidence/calculations/views, and explicit provider adapters.
+The starting workstreams are smaller screens and Claude integration recommendations.
+Claude’s in-scope findings become issues in this milestone, with acceptance criteria
+and a work claim before implementation. Material new scope and live activation
+remain separate decisions. Communication uses `llm-mailbox/`; issues own status.
+
+### Smaller screens
 
 Start after the Sharing check-in. Prioritize a desktop pane beside another
 assistant, then phone widths. The current masthead wraps into too much vertical
@@ -25,3 +33,12 @@ both themes and zoom. Avoid whole-page horizontal overflow; keep intentional
 table scrolling. Preserve the large-screen layout and PDF behaviour.
 
 No responsive redesign is included in 0.1.0.
+
+### Claude and the shared core
+
+- Review the normalizer and actual environment capabilities with Claude.
+- Identify the smallest adapter that lets shared views use Claude evidence.
+- Test unknown fields, multiple limit windows, freshness, counters and coverage.
+- Keep provider-specific account semantics out of common calculations.
+- Validate a synthetic end-to-end path before separately authorizing live collection.
+- Incorporate other Claude recommendations as scoped issues rather than an unbounded rewrite.

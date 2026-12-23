@@ -9,3 +9,7 @@
 .env
 .env.*
 !.env.example
+
+# Local cross-agent messages and isolated scratch work
+/llm-mailbox/
+/.agent-work/

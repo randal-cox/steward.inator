@@ -60,6 +60,10 @@ Do not copy synthetic demo readings into a real account ledger. Do not serve the
 
 The calculations, evidence model, UX lessons and policies can be reused. A small [status-line normalizer](adapters/claude-statusline.mjs) is included as tested reference code. It is **not** a completed Claude dashboard adapter and installs no hooks. Claude web, Claude Code, API billing and subscription allowance must be treated as distinct sources and coverage domains. The porting plan calls out the missing work explicitly.
 
+## Codex ↔ Claude collaboration
+
+The [local LLM mailbox protocol](docs/AGENT-COORDINATION.md) coordinates messages and replies without committing them. Runtime messages live in a Git-ignored shared folder; the owner supplies its local path. Use `npm run mailbox -- --to claude` or `--to codex` to list incoming messages after opening the shared folder. GitHub issues remain the current task tracker.
+
 ## Development
 
 ```sh
