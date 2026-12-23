@@ -1,0 +1,89 @@
+@import "./tokens.css";
+
+.inator-dialog-backdrop {
+  position: fixed;
+  z-index: var(--inator-z-modal);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: #071f4a9c;
+  backdrop-filter: blur(3px);
+}
+
+.inator-dialog-backdrop[hidden] { display: none; }
+
+.inator-dialog {
+  position: relative;
+  width: min(680px, calc(100vw - 44px));
+  max-height: calc(100vh - 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--inator-ink);
+  background: #fff;
+  border: 1px solid #a8bfd8;
+  border-radius: 12px;
+  box-shadow: 0 28px 90px #061a3f73;
+  transform: translate(var(--inator-dialog-x, 0), var(--inator-dialog-y, 0));
+  font-family: var(--inator-control-font);
+}
+
+.inator-dialog.is-wide { width: min(960px, calc(100vw - 44px)); }
+/* The body owns scrolling. A non-resizable shell must not become a hidden
+   programmatic scroll container when a nested control receives focus. Native
+   resize requires overflow:hidden, so retain that existing resize contract. */
+.inator-dialog:not(.is-resizable) { overflow: clip; }
+.inator-dialog.is-resizable { width: min(960px, calc(100vw - 44px)); height: min(680px, calc(100vh - 44px)); min-width: 620px; min-height: 430px; resize: both; }
+.inator-confirmation-dialog { width: min(520px, calc(100vw - 44px)); }
+.inator-confirmation-dialog__detail { margin: 0; color: var(--inator-muted); font-size: .78rem; line-height: 1.5; }
+.inator-dialog.is-dragging { cursor: grabbing; user-select: none; }
+
+.inator-dialog__heading {
+  position: relative;
+  min-height: 78px;
+  padding: 17px 62px 14px 21px;
+  background: #f4f8fd;
+  border-bottom: 1px solid var(--inator-line);
+  cursor: move;
+  touch-action: none;
+}
+
+.inator-dialog__heading::before {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 24px;
+  height: 3px;
+  border-radius: 99px;
+  background: #a6b9cf;
+  transform: translateX(-50%);
+  content: "";
+}
+
+.inator-dialog__heading p,
+.inator-dialog__heading h2 { margin: 0; }
+.inator-dialog__heading .context { color: var(--inator-blue); font-size: .75rem; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+.inator-dialog__heading h2 { margin-top: 3px; font: 500 1.7rem/1.1 Georgia, serif; }
+.inator-dialog__heading p:last-child:not(.context) { margin-top: 5px; color: var(--inator-muted); font-size: .75rem; line-height: 1.45; }
+
+.inator-dialog__body { min-width: 0; min-height: 0; overflow: auto; padding: 20px 21px; overscroll-behavior: contain; }
+.inator-dialog__footer { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 21px; background: #fbfdff; border-top: 1px solid var(--inator-line); }
+.inator-dialog__footer [data-dialog-status] { margin-right: auto; color: var(--inator-muted); font-size: .75rem; font-weight: 700; }
+.inator-dialog__footer button { min-height: 36px; padding: 8px 13px; color: var(--inator-blue); background: #fff; border: 1px solid #aac1db; border-radius: 5px; cursor: pointer; font: 800 .75rem var(--inator-control-font); }
+.inator-dialog__footer button.primary { color: #fff; background: var(--inator-blue); border-color: var(--inator-blue); }
+.inator-dialog__footer button.danger { color: #fff; background: var(--inator-red); border-color: var(--inator-red); }
+.inator-dialog__footer button:disabled { opacity: .55; cursor: wait; }
+
+.inator-dialog__discard-warning { display: flex; align-items: center; gap: 9px; padding: 10px 21px; color: #842f38; background: #fff0f1; border-top: 1px solid #d9949a; font-size: .75rem; font-weight: 750; }
+.inator-dialog__discard-warning[hidden] { display: none; }
+.inator-dialog__discard-warning span { margin-right: auto; }
+.inator-dialog__discard-warning button { padding: 6px 9px; color: #842f38; background: #fff; border: 1px solid #d9949a; border-radius: 5px; font: 800 .75rem var(--inator-control-font); }
+.inator-dialog__discard-warning [data-dialog-discard] { color: #fff; background: var(--inator-red); border-color: var(--inator-red); }
+
+
+@media (max-width: 620px) {
+  .inator-dialog-backdrop { padding: 8px; }
+  .inator-dialog, .inator-dialog.is-wide, .inator-dialog.is-resizable { width: calc(100vw - 16px); height: auto; min-width: 0; min-height: 0; max-height: calc(100vh - 16px); resize: none; }
+}

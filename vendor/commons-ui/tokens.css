@@ -1,0 +1,20 @@
+:root {
+  --inator-navy: #071f4a;
+  --inator-blue: #075fcb;
+  --inator-cyan: #43e7ff;
+  --inator-canvas: #fff;
+  --inator-paper: #f7fbff;
+  --inator-green: #23795b;
+  --inator-amber: #f29b18;
+  --inator-red: #aa3f46;
+  --inator-ink: #10213d;
+  --inator-muted: #62718a;
+  --inator-line: #d7e2ef;
+  --inator-control-font: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --inator-page-max-width: 1180px;
+  --inator-page-inline-gutter: 20px;
+  --inator-z-sticky: 20;
+  --inator-z-shell: 120;
+  --inator-z-popover: 180;
+  --inator-z-modal: 1000;
+}

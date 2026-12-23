@@ -1,0 +1,10 @@
+.steward-brand {display:flex;align-items:center;gap:.6rem;min-height:72px;font-size:2.5rem;line-height:1;margin:0;}
+.steward-brand svg {width:64px;height:64px;flex:none;}
+.steward-brand-copy {display:grid;gap:.4rem;}
+.steward-brand-subtitle {font-size:12px;line-height:1.2;font-weight:400;color:var(--muted-foreground);}
+.steward-brand {min-width:0;}
+.steward-brand-copy {min-width:0;}
+@media(max-width:650px) {
+  .steward-brand {font-size:2rem;}
+  .steward-brand svg {width:48px;height:48px;}
+}

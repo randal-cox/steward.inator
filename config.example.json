@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "scope": {
+    "kind": "section",
+    "sectionIds": ["threads"],
+    "roots": [],
+    "extraProjectIds": []
+  },
+  "threads": {
+    "strategy": "recent",
+    "nameTemplate": "thread {n}"
+  },
+  "appearance": {
+    "theme": "system",
+    "timeZone": "auto"
+  },
+  "context": {
+    "reviewPercent": 70,
+    "urgentPercent": 80
+  }
+}

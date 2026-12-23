@@ -1,0 +1,36 @@
+@import "./tokens.css";
+
+/* Public overrides are inherited from the host. Resolve fallbacks at the
+   component, not :root, so a nested dark canvas keeps its own token values. */
+.inator-collection-surface, .inator-list-root, .inator-action-bar,
+.inator-tool-button, .inator-tool-menu, .inator-chart-export,
+.inator-roadmap-feature, .inator-roadmap-milestone {
+  --_collection-text: var(--inator-collection-text, var(--color-text, var(--inator-ink)));
+  --_collection-surface: var(--inator-collection-surface, var(--color-surface, #fff));
+  --_collection-subtle: var(--inator-collection-subtle, var(--color-surface-subtle, #f7faff));
+  --_collection-muted: var(--inator-collection-muted, var(--color-text-muted, var(--color-text, var(--inator-muted))));
+  --_collection-border: var(--inator-collection-border, var(--color-border, var(--inator-line)));
+  --_collection-control-border: var(--inator-collection-control-border, var(--color-border, var(--inator-muted)));
+  --_collection-accent: var(--inator-collection-accent, var(--color-accent, var(--inator-blue)));
+  --_collection-focus: var(--inator-collection-focus, var(--inator-focus-color, var(--_collection-accent)));
+  --_collection-hover: var(--inator-collection-hover, color-mix(in srgb, var(--_collection-surface) 92%, var(--_collection-text)));
+  --_collection-selected: var(--inator-collection-selected, color-mix(in srgb, var(--_collection-surface) 85%, var(--_collection-accent)));
+  --_collection-disabled: var(--inator-collection-disabled, var(--_collection-subtle));
+  --_collection-disabled-text: var(--inator-collection-disabled-text, var(--_collection-muted));
+}
+.inator-collection-surface, .inator-list-root, .inator-action-bar {
+  color: var(--_collection-text);
+  background-color: var(--_collection-surface);
+}
+
+/* Optional shared palette. This scopes collections, not the whole app theme. */
+[data-inator-collection-theme="charcoal"] {
+  color-scheme: dark;
+  --inator-collection-text: #e7e7e7;
+  --inator-collection-surface: #1c1c1c;
+  --inator-collection-subtle: #242424;
+  --inator-collection-muted: #bdbdbd;
+  --inator-collection-border: #707070;
+  --inator-collection-control-border: #707070;
+  --inator-collection-accent: #ef665f;
+}

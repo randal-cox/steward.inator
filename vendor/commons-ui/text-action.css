@@ -1,0 +1,18 @@
+@import "./tokens.css";
+
+.inator-text-action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: max(15px, 1rem);
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.inator-text-action:focus-visible { outline: 3px solid var(--inator-focus-color, var(--inator-amber)); outline-offset: 2px; }
+.inator-text-action:disabled { opacity: .55; cursor: default; }

@@ -1,0 +1,16 @@
+{
+  "source": "@inator/ui",
+  "files": {
+    "icons.js": "d11cc07213aadf4117373f7934f7a5ec91617e26331993eb7217d8114b556bf5",
+    "action-bar.js": "36ab6424a9a9ed14c7ee073baa5d17f047084dd84f6a0b9cac7ae489f6168cea",
+    "settings-merge.js": "99c40a100668ede521896d992695e41acef79cb15689006e7d39dc833e86fd5c",
+    "settings-transaction.js": "a392e8c1fb6fb143cba94f0f9663e816883a3cbd856e8cf9667db83872285d11",
+    "dialog.js": "75b68c5ecd53430bda169ad4cad4e272b850dc99872a044dd3d1dc32741bc2ec",
+    "action-bar.css": "a71e463cfd0986b60fbe9744e9da907e7fa977e964dcf80ba025105861a4991e",
+    "collection-theme.css": "fb4998e3bd93ede409a7ec30a74a437114eeb3e902b1669baeb9bc093c00a440",
+    "tokens.css": "542fbefdae2e9448aa736fe25ac320212403657a8188f4899757239c849e2463",
+    "text-action.css": "63dd188e86b7ef8f7647a47ec4c770af8a1c513192dc77d11e8b561df6c195c1",
+    "dialog.css": "dc0ce4425dd21c201571d1eb6ce6f2f4611d0f8d0a19dbcf6d02c2b2fecb53a5"
+  },
+  "note": "Generated from the Commons source files. Run node bin/sync-dashboard.mjs to refresh the embedded shared runtime and styles; do not edit those generated blocks."
+}

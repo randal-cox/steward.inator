@@ -1,0 +1,127 @@
+.inator-dialog-backdrop.steward-settings-backdrop {background:color-mix(in srgb,#101827 24%,transparent);backdrop-filter:blur(6px);z-index:1000;}
+.inator-dialog.steward-settings-dialog {color:var(--foreground);background:var(--background);border-color:var(--border);font-family:inherit;}
+.inator-dialog.steward-settings-dialog.is-resizable {width:min(820px,calc(100vw - 44px));max-width:calc(100vw - 44px);height:min(760px,calc(100vh - 44px));min-width:min(560px,calc(100vw - 44px));}
+.inator-dialog.steward-settings-dialog .inator-dialog__heading {min-height:60px;padding:20px 60px 18px 24px;background:var(--muted);border-color:var(--border);}
+.inator-dialog.steward-settings-dialog .inator-dialog__heading h2 {font-size:1.4rem;font-weight:500;line-height:1.2;font-family:inherit;margin:0;}
+.inator-dialog.steward-settings-dialog .inator-dialog__heading .context {display:none;}
+.inator-dialog.steward-settings-dialog .steward-dialog-close {position:absolute;right:16px;top:16px;font-size:1.3rem;line-height:1;padding:5px 9px;}
+.inator-dialog.steward-settings-dialog .inator-dialog__footer {background:var(--background);border-color:var(--border);gap:10px;}
+.inator-dialog.steward-settings-dialog .inator-dialog__body {padding:20px 24px;}
+.inator-dialog.steward-settings-dialog #steward-settings-form {display:grid;gap:24px;}
+.inator-dialog.steward-settings-dialog fieldset {min-width:0;border:0;padding:0;margin:0;}
+.inator-dialog.steward-settings-dialog #steward-settings-form > fieldset {padding:18px;border:1px solid var(--border);border-radius:8px;}
+.inator-dialog.steward-settings-dialog #steward-settings-form > fieldset > legend {font-size:1.1rem;font-weight:500;padding:0 5px;}
+.inator-dialog.steward-settings-dialog .steward-settings-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.inator-dialog.steward-settings-dialog .steward-wide {grid-column:1/-1;}
+.inator-dialog.steward-settings-dialog .form-label {display:grid;align-content:start;gap:6px;min-width:0;}
+.inator-dialog.steward-settings-dialog .form-control,.inator-dialog.steward-settings-dialog .form-select {width:100%;box-sizing:border-box;}
+.inator-dialog.steward-settings-dialog .steward-choice-group legend {font-size:1rem;margin-bottom:8px;}
+.inator-dialog.steward-settings-dialog .steward-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;max-height:190px;overflow:auto;padding:2px;}
+.inator-dialog.steward-settings-dialog .steward-choice {display:flex;align-items:center;gap:9px;min-height:30px;cursor:pointer;}
+.inator-dialog.steward-settings-dialog .steward-choice input {width:17px;height:17px;flex:none;accent-color:var(--blue);}
+.inator-dialog.steward-settings-dialog [hidden] {display:none !important;}
+.inator-dialog.steward-settings-dialog #steward-settings-status {margin-right:auto;order:-1;}
+#steward-refill-pattern .monitoring-card {width:fit-content;max-width:100%;box-sizing:border-box;padding:12px 16px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px;}
+#steward-refill-pattern .monitoring-card h2 {font-size:1.1rem;font-weight:500;margin:0 0 4px;color:var(--muted-foreground);}
+#steward-refill-pattern .monitoring-card[data-verdict="good-fit"] h2 {color:var(--green);}
+#steward-refill-pattern .monitoring-card[data-verdict="review"] h2,#steward-refill-pattern .monitoring-card[data-verdict="consider-downgrade"] h2 {color:var(--orange);}
+#steward-refill-pattern .monitoring-card[data-verdict="consider-upgrade"] h2 {color:var(--red);}
+#steward-refill-pattern .monitoring-card p {margin:6px 0;}
+#steward-refill-pattern .monitoring-card .monitoring-summary {margin:0;color:var(--muted-foreground);}
+#steward-refill-pattern .monitoring-details {margin-top:8px;}
+#steward-refill-pattern .monitoring-details > summary {cursor:pointer;font-size:.85rem;color:var(--muted-foreground);}
+#steward-refill-pattern .monitoring-details[open] > summary {margin-bottom:12px;}
+@media(max-width:620px){.inator-dialog.steward-settings-dialog .steward-settings-grid,.inator-dialog.steward-settings-dialog .steward-choices {grid-template-columns:minmax(0,1fr);}.inator-dialog.steward-settings-dialog.is-resizable {min-width:0;width:calc(100vw - 16px);max-width:calc(100vw - 16px);height:calc(100vh - 16px);}.inator-dialog.steward-settings-dialog .inator-dialog__body {padding:12px;}}
+
+#steward-refill-pattern .refill-pace-caution {color:var(--orange);}
+
+#steward-refill-pattern .refill-status-cards {display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;align-items:start;margin-bottom:16px;}
+#steward-refill-pattern .refill-status-cards .monitoring-card {width:auto;min-width:0;margin:0;}
+
+@media(max-width:620px){#steward-refill-pattern .refill-status-cards {grid-template-columns:minmax(0,1fr);}}
+
+#steward-refill-pattern .refill-charts-divider {border:0;border-top:1px solid var(--border);margin:20px 0 12px;}
+
+#steward-refill-pattern .thread-health-filter {align-items:center;gap:16px;margin-bottom:12px;}
+#steward-refill-pattern .thread-health-filter label {display:flex;align-items:center;gap:10px;}
+#steward-refill-pattern .thread-health-filter select {width:auto;}
+
+#steward-refill-pattern .steward-refresh {position:relative;}
+#steward-refill-pattern .refresh-help {position:absolute;top:100%;right:0;z-index:100;width:350px;max-width:calc(100vw - 32px);max-height:min(480px,calc(100vh - 220px));overflow:auto;box-sizing:border-box;padding:16px 18px;text-align:left;color:var(--foreground);background:var(--background);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px #0003;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .12s ease .15s;}
+#steward-refill-pattern .refresh-help h2 {font-size:1rem;font-weight:600;line-height:1.25;margin:0 0 8px;}
+#steward-refill-pattern .refresh-help h2:not(:first-child) {padding-top:12px;margin-top:12px;border-top:1px solid var(--border);}
+#steward-refill-pattern .refresh-help p,#steward-refill-pattern .refresh-help ul {font-size:.9rem;line-height:1.45;margin:0;}
+#steward-refill-pattern .refresh-help ul {padding-left:18px;}
+#steward-refill-pattern .refresh-help li+li {margin-top:5px;}
+#steward-refill-pattern .refresh-help .refresh-help-footnote {margin-top:12px;color:var(--muted-foreground);}
+#steward-refill-pattern .steward-refresh:hover .refresh-help,#steward-refill-pattern .steward-refresh:focus-within .refresh-help {visibility:visible;opacity:1;pointer-events:auto;}
+#steward-refill-pattern .steward-refresh[data-help-dismissed] .refresh-help {visibility:hidden;opacity:0;pointer-events:none;}
+@media(prefers-reduced-motion:reduce){#steward-refill-pattern .refresh-help{transition:none;}}
+
+#steward-refill-pattern #dashboard-refresh-status {max-width:140px;white-space:normal;}
+
+#steward-refill-pattern .steward-context-choices {border:0;padding:0;margin:0 0 12px;display:grid;gap:10px;min-width:0;}
+#steward-refill-pattern .steward-context-choices legend {font-size:1rem;margin-bottom:10px;}
+#steward-refill-pattern .steward-context-choices label {display:flex;align-items:center;gap:10px;cursor:pointer;}
+#steward-refill-pattern .steward-context-choices input {width:17px;height:17px;flex:none;accent-color:var(--blue);}
+#steward-refill-pattern .steward-extra-instructions {margin:12px 0;}
+#steward-refill-pattern .steward-extra-instructions[hidden] {display:none;}
+#steward-refill-pattern .steward-extra-instructions label {margin-top:10px;}
+#steward-refill-pattern .steward-action-help {margin:8px 0;color:var(--muted-foreground);}
+
+#steward-refill-pattern .steward-fix-panel {color:var(--foreground);}
+#steward-refill-pattern .steward-fix-panel [hidden] {display:none !important;}
+
+#steward-refill-pattern #refresh-dashboard:disabled {cursor:progress;}
+
+#steward-refill-pattern .steward-fix-panel {position:relative;}
+#steward-refill-pattern .steward-close-action {position:absolute;right:0;top:0;padding:4px 8px;font-size:20px;line-height:1;}
+#steward-refill-pattern .steward-context-choices legend {padding-right:44px;}
+
+#steward-refill-pattern .conversation-table-scroll {overflow-x:auto;}
+#steward-refill-pattern .conversation-table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+#steward-refill-pattern .conversation-table th,#steward-refill-pattern .conversation-table td {padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;}
+#steward-refill-pattern .conversation-table th:nth-child(2),#steward-refill-pattern .conversation-table td:nth-child(2) {text-align:left;}
+#steward-refill-pattern .conversation-table th {font-weight:500;color:var(--muted-foreground);}
+#steward-refill-pattern .conversation-table th button {font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;}
+#steward-refill-pattern .conversation-table th[aria-sort="ascending"],#steward-refill-pattern .conversation-table th[aria-sort="descending"] {color:var(--foreground);}
+#steward-refill-pattern .conversation-table tbody tr:hover {background:var(--muted);}
+#steward-refill-pattern .conversation-table td:first-child {color:var(--muted-foreground);}
+
+/* Intrinsic columns: headings wrap; data keeps its natural width. */
+#steward-refill-pattern .conversation-table {table-layout:auto;}
+#steward-refill-pattern .conversation-table th {white-space:normal;vertical-align:bottom;}
+#steward-refill-pattern .conversation-table th button {white-space:normal;text-align:inherit;line-height:1.3;}
+#steward-refill-pattern .conversation-table th,#steward-refill-pattern .conversation-table td {padding:10px 8px;}
+
+#steward-refill-pattern .steward-horizon {position:relative;min-width:92px;}
+#steward-refill-pattern #time-range-toggle {display:grid;gap:6px;background:none;border:0;color:var(--foreground);font:inherit;padding:10px;cursor:pointer;text-align:center;}
+#steward-refill-pattern #time-range-toggle strong {font-size:1rem;font-weight:500;}
+#steward-refill-pattern .range-popover {position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:30;width:270px;max-width:calc(100vw - 32px);padding:14px;background:var(--background);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px #0003;}
+#steward-refill-pattern .range-popover[hidden]{display:none;}
+#steward-refill-pattern .range-presets {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+#steward-refill-pattern #custom-range-form {display:flex;align-items:center;gap:8px;}
+#steward-refill-pattern #custom-range-days {width:80px;}
+#steward-refill-pattern #pdf-export-status {text-align:right;}
+@media(min-width:651px){#steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto auto;}#steward-refill-pattern .steward-header .steward-horizon {grid-column:auto;grid-row:auto;}}
+#steward-refill-pattern [data-availability="critical"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="critical"] h2 {color:var(--red);}
+#steward-refill-pattern [data-availability="limited"]:is(.refill-availability),#steward-refill-pattern [data-availability="excess"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="limited"] h2,#steward-refill-pattern .monitoring-card[data-availability="excess"] h2 {color:var(--orange);}
+#steward-refill-pattern [data-availability="balanced"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="balanced"] h2 {color:var(--green);}
+#steward-refill-pattern [data-availability="surplus"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="surplus"] h2 {color:var(--blue);}
+#steward-refill-pattern .monitoring-card[data-availability="unavailable"] h2,#steward-refill-pattern .refill-availability[data-availability="unavailable"],#steward-refill-pattern .monitoring-card[data-availability="reset-due"] h2 {color:var(--orange);}
+
+/* Status meaning is carried by filled badges, with consistent contrast in both themes. */
+#steward-refill-pattern .steward-status-badge {
+  display:inline-block;box-sizing:border-box;max-width:100%;padding:.18em .5em;
+  border-radius:5px;line-height:1.4;font-weight:600;
+  color:var(--steward-badge-text)!important;background:var(--steward-badge-fill)!important;
+}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="danger"] {--steward-badge-fill:#b7333f;--steward-badge-text:#fff;}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="caution"] {--steward-badge-fill:#e6b35a;--steward-badge-text:#21180b;}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="good"] {--steward-badge-fill:#21724c;--steward-badge-text:#fff;}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="info"] {--steward-badge-fill:#2c6095;--steward-badge-text:#fff;}
+#steward-refill-pattern .thread-health-row.thread-review,#steward-refill-pattern .thread-health-row.thread-urgent {color:var(--foreground);}
+#steward-refill-pattern .steward-summary-metrics .steward-status-badge {margin-block:-.1em;}
+#steward-refill-pattern .monitoring-card h2.steward-status-badge {margin-bottom:8px;}
+#steward-refill-pattern button.steward-status-badge {border-color:transparent;}
+#steward-refill-pattern button.steward-status-badge:hover {filter:brightness(1.1);}

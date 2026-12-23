@@ -1,0 +1,3099 @@
+<div id="steward-refill-pattern">
+  <header class="steward-header"><h1 class="steward-brand"><!-- steward-mark --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 12V9a4 4 0 0 1 8 0v3M17 14h14l4 6H13l4-6ZM15 20l-2 20h22l-2-20M11 43h26M17 40v3m14-3v3"/>
+  <path d="M24 24c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="var(--steward-glow,#dcb45b)" stroke="var(--steward-glow,#dcb45b)"/>
+  <path d="M7 20H3m42 0h-4M9 12 6 9m33 3 3-3" opacity=".55"/>
+</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><h2>Refresh reloads</h2><ul><li>Chat context usage, activity and conversation volume</li><li>Saved account data and analysis</li><li>Refill pace calculated from saved readings</li></ul><h2>Needs a monitoring check</h2><p>New account readings require a configured collector.</p><h2>Needs Steward analysis</h2><ul><li>Overall plan-fit recommendation</li><li>Interpretation of resets and anomalies</li></ul></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+  <details data-steward-section="refills">
+    <summary><span>Refills</span><span class="steward-summary-metrics tabular-nums">Awaiting account data</span></summary>
+    <div class="steward-disclosure-content">
+    <div class="refill-status-cards">
+    <article id="monitoring-card" class="monitoring-card" aria-labelledby="monitoring-title"><h2 id="monitoring-title">Latest check</h2><p>Loading saved assessment…</p></article>
+    <article id="refill-pace-card" class="monitoring-card" aria-labelledby="refill-pace-title"></article>
+    </div>
+
+  <hr class="refill-charts-divider">
+  <p class="text-small text-muted">Drag to zoom · Shift-drag to pan · Double-click to reset</p>
+
+    <div class="viz-row refill-legend" aria-label="Refill legend">
+      <span><i class="delta-swatch delta-swatch--early" aria-hidden="true"></i>Early refill</span>
+      <span><i class="delta-swatch delta-swatch--weekly" aria-hidden="true"></i>Weekly refill</span>
+      <span><i class="delta-swatch delta-swatch--user" aria-hidden="true"></i>User reset</span>
+      <span><i class="delta-swatch delta-swatch--apparent" aria-hidden="true"></i>Current</span>
+    </div>
+  <details data-steward-section="efficiency">
+    <summary id="efficiency-title">Refill efficiency</summary>
+    <div class="steward-disclosure-content">
+
+    <div id="refill-efficiency-readout" class="delta-readout text-small text-muted" aria-live="polite"></div>
+    <p class="text-small text-muted">Hollow markers are last-known or reconstructed readings; final usage may have been higher.</p>
+    <div id="refill-efficiency" role="img" aria-label="Time series showing the percentage of each issued allowance that was consumed, including the incomplete current allowance."></div>
+    </div>
+  </details>
+
+  <details data-steward-section="cadence">
+    <summary id="delta-title">Refill cadence</summary>
+    <div class="steward-disclosure-content">
+    <div id="refill-delta-readout" class="delta-readout text-small text-muted" aria-live="polite"></div>
+    <div id="refill-deltas" role="img" aria-label="Time series of hours between allowance refills and user-requested resets. Drag to zoom, shift-drag to pan, or double-click to reset."></div>
+    </div>
+  </details>
+
+  <details data-steward-section="grants">
+    <summary id="banked-title">Banked reset grants</summary>
+    <div class="steward-disclosure-content">
+    <div id="banked-readout" class="delta-readout text-small text-muted"></div>
+    <div id="banked-grants" style="height: 280px" role="img" aria-label="Hours between documented banked Full reset grants"></div>
+    </div>
+  </details>
+    </div>
+
+  </details>
+  <details data-steward-section="conversation">
+    <summary>Conversation volume<span id="conversation-summary" class="steward-summary-metrics tabular-nums"></span></summary>
+    <div class="steward-disclosure-content">
+      <details id="project-cost-section" data-steward-section="project-cost">
+        <summary id="refill-cost-history-title">Project cost over time</summary>
+        <div class="steward-disclosure-content">
+        <p class="text-small text-muted">Credit equivalent per refill · Top five projects in the selected time range<span id="refill-cost-current-note" hidden> · Current refill incomplete</span></p>
+        <div id="refill-cost-history" role="img" aria-label="Estimated credit equivalent per refill for major projects over time"></div>
+        <div id="refill-cost-history-legend" class="text-small tabular-nums"></div>
+        <p class="text-small text-muted">Click near a refill date to view its table.</p>
+      </div>
+      </details>
+  <details id="refill-token-section" data-steward-section="refill-period">
+    <summary>Refill period</summary>
+    <div class="steward-disclosure-content">
+      <label for="refill-token-period">Refill period</label>
+      <select id="refill-token-period" class="form-control"><option value="">Current refill</option></select>
+      <p id="refill-token-efficiency" class="tabular-nums" role="status"></p>
+      <p class="text-small text-muted">All local projects · Ranked by estimated standard-rate cost</p>
+      <div class="conversation-table-scroll"><table class="conversation-table" aria-label="Estimated token cost by project"><thead><tr><th scope="col">Rank</th><th scope="col">Project</th><th scope="col">Share of estimated cost</th><th scope="col">Credit equivalent</th><th scope="col">Fresh input</th><th scope="col">Cached input</th><th scope="col">Output</th></tr></thead><tbody id="refill-token-rows"></tbody></table></div>
+      <p id="refill-token-status" class="text-small text-muted" role="status">Open to load usage.</p>
+      <p class="text-small text-muted">Rough cost shares · <a href="https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business" target="_blank" rel="noopener">Standard model rates</a> · Excludes Skydive time and free safety reviews.</p>
+    </div>
+  </details>
+      <details data-steward-section="project-totals"><summary>Overall project use</summary><div class="steward-disclosure-content">
+      <p class="text-small text-muted">All time · Main threads, including archived</p>
+      <div class="conversation-table-scroll">
+        <table class="conversation-table" aria-label="Conversation volume by project">
+          <thead><tr><th scope="col">Rank</th><th scope="col"><button type="button" data-volume-sort="name">Project</button></th><th scope="col"><button type="button" data-volume-sort="myWords">Your words</button></th><th scope="col"><button type="button" data-volume-sort="yourWords">Assistant words</button></th><th scope="col"><button type="button" data-volume-sort="chatCount">Thread count</button></th><th scope="col"><button type="button" data-volume-sort="folderBytes">Folder size</button></th><th scope="col"><button type="button" data-volume-sort="sourceBytes">Source size</button></th><th scope="col"><button type="button" data-volume-sort="activeDays">Active days</button></th></tr></thead>
+          <tbody id="conversation-rows"></tbody>
+        </table>
+      </div>
+      <p class="text-small text-muted">Folder size includes all contents. Source size counts code, docs and configuration, excluding dependencies, generated files, Git history and lockfiles. Active days count local days with your messages.</p>
+      <p id="project-size-freshness" class="text-small text-muted" role="status"></p>
+      <p id="conversation-status" class="text-small text-muted" role="status">Loading conversation volume…</p>
+      </div></details>
+    </div>
+  </details>
+  <details data-steward-section="engagement">
+    <summary>Time engagement<span class="steward-summary-metrics tabular-nums">No activity loaded</span></summary>
+    <div class="steward-disclosure-content">
+<section id="inator-rhythm" aria-label="Activity by time of day">
+  <details data-steward-section="activity-hours"><summary>Estimated hours per day</summary><div class="steward-disclosure-content">
+    <p class="text-small text-muted">Each 15-minute interval with one of your messages counts as ¼ hour. Today is incomplete. The 14-day average uses completed days. Purple shading marks weekends.</p>
+    <div id="rhythm-hours-legend" class="text-small tabular-nums"></div>
+    <div id="rhythm-hours" style="height:280px;width:100%" role="img" aria-label="Estimated hours per day over time"></div>
+  </div></details>
+  <details data-steward-section="activity-profile"><summary>Daily activity</summary><div class="steward-disclosure-content">
+  <p class="text-small text-muted">Shading marks family time.</p>
+  <div id="rhythm-line"></div>
+  </div></details>
+  <details data-steward-section="activity-day"><summary>Activity by time of day</summary><div class="steward-disclosure-content">
+  <div class="viz-row">
+    <label class="form-label">Time bins <select class="form-select" id="rhythm-bin"><option value="10">10 minutes</option><option value="15" selected>15 minutes</option><option value="30">30 minutes</option></select></label>
+    <label class="form-label">Family time starts <input class="form-control" type="time" id="rhythm-start"></label>
+    <label class="form-label">Ends <input class="form-control" type="time" id="rhythm-end"></label>
+  </div>
+  <p id="rhythm-summary" aria-live="polite"></p>
+  <div class="rhythm-row text-small text-muted"><span>Date</span><div class="rhythm-axis"><span style="left:0%">12 AM</span><span style="left:12.5%">3 AM</span><span style="left:25%">6 AM</span><span style="left:37.5%">9 AM</span><span style="left:50%">Noon</span><span style="left:62.5%">3 PM</span><span style="left:75%">6 PM</span><span style="left:87.5%">9 PM</span><span style="left:100%">12 AM</span></div><span class="rhythm-tot">Est. hours</span></div>
+  <div id="rhythm-grid" role="group" aria-label="Daily message density by time of day"></div>
+  <div class="viz-row text-small" id="rhythm-scale" aria-label="Messages per bin color scale"></div>
+  <p id="rhythm-note" class="text-small text-muted">Outline marks family time; stripes mark time after today’s snapshot. Purple marks weekends.</p>
+  </div></details>
+</section>
+    </div>
+  </details>
+  <details data-steward-section="threads">
+    <summary>Thread health<span class="steward-summary-metrics tabular-nums"><span class="thread-review">No readings</span> · <span class="thread-urgent">No readings</span></span></summary>
+    <div class="steward-disclosure-content">
+    <p class="text-small text-muted">Live readings require Steward’s local service. Chat actions require Codex.</p>
+    <h2>Context window used</h2>
+    <div class="viz-row thread-health-filter"><label class="form-label">Minimum context used<select id="thread-health-minimum" class="form-select"><option value="0">All chats</option><option value="25">25%</option><option value="50" selected>50%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option></select></label><span id="thread-filter-status" class="text-small text-muted" role="status"></span></div>
+    <div class="viz-row"><span id="thread-refresh-status" role="status" class="text-small text-muted"></span></div>
+    <p id="thread-health-snapshot" class="text-small text-muted">No context snapshot loaded.</p>
+    <ul class="thread-health-bars" aria-label="Threads sorted by context occupancy"></ul>
+    </div>
+  </details>
+  <div id="steward-settings-content" hidden>
+      <form id="steward-settings-form">
+        <fieldset><legend>Projects</legend><div class="steward-settings-grid">
+          <label class="form-label">Track by<select class="form-select" name="scopeKind"><option value="section">Sidebar sections</option><option value="folders">Folder paths</option></select></label>
+          <fieldset id="settings-sections" class="steward-choice-group steward-wide"><legend>Sidebar sections</legend><div id="section-choices" class="steward-choices"></div></fieldset>
+          <label id="settings-folders" class="form-label steward-wide">Folder paths<textarea class="form-control" name="roots" rows="2" placeholder="One absolute path per line"></textarea></label>
+          <fieldset class="steward-choice-group steward-wide"><legend>Other projects</legend><div id="project-choices" class="steward-choices"></div><p id="no-other-projects" class="text-small text-muted" hidden>All projects are already included.</p></fieldset>
+        </div></fieldset>
+        <fieldset><legend>Project Health</legend><div class="steward-settings-grid">
+          <label class="form-label">Show<select class="form-select" name="strategy"><option value="recent">Most recently active chat per project</option><option value="numbered">Highest numbered chat per project</option><option value="newest">Newest chat per project</option><option value="pinned">Pinned chats</option><option value="all">All unarchived chats</option></select></label>
+          <label class="form-label">Numbered chat pattern<input class="form-control" name="nameTemplate" placeholder="thread {n}" maxlength="120"><span class="text-small text-muted">Use {n} for the number. If none match, uses the most recent chat.</span></label>
+          <label class="form-label">Review at (% context used)<input class="form-control" name="review" type="number" min="1" max="99"></label>
+          <label class="form-label">Urgent at (% context used)<input class="form-control" name="urgent" type="number" min="2" max="100"></label>
+        </div></fieldset>
+        <fieldset><legend>Appearance</legend><div class="steward-settings-grid">
+          <label class="form-label">Theme<select class="form-select" name="theme"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option><option value="codex" disabled>Match Codex (unavailable)</option></select></label>
+          <label class="form-label">Time zone<input class="form-control" name="timeZone" placeholder="auto"><span class="text-small text-muted">auto uses this computer’s time zone.</span></label>
+        </div></fieldset>
+        <div id="steward-settings-actions" class="viz-row"><button id="cancel-steward-settings" class="btn" type="button">Cancel</button><button id="save-steward-settings" class="btn" type="button" disabled>Save</button><span id="steward-settings-status" class="text-small" role="status"></span></div>
+      </form>
+  </div>
+</div>
+
+<style>
+  #steward-refill-pattern .steward-header {position:sticky;top:0;z-index:10;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;background:var(--background);padding:.5rem 0;}
+  #steward-refill-pattern .steward-header .viz-row {justify-content:flex-end;}
+  #steward-refill-pattern {--inator-collection-text:var(--foreground);--inator-collection-muted:var(--foreground);--inator-collection-surface:var(--background);--inator-collection-subtle:var(--muted);--inator-collection-border:var(--border);--inator-collection-control-border:var(--border);--inator-collection-accent:var(--primary);--steward-glow:var(--yellow);}
+
+
+
+
+  #steward-refill-pattern .steward-horizon {justify-self:center;display:grid;justify-items:stretch;gap:.35rem;}
+  #steward-refill-pattern .steward-horizon-label {display:flex;align-items:center;gap:.5rem;}
+  #steward-refill-pattern .steward-horizon-label::before, #steward-refill-pattern .steward-horizon-label::after {content:"";height:1px;flex:1;background:var(--border);}
+  #steward-refill-pattern .steward-header .delta-controls {justify-content:center;}
+  @media(max-width:650px) {
+    #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto;}
+    #steward-refill-pattern .steward-header .steward-horizon {grid-column:1/-1;grid-row:2;}
+
+
+  }
+  @media(max-width:480px) {
+    #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr);}
+    #steward-refill-pattern .steward-brand {justify-self:center;}
+    #steward-refill-pattern .steward-header > .viz-row:last-child {grid-column:1;grid-row:3;justify-self:center;}
+  }
+  #steward-refill-pattern #dashboard-refresh-status {text-align:center;font-size:9pt;line-height:1.1;}
+  #steward-refill-pattern .steward-tools {display:flex;align-items:flex-start;gap:.5rem;}
+
+  #steward-refill-pattern .steward-settings-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+  #steward-refill-pattern .steward-wide {grid-column:1/-1;}
+  #steward-refill-pattern #steward-settings-form {display:grid;gap:1rem;}
+  #steward-refill-pattern #steward-settings-form fieldset {border:0;padding:0;margin:0;}
+  #steward-refill-pattern #steward-settings-form legend {margin-bottom:.5rem;}
+  @media(max-width:650px){#steward-refill-pattern .steward-settings-grid {grid-template-columns:minmax(0,1fr);} #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr);} #steward-refill-pattern .steward-tools {grid-row:3;grid-column:1;justify-self:center;} #steward-refill-pattern .steward-brand {justify-self:center;}}
+  #steward-refill-pattern .steward-refresh {display:grid;justify-items:center;gap:.25rem;align-self:start;}
+  #steward-refill-pattern #dashboard-refresh-status span, #steward-refill-pattern #dashboard-refresh-status time {display:block;}
+  #steward-refill-pattern .steward-header > .viz-row:last-child {align-items:stretch;}
+
+  #steward-refill-pattern #dashboard-refresh-status .updated-label {font-size:9pt;line-height:1.1;}
+  #steward-refill-pattern #dashboard-refresh-status[data-freshness="warning"] {color:var(--yellow);}
+  #steward-refill-pattern #dashboard-refresh-status[data-freshness="old"] {color:var(--red);}
+
+  #steward-refill-pattern details[data-steward-section] {border:1px solid color-mix(in srgb,var(--foreground) 12%,transparent);border-radius:8px;margin-top:12px;}
+  #steward-refill-pattern details[data-steward-section] > summary {font-weight:500;cursor:pointer;padding:12px 16px;}
+  #steward-refill-pattern .steward-disclosure-content {padding:16px;background:color-mix(in srgb,var(--foreground) 3%,var(--background));border-top:1px solid color-mix(in srgb,var(--foreground) 8%,transparent);border-radius:0 0 8px 8px;}
+  @media(max-width:480px) {
+    #steward-refill-pattern details[data-steward-section] > summary {padding:12px;}
+    #steward-refill-pattern .steward-disclosure-content {padding:12px;}
+  }
+  #steward-refill-pattern .steward-summary-metrics { float: right; margin-left: .5rem; color: var(--muted-foreground); }
+  #steward-refill-pattern .thread-identity { display: flex; align-items: baseline; gap: .45rem; }
+  #steward-refill-pattern .thread-state { width: 1em; flex: 0 0 1em; text-align: center; color: var(--muted-foreground); }
+  #steward-refill-pattern .thread-state-active { color: var(--red); }
+  #steward-refill-pattern .thread-state-idle { color: color-mix(in srgb, var(--orange) 65%, var(--muted-foreground)); }
+  #steward-refill-pattern .refill-on-pace { color: var(--green); }
+  #steward-refill-pattern .thread-review { color: var(--orange); }
+  #steward-refill-pattern .thread-urgent { color: var(--red); }
+  #steward-refill-pattern summary .thread-clear { color: var(--green); }
+  #steward-refill-pattern .thread-health-bars { display: grid; grid-template-columns: max-content minmax(0,1fr); column-gap: 1rem; list-style: none; padding: 0; }
+  #steward-refill-pattern .thread-health-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: .4rem; align-items: center; padding: .45rem 0; }
+  #steward-refill-pattern .thread-health-row meter { display: block; width: 100%; height: .65rem; margin-bottom: .25rem; appearance: none; }
+  #steward-refill-pattern .thread-health-row meter::-webkit-meter-bar { background: var(--muted); border: 0; }
+  #steward-refill-pattern .thread-health-row meter::-webkit-meter-optimum-value { background: currentColor; }
+  #steward-refill-pattern .thread-health-row meter::-moz-meter-bar { background: currentColor; }
+  #steward-refill-pattern .thread-urgent .steward-fix { color: var(--red); }
+  #steward-refill-pattern .steward-fix-panel { grid-column: 1 / -1; margin-left: 1.45rem; }
+  #steward-refill-pattern .steward-fix-panel label { display: block; }
+  #steward-refill-pattern .steward-fix-panel textarea { display: block; width: 100%; box-sizing: border-box; }
+  #steward-refill-pattern .steward-fix-panel textarea[hidden] { display: none; }
+  #steward-refill-pattern .steward-fix-panel .viz-row { margin-top: .4rem; }
+  @media (max-width: 420px) {
+    #steward-refill-pattern .thread-health-bars { grid-template-columns: minmax(0,1fr); }
+  }
+  #steward-refill-pattern section { margin-top: 1.75rem; }
+  #steward-refill-pattern .steward-disclosure-content > section:first-child {margin-top:0;}
+  #steward-refill-pattern h1,
+  #steward-refill-pattern h2 { font-weight: 500; }
+  #steward-refill-pattern #refill-deltas { width: 100% !important; height: 320px; margin-top: .5rem; }
+  #steward-refill-pattern #refill-efficiency { width: 100% !important; height: 280px; margin-top: .5rem; }
+  #steward-refill-pattern #banked-grants {width:100% !important;}
+  #steward-refill-pattern .delta-readout { min-height: 1.5em; margin-top: .25rem; }
+  #steward-refill-pattern .delta-controls { justify-content: flex-start; gap: .5rem; margin-top: .5rem; }
+  #steward-refill-pattern .delta-controls .text-muted { margin-left: auto; }
+  #steward-refill-pattern .dygraph-axis-label,
+  #steward-refill-pattern .dygraph-label,
+  #steward-refill-pattern .dygraph-legend { color: var(--foreground) !important; background: transparent !important; }
+  #steward-refill-pattern .dygraph-label { font-weight: 500; }
+  #steward-refill-pattern .refill-legend,
+  #steward-refill-pattern .refill-legend { gap: 1.25rem; margin: .5rem 0; }
+  #steward-refill-pattern .refill-legend span,
+  #steward-refill-pattern .refill-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  #steward-refill-pattern .delta-swatch { width: 14px; height: 14px; }
+  #steward-refill-pattern .delta-line { width: 24px; height: 0; border-top: 2px solid var(--muted-foreground); }
+  #steward-refill-pattern .delta-swatch { width: 10px; height: 10px; border-radius: 50%; }
+  #steward-refill-pattern .delta-swatch--early { background: var(--blue); }
+  #steward-refill-pattern .delta-swatch--weekly { background: var(--green); }
+  #steward-refill-pattern .delta-swatch--user { background: var(--purple); }
+  #steward-refill-pattern .delta-swatch--apparent { background: var(--orange); }
+  #steward-refill-pattern .efficiency-reconstructed { width: 10px; height: 10px; border: 2px solid var(--muted-foreground); border-radius: 50%; }
+  @media (max-width: 520px) {
+    #steward-refill-pattern #refill-deltas { height: 300px; }
+    #steward-refill-pattern #refill-efficiency { height: 260px; }
+    #steward-refill-pattern .delta-controls .text-muted { width: 100%; margin-left: 0; }
+  }
+
+#inator-rhythm .rhythm-row {display:grid;grid-template-columns:3.6rem minmax(0,1fr) 4.4rem;gap:.4rem;align-items:center;margin:.25rem 0}
+#inator-rhythm .rhythm-axis {position:relative;height:1.5em;align-self:end}
+#inator-rhythm .rhythm-axis span {position:absolute;white-space:nowrap;transform:translateX(-50%)}
+#inator-rhythm .rhythm-axis span:first-child {transform:none}
+#inator-rhythm .rhythm-axis span:last-child {transform:translateX(-100%)}
+#inator-rhythm .rhythm-axis span::after {content:"";position:absolute;left:50%;top:100%;height:.35rem;border-left:1px solid var(--muted-foreground)}
+#inator-rhythm .rhythm-axis span:first-child::after {left:0}
+#inator-rhythm .rhythm-axis span:last-child::after {left:100%}
+#inator-rhythm .rhythm-guide {position:absolute;top:-.25rem;bottom:0;border-left:1px solid color-mix(in srgb,var(--foreground) 25%,transparent);pointer-events:none}
+@media(max-width:600px) {
+  #inator-rhythm .rhythm-axis {height:3em}
+  #inator-rhythm .rhythm-axis span:nth-child(even) {top:1.5em}
+}
+#inator-rhythm .rhythm-track {display:grid;height:1.3rem;background:var(--muted);position:relative}
+#inator-rhythm .rhythm-tot {text-align:right}
+#inator-rhythm .rhythm-family {position:absolute;inset-block:0;outline:1px solid var(--foreground);outline-offset:-1px;pointer-events:none}
+#inator-rhythm #rhythm-scale {margin: .5rem 0; gap: .65rem}
+#inator-rhythm .rhythm-key {display:inline-flex;align-items:center;gap:.25rem}
+#inator-rhythm .rhythm-key i {display:inline-block;width:.9rem;height:.9rem}
+#inator-rhythm #rhythm-line .rhythm-trace-key {gap:.75rem;margin:.4rem 0}
+#inator-rhythm #rhythm-line .rhythm-trace-key svg {width:24px;height:8px}
+#inator-rhythm #rhythm-line .rhythm-row svg {display:block;width:100%;height:145px}
+#inator-rhythm #rhythm-line .rhythm-row {grid-template-columns:3.6rem minmax(0,1fr) 4.4rem}
+#inator-rhythm .rhythm-future {position:absolute;inset-block:0;right:0;background:repeating-linear-gradient(135deg,var(--muted) 0 3px,var(--border) 3px 5px);pointer-events:none}
+#inator-rhythm .rhythm-average {border-top:1px solid var(--border);padding-top:.4rem;margin-top:.4rem}
+</style>
+
+<style id="steward-settings-style">
+.inator-dialog-backdrop.steward-settings-backdrop {background:color-mix(in srgb,#101827 24%,transparent);backdrop-filter:blur(6px);z-index:1000;}
+.inator-dialog.steward-settings-dialog {color:var(--foreground);background:var(--background);border-color:var(--border);font-family:inherit;}
+.inator-dialog.steward-settings-dialog.is-resizable {width:min(820px,calc(100vw - 44px));max-width:calc(100vw - 44px);height:min(760px,calc(100vh - 44px));min-width:min(560px,calc(100vw - 44px));}
+.inator-dialog.steward-settings-dialog .inator-dialog__heading {min-height:60px;padding:20px 60px 18px 24px;background:var(--muted);border-color:var(--border);}
+.inator-dialog.steward-settings-dialog .inator-dialog__heading h2 {font-size:1.4rem;font-weight:500;line-height:1.2;font-family:inherit;margin:0;}
+.inator-dialog.steward-settings-dialog .inator-dialog__heading .context {display:none;}
+.inator-dialog.steward-settings-dialog .steward-dialog-close {position:absolute;right:16px;top:16px;font-size:1.3rem;line-height:1;padding:5px 9px;}
+.inator-dialog.steward-settings-dialog .inator-dialog__footer {background:var(--background);border-color:var(--border);gap:10px;}
+.inator-dialog.steward-settings-dialog .inator-dialog__body {padding:20px 24px;}
+.inator-dialog.steward-settings-dialog #steward-settings-form {display:grid;gap:24px;}
+.inator-dialog.steward-settings-dialog fieldset {min-width:0;border:0;padding:0;margin:0;}
+.inator-dialog.steward-settings-dialog #steward-settings-form > fieldset {padding:18px;border:1px solid var(--border);border-radius:8px;}
+.inator-dialog.steward-settings-dialog #steward-settings-form > fieldset > legend {font-size:1.1rem;font-weight:500;padding:0 5px;}
+.inator-dialog.steward-settings-dialog .steward-settings-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.inator-dialog.steward-settings-dialog .steward-wide {grid-column:1/-1;}
+.inator-dialog.steward-settings-dialog .form-label {display:grid;align-content:start;gap:6px;min-width:0;}
+.inator-dialog.steward-settings-dialog .form-control,.inator-dialog.steward-settings-dialog .form-select {width:100%;box-sizing:border-box;}
+.inator-dialog.steward-settings-dialog .steward-choice-group legend {font-size:1rem;margin-bottom:8px;}
+.inator-dialog.steward-settings-dialog .steward-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;max-height:190px;overflow:auto;padding:2px;}
+.inator-dialog.steward-settings-dialog .steward-choice {display:flex;align-items:center;gap:9px;min-height:30px;cursor:pointer;}
+.inator-dialog.steward-settings-dialog .steward-choice input {width:17px;height:17px;flex:none;accent-color:var(--blue);}
+.inator-dialog.steward-settings-dialog [hidden] {display:none !important;}
+.inator-dialog.steward-settings-dialog #steward-settings-status {margin-right:auto;order:-1;}
+#steward-refill-pattern .monitoring-card {width:fit-content;max-width:100%;box-sizing:border-box;padding:12px 16px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px;}
+#steward-refill-pattern .monitoring-card h2 {font-size:1.1rem;font-weight:500;margin:0 0 4px;color:var(--muted-foreground);}
+#steward-refill-pattern .monitoring-card[data-verdict="good-fit"] h2 {color:var(--green);}
+#steward-refill-pattern .monitoring-card[data-verdict="review"] h2,#steward-refill-pattern .monitoring-card[data-verdict="consider-downgrade"] h2 {color:var(--orange);}
+#steward-refill-pattern .monitoring-card[data-verdict="consider-upgrade"] h2 {color:var(--red);}
+#steward-refill-pattern .monitoring-card p {margin:6px 0;}
+#steward-refill-pattern .monitoring-card .monitoring-summary {margin:0;color:var(--muted-foreground);}
+#steward-refill-pattern .monitoring-details {margin-top:8px;}
+#steward-refill-pattern .monitoring-details > summary {cursor:pointer;font-size:.85rem;color:var(--muted-foreground);}
+#steward-refill-pattern .monitoring-details[open] > summary {margin-bottom:12px;}
+@media(max-width:620px){.inator-dialog.steward-settings-dialog .steward-settings-grid,.inator-dialog.steward-settings-dialog .steward-choices {grid-template-columns:minmax(0,1fr);}.inator-dialog.steward-settings-dialog.is-resizable {min-width:0;width:calc(100vw - 16px);max-width:calc(100vw - 16px);height:calc(100vh - 16px);}.inator-dialog.steward-settings-dialog .inator-dialog__body {padding:12px;}}
+
+#steward-refill-pattern .refill-pace-caution {color:var(--orange);}
+
+#steward-refill-pattern .refill-status-cards {display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;align-items:start;margin-bottom:16px;}
+#steward-refill-pattern .refill-status-cards .monitoring-card {width:auto;min-width:0;margin:0;}
+
+@media(max-width:620px){#steward-refill-pattern .refill-status-cards {grid-template-columns:minmax(0,1fr);}}
+
+#steward-refill-pattern .refill-charts-divider {border:0;border-top:1px solid var(--border);margin:20px 0 12px;}
+
+#steward-refill-pattern .thread-health-filter {align-items:center;gap:16px;margin-bottom:12px;}
+#steward-refill-pattern .thread-health-filter label {display:flex;align-items:center;gap:10px;}
+#steward-refill-pattern .thread-health-filter select {width:auto;}
+
+#steward-refill-pattern .steward-refresh {position:relative;}
+#steward-refill-pattern .refresh-help {position:absolute;top:100%;right:0;z-index:100;width:350px;max-width:calc(100vw - 32px);max-height:min(480px,calc(100vh - 220px));overflow:auto;box-sizing:border-box;padding:16px 18px;text-align:left;color:var(--foreground);background:var(--background);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px #0003;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .12s ease .15s;}
+#steward-refill-pattern .refresh-help h2 {font-size:1rem;font-weight:600;line-height:1.25;margin:0 0 8px;}
+#steward-refill-pattern .refresh-help h2:not(:first-child) {padding-top:12px;margin-top:12px;border-top:1px solid var(--border);}
+#steward-refill-pattern .refresh-help p,#steward-refill-pattern .refresh-help ul {font-size:.9rem;line-height:1.45;margin:0;}
+#steward-refill-pattern .refresh-help ul {padding-left:18px;}
+#steward-refill-pattern .refresh-help li+li {margin-top:5px;}
+#steward-refill-pattern .refresh-help .refresh-help-footnote {margin-top:12px;color:var(--muted-foreground);}
+#steward-refill-pattern .steward-refresh:hover .refresh-help,#steward-refill-pattern .steward-refresh:focus-within .refresh-help {visibility:visible;opacity:1;pointer-events:auto;}
+#steward-refill-pattern .steward-refresh[data-help-dismissed] .refresh-help {visibility:hidden;opacity:0;pointer-events:none;}
+@media(prefers-reduced-motion:reduce){#steward-refill-pattern .refresh-help{transition:none;}}
+
+#steward-refill-pattern #dashboard-refresh-status {max-width:140px;white-space:normal;}
+
+#steward-refill-pattern .steward-context-choices {border:0;padding:0;margin:0 0 12px;display:grid;gap:10px;min-width:0;}
+#steward-refill-pattern .steward-context-choices legend {font-size:1rem;margin-bottom:10px;}
+#steward-refill-pattern .steward-context-choices label {display:flex;align-items:center;gap:10px;cursor:pointer;}
+#steward-refill-pattern .steward-context-choices input {width:17px;height:17px;flex:none;accent-color:var(--blue);}
+#steward-refill-pattern .steward-extra-instructions {margin:12px 0;}
+#steward-refill-pattern .steward-extra-instructions[hidden] {display:none;}
+#steward-refill-pattern .steward-extra-instructions label {margin-top:10px;}
+#steward-refill-pattern .steward-action-help {margin:8px 0;color:var(--muted-foreground);}
+
+#steward-refill-pattern .steward-fix-panel {color:var(--foreground);}
+#steward-refill-pattern .steward-fix-panel [hidden] {display:none !important;}
+
+#steward-refill-pattern #refresh-dashboard:disabled {cursor:progress;}
+
+#steward-refill-pattern .steward-fix-panel {position:relative;}
+#steward-refill-pattern .steward-close-action {position:absolute;right:0;top:0;padding:4px 8px;font-size:20px;line-height:1;}
+#steward-refill-pattern .steward-context-choices legend {padding-right:44px;}
+
+#steward-refill-pattern .conversation-table-scroll {overflow-x:auto;}
+#steward-refill-pattern .conversation-table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+#steward-refill-pattern .conversation-table th,#steward-refill-pattern .conversation-table td {padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;}
+#steward-refill-pattern .conversation-table th:nth-child(2),#steward-refill-pattern .conversation-table td:nth-child(2) {text-align:left;}
+#steward-refill-pattern .conversation-table th {font-weight:500;color:var(--muted-foreground);}
+#steward-refill-pattern .conversation-table th button {font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;}
+#steward-refill-pattern .conversation-table th[aria-sort="ascending"],#steward-refill-pattern .conversation-table th[aria-sort="descending"] {color:var(--foreground);}
+#steward-refill-pattern .conversation-table tbody tr:hover {background:var(--muted);}
+#steward-refill-pattern .conversation-table td:first-child {color:var(--muted-foreground);}
+
+/* Intrinsic columns: headings wrap; data keeps its natural width. */
+#steward-refill-pattern .conversation-table {table-layout:auto;}
+#steward-refill-pattern .conversation-table th {white-space:normal;vertical-align:bottom;}
+#steward-refill-pattern .conversation-table th button {white-space:normal;text-align:inherit;line-height:1.3;}
+#steward-refill-pattern .conversation-table th,#steward-refill-pattern .conversation-table td {padding:10px 8px;}
+
+#steward-refill-pattern .steward-horizon {position:relative;min-width:92px;}
+#steward-refill-pattern #time-range-toggle {display:grid;gap:6px;background:none;border:0;color:var(--foreground);font:inherit;padding:10px;cursor:pointer;text-align:center;}
+#steward-refill-pattern #time-range-toggle strong {font-size:1rem;font-weight:500;}
+#steward-refill-pattern .range-popover {position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:30;width:270px;max-width:calc(100vw - 32px);padding:14px;background:var(--background);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px #0003;}
+#steward-refill-pattern .range-popover[hidden]{display:none;}
+#steward-refill-pattern .range-presets {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+#steward-refill-pattern #custom-range-form {display:flex;align-items:center;gap:8px;}
+#steward-refill-pattern #custom-range-days {width:80px;}
+#steward-refill-pattern #pdf-export-status {text-align:right;}
+@media(min-width:651px){#steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto auto;}#steward-refill-pattern .steward-header .steward-horizon {grid-column:auto;grid-row:auto;}}
+#steward-refill-pattern [data-availability="critical"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="critical"] h2 {color:var(--red);}
+#steward-refill-pattern [data-availability="limited"]:is(.refill-availability),#steward-refill-pattern [data-availability="excess"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="limited"] h2,#steward-refill-pattern .monitoring-card[data-availability="excess"] h2 {color:var(--orange);}
+#steward-refill-pattern [data-availability="balanced"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="balanced"] h2 {color:var(--green);}
+#steward-refill-pattern [data-availability="surplus"]:is(.refill-availability),#steward-refill-pattern .monitoring-card[data-availability="surplus"] h2 {color:var(--blue);}
+#steward-refill-pattern .monitoring-card[data-availability="unavailable"] h2,#steward-refill-pattern .refill-availability[data-availability="unavailable"],#steward-refill-pattern .monitoring-card[data-availability="reset-due"] h2 {color:var(--orange);}
+
+/* Status meaning is carried by filled badges, with consistent contrast in both themes. */
+#steward-refill-pattern .steward-status-badge {
+  display:inline-block;box-sizing:border-box;max-width:100%;padding:.18em .5em;
+  border-radius:5px;line-height:1.4;font-weight:600;
+  color:var(--steward-badge-text)!important;background:var(--steward-badge-fill)!important;
+}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="danger"] {--steward-badge-fill:#b7333f;--steward-badge-text:#fff;}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="caution"] {--steward-badge-fill:#e6b35a;--steward-badge-text:#21180b;}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="good"] {--steward-badge-fill:#21724c;--steward-badge-text:#fff;}
+#steward-refill-pattern .steward-status-badge[data-badge-tone="info"] {--steward-badge-fill:#2c6095;--steward-badge-text:#fff;}
+#steward-refill-pattern .thread-health-row.thread-review,#steward-refill-pattern .thread-health-row.thread-urgent {color:var(--foreground);}
+#steward-refill-pattern .steward-summary-metrics .steward-status-badge {margin-block:-.1em;}
+#steward-refill-pattern .monitoring-card h2.steward-status-badge {margin-bottom:8px;}
+#steward-refill-pattern button.steward-status-badge {border-color:transparent;}
+#steward-refill-pattern button.steward-status-badge:hover {filter:brightness(1.1);}
+
+</style>
+<style id="steward-masthead-style">
+.steward-brand {display:flex;align-items:center;gap:.6rem;min-height:72px;font-size:2.5rem;line-height:1;margin:0;}
+.steward-brand svg {width:64px;height:64px;flex:none;}
+.steward-brand-copy {display:grid;gap:.4rem;}
+.steward-brand-subtitle {font-size:12px;line-height:1.2;font-weight:400;color:var(--muted-foreground);}
+.steward-brand {min-width:0;}
+.steward-brand-copy {min-width:0;}
+@media(max-width:650px) {
+  .steward-brand {font-size:2rem;}
+  .steward-brand svg {width:48px;height:48px;}
+}
+
+</style>
+<style id="steward-commons-style">
+:root {
+  --inator-navy: #071f4a;
+  --inator-blue: #075fcb;
+  --inator-cyan: #43e7ff;
+  --inator-canvas: #fff;
+  --inator-paper: #f7fbff;
+  --inator-green: #23795b;
+  --inator-amber: #f29b18;
+  --inator-red: #aa3f46;
+  --inator-ink: #10213d;
+  --inator-muted: #62718a;
+  --inator-line: #d7e2ef;
+  --inator-control-font: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --inator-page-max-width: 1180px;
+  --inator-page-inline-gutter: 20px;
+  --inator-z-sticky: 20;
+  --inator-z-shell: 120;
+  --inator-z-popover: 180;
+  --inator-z-modal: 1000;
+}
+
+
+/* Public overrides are inherited from the host. Resolve fallbacks at the
+   component, not :root, so a nested dark canvas keeps its own token values. */
+.inator-collection-surface, .inator-list-root, .inator-action-bar,
+.inator-tool-button, .inator-tool-menu, .inator-chart-export,
+.inator-roadmap-feature, .inator-roadmap-milestone {
+  --_collection-text: var(--inator-collection-text, var(--color-text, var(--inator-ink)));
+  --_collection-surface: var(--inator-collection-surface, var(--color-surface, #fff));
+  --_collection-subtle: var(--inator-collection-subtle, var(--color-surface-subtle, #f7faff));
+  --_collection-muted: var(--inator-collection-muted, var(--color-text-muted, var(--color-text, var(--inator-muted))));
+  --_collection-border: var(--inator-collection-border, var(--color-border, var(--inator-line)));
+  --_collection-control-border: var(--inator-collection-control-border, var(--color-border, var(--inator-muted)));
+  --_collection-accent: var(--inator-collection-accent, var(--color-accent, var(--inator-blue)));
+  --_collection-focus: var(--inator-collection-focus, var(--inator-focus-color, var(--_collection-accent)));
+  --_collection-hover: var(--inator-collection-hover, color-mix(in srgb, var(--_collection-surface) 92%, var(--_collection-text)));
+  --_collection-selected: var(--inator-collection-selected, color-mix(in srgb, var(--_collection-surface) 85%, var(--_collection-accent)));
+  --_collection-disabled: var(--inator-collection-disabled, var(--_collection-subtle));
+  --_collection-disabled-text: var(--inator-collection-disabled-text, var(--_collection-muted));
+}
+.inator-collection-surface, .inator-list-root, .inator-action-bar {
+  color: var(--_collection-text);
+  background-color: var(--_collection-surface);
+}
+
+/* Optional shared palette. This scopes collections, not the whole app theme. */
+[data-inator-collection-theme="charcoal"] {
+  color-scheme: dark;
+  --inator-collection-text: #e7e7e7;
+  --inator-collection-surface: #1c1c1c;
+  --inator-collection-subtle: #242424;
+  --inator-collection-muted: #bdbdbd;
+  --inator-collection-border: #707070;
+  --inator-collection-control-border: #707070;
+  --inator-collection-accent: #ef665f;
+}
+
+:root {
+  --inator-navy: #071f4a;
+  --inator-blue: #075fcb;
+  --inator-cyan: #43e7ff;
+  --inator-canvas: #fff;
+  --inator-paper: #f7fbff;
+  --inator-green: #23795b;
+  --inator-amber: #f29b18;
+  --inator-red: #aa3f46;
+  --inator-ink: #10213d;
+  --inator-muted: #62718a;
+  --inator-line: #d7e2ef;
+  --inator-control-font: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --inator-page-max-width: 1180px;
+  --inator-page-inline-gutter: 20px;
+  --inator-z-sticky: 20;
+  --inator-z-shell: 120;
+  --inator-z-popover: 180;
+  --inator-z-modal: 1000;
+}
+
+
+.inator-text-action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: max(15px, 1rem);
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.inator-text-action:focus-visible { outline: 3px solid var(--inator-focus-color, var(--inator-amber)); outline-offset: 2px; }
+.inator-text-action:disabled { opacity: .55; cursor: default; }
+
+
+.inator-action-bar {
+  color: var(--_collection-text);
+  background: var(--_collection-surface);
+  border-block: 1px solid var(--_collection-control-border);
+  font-family: var(--inator-control-font);
+  overflow: visible;
+}
+
+/* Tool menus deliberately escape the bar. Without this open menus are both
+   visually clipped and absent from the accessibility tree. */
+.inator-action-bar:has(.inator-tool-menu[open]),
+.inator-action-row:has(.inator-tool-menu[open]) {
+  overflow: visible;
+}
+
+.inator-collection-surface {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  align-items: start;
+}
+
+.inator-collection-surface > .inator-action-bar,
+.inator-collection-surface > .inator-list-root {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.inator-collection-surface > .inator-list-root .inator-list-tools {
+  border-top: 0;
+}
+
+.inator-action-row {
+  min-width: max-content;
+  min-height: 72px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+  scrollbar-width: thin;
+}
+
+.inator-action-row + .inator-action-row {
+  background: var(--_collection-subtle);
+  border-top: 1px solid var(--_collection-border);
+  box-shadow: inset 0 1px var(--_collection-surface);
+}
+
+.inator-action-section {
+  min-width: 0;
+  margin: 13px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--_collection-border);
+}
+
+.inator-action-section > legend {
+  margin: 0 auto;
+  padding: 0 10px;
+  color: var(--_collection-muted);
+  background: var(--_collection-surface);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-align: center;
+}
+
+.inator-action-section > .inator-action-row {
+  min-height: 72px;
+}
+
+.inator-action-section-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  overflow-x: auto;
+}
+
+.inator-action-section-group > .inator-action-section {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.inator-action-region {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.inator-action-region + .inator-action-region:not([data-align="end"]) {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 1px solid var(--_collection-border);
+}
+
+.inator-action-region + .inator-action-region.inator-action-region--separated {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--_collection-border);
+}
+
+.inator-action-region[data-align="end"] {
+  margin-left: auto;
+  padding-left: 0;
+  border-left: 1px solid var(--_collection-border);
+}
+
+.inator-action-spacer {
+  min-width: 24px;
+  flex: 1 1 auto;
+}
+
+.inator-tool-button {
+  --inator-action-progress: 0%;
+  position: relative;
+  min-width: 82px;
+  width: max-content;
+  flex: 0 0 auto;
+  min-height: 72px;
+  display: grid;
+  grid-template-rows: 24px auto auto;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  overflow: hidden;
+  padding: 7px 9px 6px;
+  color: var(--_collection-muted);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--_collection-border);
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+.inator-tool-button::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--inator-action-progress);
+  height: 3px;
+  background: var(--inator-cyan);
+  content: "";
+}
+
+.inator-tool-button:hover:not(:disabled) {
+  color: var(--_collection-accent);
+  background: var(--_collection-hover);
+}
+
+.inator-tool-button:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--_collection-focus);
+  outline-offset: 2px;
+}
+
+.inator-tool-button:disabled {
+  color: var(--_collection-disabled-text);
+  background: var(--_collection-disabled);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.inator-tool-button[aria-current="page"],
+.inator-tool-button[aria-pressed="true"] {
+  color: var(--_collection-accent);
+  background: var(--_collection-selected);
+  box-shadow: inset 0 -3px var(--_collection-accent);
+}
+
+.inator-tool-button[aria-current="page"] .inator-tool-button__status,
+.inator-tool-button[aria-pressed="true"] .inator-tool-button__status {
+  color: var(--_collection-muted);
+}
+
+.inator-tool-button[data-status="running"] {
+  color: var(--_collection-accent);
+  background: var(--_collection-subtle);
+}
+
+.inator-tool-button[data-status="running"] .inator-tool-button__icon {
+  animation: inator-running-pulse 1.4s ease-in-out infinite;
+}
+
+.inator-tool-button[data-status="complete"] .inator-tool-button__status {
+  color: var(--_collection-text);
+}
+
+.inator-tool-button[data-status="complete"]:not([aria-current="page"]) {
+  color: var(--_collection-text);
+  background: var(--_collection-subtle);
+}
+
+.inator-tool-button[data-status="warning"] {
+  box-shadow: inset 0 -3px var(--_collection-focus);
+}
+
+.inator-tool-button[data-status="failed"] {
+  color: var(--_collection-text);
+  box-shadow: inset 0 -3px var(--inator-red);
+}
+
+.inator-tool-button[aria-current="page"][data-status] {
+  color: var(--_collection-accent);
+}
+
+.inator-tool-button[aria-current="page"][data-status="running"] .inator-tool-button__status,
+.inator-tool-button[aria-current="page"][data-status="complete"] .inator-tool-button__status {
+  color: var(--_collection-muted);
+}
+
+.inator-tool-button[aria-current="page"][data-status="warning"] .inator-tool-button__status {
+  color: var(--_collection-text);
+}
+
+.inator-tool-button[aria-current="page"][data-status="failed"] .inator-tool-button__status {
+  color: var(--_collection-text);
+}
+
+.inator-tool-button--intake {
+  outline: 1px dashed var(--_collection-control-border);
+  outline-offset: -6px;
+}
+
+.inator-tool-button--intake.is-dragover {
+  color: var(--_collection-accent);
+  background: var(--_collection-hover);
+  outline-color: var(--_collection-accent);
+  outline-width: 2px;
+}
+
+.inator-tool-button[aria-busy="true"] .inator-tool-button__icon {
+  animation: inator-running-pulse .75s ease-in-out infinite;
+}
+
+.inator-tool-button--group {
+  min-width: 148px;
+  grid-template-columns: 30px 1fr 14px;
+  grid-template-rows: auto auto;
+  justify-items: start;
+  column-gap: 8px;
+  padding-right: 12px;
+  text-align: left;
+}
+
+.inator-tool-button--group.is-active {
+  color: var(--_collection-accent);
+  background: var(--_collection-selected);
+  box-shadow: inset 0 -3px var(--_collection-accent);
+}
+
+.inator-tool-button--group.is-active .inator-tool-button__status { color: var(--_collection-muted); }
+
+.inator-tool-button--group .inator-tool-button__icon {
+  grid-row: 1 / 3;
+  align-self: center;
+  justify-self: center;
+}
+
+.inator-tool-button--group .inator-tool-button__label,
+.inator-tool-button--group .inator-tool-button__status {
+  grid-column: 2;
+}
+
+.inator-tool-button--group::before {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: currentColor;
+  content: "⌄";
+  transition: transform 160ms ease;
+}
+
+.inator-tool-button--group[aria-expanded="true"]::before { transform: rotate(180deg); }
+
+.inator-tool-button__icon {
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.inator-tool-button__icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.inator-tool-button__label {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+
+.inator-tool-button__status {
+  min-height: .75rem;
+  color: var(--_collection-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.inator-tool-button__status[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.inator-tool-button--danger:not(:disabled) { color: var(--_collection-text); }
+.inator-chart-export { position: relative; }
+.inator-chart-export > summary { list-style: none; }
+.inator-chart-export > summary::-webkit-details-marker { display: none; }
+.inator-chart-export > div { position: absolute; z-index: 20; top: calc(100% + 5px); right: 0; min-width: 110px; overflow: hidden; padding: 4px; background: var(--_collection-surface); border: 1px solid var(--_collection-border); border-radius: 8px; box-shadow: 0 10px 24px #19395f2a; }
+.inator-chart-export > div button { width: 100%; padding: 8px 10px; color: var(--_collection-text); background: transparent; border: 0; border-radius: 5px; cursor: pointer; font: 700 .78rem var(--inator-control-font,Arial,sans-serif); text-align: left; }
+.inator-chart-export > div button:hover,.inator-chart-export > div button:focus-visible { color: var(--_collection-accent); background: var(--_collection-hover); }
+
+.inator-tool-menu { position:relative; }
+.inator-tool-menu > button { height:100%; }
+.inator-tool-menu[data-disabled="true"] > button { opacity:1; cursor:not-allowed; }
+.inator-tool-menu__panel { position:fixed; z-index:300; inset:auto; min-width:310px; margin:0; padding:6px; background:var(--_collection-surface); border:1px solid var(--_collection-border); border-radius:8px; box-shadow:0 10px 24px #19395f2a; }
+.inator-tool-menu__choices { display:grid; grid-template-columns:repeat(3,minmax(92px,1fr)); gap:4px; }
+.inator-tool-menu__panel .inator-tool-button { min-width:92px; }
+
+.inator-action-row[hidden] { display: none; }
+
+.inator-action-meta {
+  align-self: center;
+  padding: 0 12px;
+  color: var(--_collection-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+@keyframes inator-running-pulse {
+  0%, 100% { opacity: .55; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@media (max-width: 720px) {
+  .inator-action-bar { overflow-x: auto; }
+  .inator-action-row { overflow: visible; }
+  .inator-action-spacer { min-width: 10px; }
+}
+
+@media (max-width: 420px) {
+  .inator-action-row { width: 100%; min-width: 0; }
+  .inator-action-region { min-width: 0; flex: 0 1 auto; }
+  .inator-tool-button { width: max-content; min-width: 60px; flex: 0 0 auto; padding-inline: 5px; }
+  .inator-action-region + .inator-action-region.inator-action-region--separated { margin-left: 0; padding-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inator-tool-button[data-status="running"] .inator-tool-button__icon { animation: none; }
+}
+
+:root {
+  --inator-navy: #071f4a;
+  --inator-blue: #075fcb;
+  --inator-cyan: #43e7ff;
+  --inator-canvas: #fff;
+  --inator-paper: #f7fbff;
+  --inator-green: #23795b;
+  --inator-amber: #f29b18;
+  --inator-red: #aa3f46;
+  --inator-ink: #10213d;
+  --inator-muted: #62718a;
+  --inator-line: #d7e2ef;
+  --inator-control-font: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --inator-page-max-width: 1180px;
+  --inator-page-inline-gutter: 20px;
+  --inator-z-sticky: 20;
+  --inator-z-shell: 120;
+  --inator-z-popover: 180;
+  --inator-z-modal: 1000;
+}
+
+
+.inator-dialog-backdrop {
+  position: fixed;
+  z-index: var(--inator-z-modal);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: #071f4a9c;
+  backdrop-filter: blur(3px);
+}
+
+.inator-dialog-backdrop[hidden] { display: none; }
+
+.inator-dialog {
+  position: relative;
+  width: min(680px, calc(100vw - 44px));
+  max-height: calc(100vh - 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--inator-ink);
+  background: #fff;
+  border: 1px solid #a8bfd8;
+  border-radius: 12px;
+  box-shadow: 0 28px 90px #061a3f73;
+  transform: translate(var(--inator-dialog-x, 0), var(--inator-dialog-y, 0));
+  font-family: var(--inator-control-font);
+}
+
+.inator-dialog.is-wide { width: min(960px, calc(100vw - 44px)); }
+/* The body owns scrolling. A non-resizable shell must not become a hidden
+   programmatic scroll container when a nested control receives focus. Native
+   resize requires overflow:hidden, so retain that existing resize contract. */
+.inator-dialog:not(.is-resizable) { overflow: clip; }
+.inator-dialog.is-resizable { width: min(960px, calc(100vw - 44px)); height: min(680px, calc(100vh - 44px)); min-width: 620px; min-height: 430px; resize: both; }
+.inator-confirmation-dialog { width: min(520px, calc(100vw - 44px)); }
+.inator-confirmation-dialog__detail { margin: 0; color: var(--inator-muted); font-size: .78rem; line-height: 1.5; }
+.inator-dialog.is-dragging { cursor: grabbing; user-select: none; }
+
+.inator-dialog__heading {
+  position: relative;
+  min-height: 78px;
+  padding: 17px 62px 14px 21px;
+  background: #f4f8fd;
+  border-bottom: 1px solid var(--inator-line);
+  cursor: move;
+  touch-action: none;
+}
+
+.inator-dialog__heading::before {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 24px;
+  height: 3px;
+  border-radius: 99px;
+  background: #a6b9cf;
+  transform: translateX(-50%);
+  content: "";
+}
+
+.inator-dialog__heading p,
+.inator-dialog__heading h2 { margin: 0; }
+.inator-dialog__heading .context { color: var(--inator-blue); font-size: .75rem; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+.inator-dialog__heading h2 { margin-top: 3px; font: 500 1.7rem/1.1 Georgia, serif; }
+.inator-dialog__heading p:last-child:not(.context) { margin-top: 5px; color: var(--inator-muted); font-size: .75rem; line-height: 1.45; }
+
+.inator-dialog__body { min-width: 0; min-height: 0; overflow: auto; padding: 20px 21px; overscroll-behavior: contain; }
+.inator-dialog__footer { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 21px; background: #fbfdff; border-top: 1px solid var(--inator-line); }
+.inator-dialog__footer [data-dialog-status] { margin-right: auto; color: var(--inator-muted); font-size: .75rem; font-weight: 700; }
+.inator-dialog__footer button { min-height: 36px; padding: 8px 13px; color: var(--inator-blue); background: #fff; border: 1px solid #aac1db; border-radius: 5px; cursor: pointer; font: 800 .75rem var(--inator-control-font); }
+.inator-dialog__footer button.primary { color: #fff; background: var(--inator-blue); border-color: var(--inator-blue); }
+.inator-dialog__footer button.danger { color: #fff; background: var(--inator-red); border-color: var(--inator-red); }
+.inator-dialog__footer button:disabled { opacity: .55; cursor: wait; }
+
+.inator-dialog__discard-warning { display: flex; align-items: center; gap: 9px; padding: 10px 21px; color: #842f38; background: #fff0f1; border-top: 1px solid #d9949a; font-size: .75rem; font-weight: 750; }
+.inator-dialog__discard-warning[hidden] { display: none; }
+.inator-dialog__discard-warning span { margin-right: auto; }
+.inator-dialog__discard-warning button { padding: 6px 9px; color: #842f38; background: #fff; border: 1px solid #d9949a; border-radius: 5px; font: 800 .75rem var(--inator-control-font); }
+.inator-dialog__discard-warning [data-dialog-discard] { color: #fff; background: var(--inator-red); border-color: var(--inator-red); }
+
+
+@media (max-width: 620px) {
+  .inator-dialog-backdrop { padding: 8px; }
+  .inator-dialog, .inator-dialog.is-wide, .inator-dialog.is-resizable { width: calc(100vw - 16px); height: auto; min-width: 0; min-height: 0; max-height: calc(100vh - 16px); resize: none; }
+}
+
+</style>
+<script id="steward-commons-runtime">
+(() => {
+const paths = (...items) => Object.freeze(items);
+
+// The shared action-bar icon family. Paired transfer actions intentionally use
+// identical arrow proportions and the same horizontal tray.
+const INATOR_ICON_PATHS = Object.freeze({
+  regimens: paths("M8 5h8", "M9 3h6v4H9z", "M7 7h10v14H7z", "M10 11h4M10 15h4"),
+  outcomes: paths("M4 19V5", "M4 19h16", "m7 14 4-5 4 3 5-7"),
+  parameters: paths("M4 7h7M15 7h5", "M4 17h4M12 17h8", "M11 4v6M8 14v6"),
+  columns: paths("M4 5h4v14H4z", "M10 5h4v14h-4z", "M16 5h4v14h-4z"),
+  filter: paths("M4 5h16l-6 7v6l-4 2v-8L4 5Z"),
+  import: paths("M12 4v11", "m8 11 4 4 4-4", "M5 20h14"),
+  export: paths("M12 15V4", "m8 8 4-4 4 4", "M5 20h14"),
+  restore: paths("M5 8a8 8 0 1 1-1 7", "M5 3v5h5"),
+  new: paths("M12 4v16", "M4 12h16"),
+  duplicate: paths("M8 8h11v11H8z", "M5 5h11v3M5 5v11h3"),
+  archive: paths("M4 7h16", "M6 7v13h12V7", "M9 11h6", "M5 4h14v3H5z"),
+  delete: paths("M4 7h16", "M9 7V4h6v3", "M7 7l1 13h8l1-13", "M10 11v5M14 11v5"),
+  tidy: paths("m6 8 3 3 6-6", "M4 14h4l2 3h4l2-3h4v6H4v-6Z"),
+  edit: paths("m5 17-1 4 4-1L19 9l-3-3L5 17Z", "m14 7 3 3"),
+  inspect: paths("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z", "m16 16 4 4"),
+  trust: paths("M12 2l2.3 3.7 4.2-.2-.2 4.2L22 12l-3.7 2.3.2 4.2-4.2-.2L12 22l-2.3-3.7-4.2.2.2-4.2L2 12l3.7-2.3-.2-4.2 4.2.2L12 2Z", "M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z", "m9 12 2 2 4-4.5"),
+  citation: paths("M6 3h9l3 3v15H6Z", "M15 3v4h3", "M9 10h3v4H9Z", "m10 14-1 2", "M14 10h3v4h-3Z", "m15 14-1 2"),
+  save: paths("m5 12 4 4L19 6"),
+  cancel: paths("M6 6l12 12M18 6 6 18"),
+  identity: paths("M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4V4Z", "M9 4v16"),
+  machine: paths("M5 6h14v10H5z", "M9 20h6", "M12 16v4", "M8 10h.01M12 10h.01M16 10h.01"),
+  models: paths("M12 3 5 7v7l7 4 7-4V10l-7-7Z", "m5 10 7 4 7-4", "M12 14v7"),
+  projects: paths("M3 6h7l2 2h9v11H3z", "M3 9h18"),
+  workspace: paths("M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z"),
+  ecosystem: paths("M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z", "M5 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z", "M19 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z", "m10 9-3 5M14 9l3 5M8 17h8"),
+  analysis: paths("M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z", "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"),
+  explore: paths("M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z"),
+  guide: paths("M9.5 9a2.6 2.6 0 1 1 4.1 2.1c-1.1.7-1.6 1.2-1.6 2.4", "M12 18h.01", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"),
+  pipeline: paths("M8 5l11 7-11 7V5Z"),
+  chapters: paths("M6 5h12M6 9h12M6 13h12M6 17h8"),
+  summaries: paths("M6 4h12v16H6z", "M9 8h6M9 12h6M9 16h4"),
+  dossier: paths("M7 3h7l4 4v14H7z", "M14 3v5h5", "M10 12h5M10 16h5"),
+  reviewer: paths("M4 12l5 5L20 6"),
+  connections: paths("M8 8l8 8M15 5h4v4M9 19H5v-4", "M14 10l3-3M10 14l-3 3"),
+  reports: paths("M5 20V9M12 20V4M19 20v-7"),
+  questions: paths("M8 8a4 4 0 1 1 6.4 3.2C12.7 12.3 12 13 12 15", "M12 19h.01"),
+  publish: paths("M12 15V4", "m8 8 4-4 4 4", "M5 20h14"),
+  elevator: paths("M7 21V4h10v17", "M4 21h16", "M9 8h6M9 12h6", "m10 17 2-2 2 2", "M12 15v5"),
+  flyer: paths("M6 3h12v18H6z", "M9 7h6M9 11h6M9 15h4"),
+  presentation: paths("M4 5h16v11H4z", "M12 16v5", "m8 21 4-5 4 5", "M8 9h8M8 12h5"),
+  timing: paths("M4 19V5", "M4 19h16", "m7 15 4-5 3 2 5-7"),
+  retry: paths("M5 8a8 8 0 1 1-1 7", "M5 3v5h5"),
+  notify: paths("M6 17h12", "M8 17V10a4 4 0 0 1 8 0v7", "M5 17h14", "M10 20h4"),
+  startOver: paths("M4 11a8 8 0 1 1 2.3 6.1", "M4 5v6h6"),
+  collapse: paths("m7 10 5-5 5 5", "m7 17 5-5 5 5"),
+  run: paths("M8 5l11 7-11 7V5Z"),
+  fail: paths("M12 4v10", "M12 19h.01", "M4 20 12 3l8 17H4Z"),
+  stop: paths("M7 7h10v10H7z"),
+  stopAfter: paths("M7 7h10v10H7z", "M4 4v16"),
+  resetZero: paths("M5 4v15h15", "M9 15h.01M9 11h.01M9 7h.01"),
+  advance: paths("M5 12h12", "m13 7 5 5-5 5"),
+  top: paths("M5 5h14", "m8 18 4-4 4 4", "M12 14V8"),
+  raise: paths("m7 14 5-5 5 5", "M12 9v10"),
+  lower: paths("m7 10 5 5 5-5", "M12 5v10"),
+  pause: paths("M8 5v14M16 5v14"),
+  resume: paths("M8 5l11 7-11 7V5Z"),
+  dispatch: paths("M5 5v14", "M5 8h7a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3h2", "m17 13 3 3-3 3"),
+  reorder: paths("M8 6h11M8 12h8M8 18h5", "M5 4v16", "m3 18 2 2 2-2"),
+  fit: paths("M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5", "m3 8 5-5M21 8l-5-5M3 16l5 5M21 16l-5 5"),
+  day: paths("M5 5h14v15H5z", "M8 3v4M16 3v4M5 9h14", "M12 13h.01"),
+  week: paths("M5 5h14v15H5z", "M8 3v4M16 3v4M5 9h14", "M8 14h.01M10 14h.01M12 14h.01M14 14h.01M16 14h.01"),
+  month: paths("M5 5h14v15H5z", "M8 3v4M16 3v4M5 9h14", "M9 13h.01M12 13h.01M15 13h.01M9 16h.01M12 16h.01M15 16h.01"),
+  year: paths("M5 5h14v15H5z", "M8 3v4M16 3v4M5 9h14", "M9 13h2v2H9zM13 13h2v2h-2zM9 16h2v2H9zM13 16h2v2h-2z")
+});
+
+function createInatorIcon(name) {
+  const definition = INATOR_ICON_PATHS[name];
+  if (!definition) throw new TypeError(`Unknown Inator icon: ${name}`);
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("aria-hidden", "true");
+  definition.forEach((d) => {
+    const path = document.createElementNS(namespace, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  });
+  return svg;
+}
+
+const ACTION_STATUSES = Object.freeze([
+  "idle",
+  "running",
+  "complete",
+  "warning",
+  "failed"
+]);
+
+const STATUS_LABELS = Object.freeze({
+  idle: "",
+  running: "Running",
+  complete: "Complete",
+  warning: "Needs attention",
+  failed: "Failed"
+});
+
+const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum);
+
+function actionIdentifier(label = "action") {
+  const slug = String(label).trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `inator:${slug || "action"}`;
+}
+
+function appendElements(parent, elements = []) {
+  for (const element of elements) if (element) parent.append(element);
+  return parent;
+}
+
+function createActionRegion({ align = "start", separated = false, children = [] } = {}) {
+  const region = document.createElement("div");
+  region.className = [
+    "inator-action-region",
+    separated ? "inator-action-region--separated" : ""
+  ].filter(Boolean).join(" ");
+  region.dataset.align = align;
+  return appendElements(region, children);
+}
+
+function createActionRow({ children = [] } = {}) {
+  const row = document.createElement("div");
+  row.className = "inator-action-row";
+  return appendElements(row, children);
+}
+
+function createActionSection({ label, children = [] } = {}) {
+  const text = String(label || "").trim();
+  if (!text) throw new TypeError("An action section requires a visible label.");
+  const section = document.createElement("fieldset");
+  section.className = "inator-action-section";
+  const legend = document.createElement("legend");
+  legend.textContent = text;
+  section.append(legend, ...children);
+  return section;
+}
+
+function createActionSectionGroup({ children = [] } = {}) {
+  const group = document.createElement("div");
+  group.className = "inator-action-section-group";
+  return appendElements(group, children);
+}
+
+function createActionBar({ label = "Workspace actions", rows = [] } = {}) {
+  const bar = document.createElement("nav");
+  bar.className = "inator-action-bar";
+  bar.setAttribute("aria-label", label);
+  appendElements(bar, rows);
+  return assertActionBarConformance(bar);
+}
+
+function assertActionBarConformance(bar) {
+  if (!bar?.classList?.contains("inator-action-bar")) {
+    throw new TypeError("Action-bar conformance requires an .inator-action-bar root.");
+  }
+  for (const control of bar.querySelectorAll("button, summary, a[href]")) {
+    if (control.dataset.inatorActionLayout === "text") {
+      if (!control.dataset.inatorActionException?.trim()) {
+        throw new TypeError("A text-first action-bar exception requires data-inator-action-exception rationale.");
+      }
+      continue;
+    }
+    if (!control.classList.contains("inator-tool-button")
+      || !control.querySelector(":scope > .inator-tool-button__icon")
+      || !control.querySelector(":scope > .inator-tool-button__label")) {
+      throw new TypeError("Action-bar controls require a shared icon-over-label tool button.");
+    }
+  }
+  return bar;
+}
+
+function createCollectionSurface({ actionBar, listMount } = {}) {
+  if (!actionBar?.classList?.contains("inator-action-bar")) {
+    throw new TypeError("A collection surface requires an Inator action bar.");
+  }
+  if (!listMount?.replaceChildren) {
+    throw new TypeError("A collection surface requires a list mount element.");
+  }
+  const surface = document.createElement("section");
+  surface.className = "inator-collection-surface";
+  surface.append(actionBar, listMount);
+  return surface;
+}
+
+function createActionSpacer() {
+  const spacer = document.createElement("span");
+  spacer.className = "inator-action-spacer";
+  spacer.setAttribute("aria-hidden", "true");
+  return spacer;
+}
+
+function createActionMeta(text = "") {
+  const meta = document.createElement("span");
+  meta.className = "inator-action-meta";
+  meta.textContent = String(text);
+  return meta;
+}
+
+function normalizeActionState(input = {}) {
+  const status = ACTION_STATUSES.includes(input.status) ? input.status : "idle";
+  const progressMaximum = Number.isFinite(input.progressMaximum) && input.progressMaximum > 0
+    ? input.progressMaximum
+    : 100;
+  const hasProgress = Number.isFinite(input.progressValue);
+  const progressValue = hasProgress ? clamp(input.progressValue, 0, progressMaximum) : null;
+
+  return {
+    label: String(input.label ?? "Action").trim() || "Action",
+    status,
+    statusText: String(input.statusText ?? STATUS_LABELS[status]).trim(),
+    current: Boolean(input.current),
+    pressed: typeof input.pressed === "boolean" ? input.pressed : null,
+    disabled: Boolean(input.disabled),
+    progressValue,
+    progressMaximum,
+    progressPercent: progressValue === null ? null : (progressValue / progressMaximum) * 100
+  };
+}
+
+function actionAccessibleLabel(input = {}) {
+  const state = normalizeActionState(input);
+  const parts = [state.label];
+  if (state.current) parts.push("current view");
+  if (state.statusText) parts.push(state.statusText);
+  if (state.progressValue !== null) parts.push(`${Math.round(state.progressPercent)} percent`);
+  return parts.join(" ");
+}
+
+function ensureStatusElement(button) {
+  let status = button.querySelector(".inator-tool-button__status");
+  if (!status) {
+    status = document.createElement("small");
+    status.className = "inator-tool-button__status";
+    status.setAttribute("aria-hidden", "true");
+    button.append(status);
+  }
+  return status;
+}
+
+function setToolButtonState(button, input = {}) {
+  const label = input.label ?? button.dataset.label ?? button.textContent;
+  const state = normalizeActionState({ ...input, label });
+  const statusElement = ensureStatusElement(button);
+
+  button.dataset.label = state.label;
+  button.dataset.status = state.status;
+  button.disabled = state.disabled;
+  button.removeAttribute("aria-label");
+  if (!button.dataset.inatorTooltip) button.removeAttribute("aria-description");
+  button.style.removeProperty("--inator-action-progress");
+
+  if (state.current) button.setAttribute("aria-current", "page");
+  else button.removeAttribute("aria-current");
+  if (state.pressed === null) button.removeAttribute("aria-pressed");
+  else button.setAttribute("aria-pressed", String(state.pressed));
+  if (state.progressPercent !== null) {
+    button.style.setProperty("--inator-action-progress", `${state.progressPercent}%`);
+  }
+
+  statusElement.textContent = state.statusText;
+  statusElement.hidden = !state.statusText;
+  return state;
+}
+
+function decorateToolControl(element, { icon, label, className = "", statusText = "" } = {}) {
+  if (!element?.replaceChildren) throw new TypeError("A tool control requires a DOM element.");
+  const visibleLabel = String(label ?? element.textContent ?? "Action").trim() || "Action";
+  element.className = [element.className, "inator-tool-button", className].filter(Boolean).join(" ");
+  element.dataset.action = actionIdentifier(visibleLabel);
+  const iconElement = document.createElement("span");
+  iconElement.className = "inator-tool-button__icon";
+  iconElement.setAttribute("aria-hidden", "true");
+  if (icon instanceof Node) iconElement.append(icon.cloneNode(true));
+  else iconElement.textContent = String(icon ?? "·");
+
+  const labelElement = document.createElement("strong");
+  labelElement.className = "inator-tool-button__label";
+  labelElement.textContent = visibleLabel;
+
+  const statusElement = document.createElement("span");
+  statusElement.className = "inator-tool-button__status";
+  statusElement.textContent = String(statusText ?? "");
+  statusElement.hidden = !statusElement.textContent;
+  element.replaceChildren(iconElement, labelElement, statusElement);
+  return element;
+}
+
+function createToolButton({ icon, label, className = "", onClick, ...stateInput }) {
+  const button = document.createElement("button");
+  button.type = "button";
+  decorateToolControl(button, { icon, label, className });
+
+  setToolButtonState(button, { ...stateInput, label });
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
+}
+
+// Local inspector/prose decisions, not a substitute for a primary tool bar.
+function createTextAction({label, onClick, disabled = false} = {}) {
+  if (typeof label !== "string" || !label.trim()) throw new TypeError("A text action requires a visible label.");
+  if (onClick !== undefined && typeof onClick !== "function") throw new TypeError("A text action handler must be a function.");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "inator-text-action";
+  button.textContent = label;
+  button.dataset.action = actionIdentifier(label);
+  button.disabled = Boolean(disabled);
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
+}
+
+function createToolMenu({ icon, label, items = [], onSelect = null, className = "" } = {}) {
+  if (!label || !items.length) throw new TypeError("A tool menu requires a label and at least one item.");
+  const menu = document.createElement("div"); menu.className = ["inator-tool-menu", className].filter(Boolean).join(" ");
+  const trigger = document.createElement("button"); trigger.type = "button"; decorateToolControl(trigger, { icon, label }); trigger.setAttribute("aria-haspopup", "menu"); trigger.setAttribute("aria-expanded", "false");
+  const panel = document.createElement("div"); panel.className = "inator-tool-menu__panel"; panel.setAttribute("role", "menu"); panel.setAttribute("aria-label", label);
+  panel.popover = "auto";
+  const choices = document.createElement("div"); choices.className = "inator-tool-menu__choices"; panel.append(choices);
+  const isOpen = () => trigger.getAttribute("aria-expanded") === "true";
+  const close = () => {
+    trigger.setAttribute("aria-expanded", "false");
+    panel.dataset.open = "false";
+    // Safari can undo hidePopover() when it runs inside the menu item's click
+    // dispatch. Close after that dispatch, and tolerate an already-closed panel.
+    queueMicrotask(() => { try { panel.hidePopover(); } catch { /* The panel may already be closed or detached. */ } });
+  };
+  const controls = new Map();
+  for (const item of items) {
+    if (!item?.id || !item?.label) throw new TypeError("Each tool-menu item requires id and label.");
+    const control = createToolButton({ icon: item.icon, label: item.label, disabled: item.disabled, statusText: item.statusText || "" }); control.setAttribute("role", "menuitem"); control.dataset.menuItem = item.id;
+    control.addEventListener("click", (event) => {
+      if (control.disabled) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      // The trigger is the stable focus-return target. Returning focus to an
+      // item inside a closed popover makes Safari reopen the menu when a
+      // dialog closes.
+      // Let Safari remove the popover from the top layer before a selected
+      // action opens a modal dialog and makes the action bar inert.
+      requestAnimationFrame(() => onSelect?.(item.id, item, trigger, control));
+    }); choices.append(control); controls.set(item.id, control);
+  }
+  let disabled = false;
+  trigger.addEventListener("click", () => { if (disabled) return; if (isOpen()) { close(); return; } const rect = trigger.getBoundingClientRect(); panel.style.left = `${Math.max(8, Math.min(innerWidth - 326, rect.left))}px`; panel.style.top = `${Math.min(innerHeight - 12, rect.bottom + 5)}px`; panel.showPopover(); panel.dataset.open = "true"; trigger.setAttribute("aria-expanded", "true"); });
+  panel.addEventListener("toggle", event => { const open = event.newState === "open"; panel.dataset.open = String(open); trigger.setAttribute("aria-expanded", String(open)); });
+  const setDisabled = value => { disabled = Boolean(value); menu.dataset.disabled = String(disabled); trigger.disabled = disabled; trigger.setAttribute("aria-disabled", String(disabled)); if (disabled) close(); };
+  menu.append(trigger, panel);
+  return Object.freeze({ element: menu, trigger, controls, setDisabled, close });
+}
+
+function createSemanticAction({ action, label, icon, ...options } = {}) {
+  const defaults = { new: ["new", "New"], import: ["import", "Import"], export: ["export", "Export"], delete: ["delete", "Delete"], refresh: ["retry", "Refresh"], inspect: ["inspect", "Inspect"] };
+  if (!Object.hasOwn(defaults, action)) throw new TypeError("Unknown standard action.");
+  if (icon !== undefined) throw new TypeError("Standard actions own their canonical icon.");
+  const [name, fallback] = defaults[action];
+  return createToolButton({ ...options, label: label || fallback, icon: createInatorIcon(name) });
+}
+
+// Three-way merge for JSON-shaped settings documents. Products supply the
+// opening baseline, detached draft and latest saved document. No persistence,
+// application state or domain semantics belong here.
+const absent = Symbol("absent");
+const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const copy = value => value === absent ? absent : structuredClone(value);
+const equal = (a, b) => {
+  if (Object.is(a, b)) return true;
+  if (a === absent || b === absent || a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && equal(a[key], b[key]));
+};
+const identified = values => values.every(record) && values.every(value => typeof value.id === "string" && value.id.length) && new Set(values.map(value => value.id)).size === values.length;
+
+function mergeSettingsDraft(baseline, draft, current) {
+  const conflicts = [];
+  const conflict = path => { conflicts.push(path); return absent; };
+  const merge = (base, edit, latest, path) => {
+    if (equal(base, edit)) return copy(latest);
+    if (equal(base, latest) || equal(edit, latest)) return copy(edit);
+    if (record(base) && record(edit) && record(latest)) {
+      const keys = new Set([...Object.keys(base), ...Object.keys(edit), ...Object.keys(latest)]);
+      const entries = [];
+      for (const key of keys) {
+        const value = merge(Object.hasOwn(base, key) ? base[key] : absent, Object.hasOwn(edit, key) ? edit[key] : absent, Object.hasOwn(latest, key) ? latest[key] : absent, [...path, key]);
+        if (value !== absent) entries.push([key, value]);
+      }
+      return Object.fromEntries(entries);
+    }
+    if ([base, edit, latest].every(Array.isArray) && [base, edit, latest].every(identified)) {
+      const ids = values => values.map(value => value.id);
+      const baseIds = ids(base), editIds = ids(edit), latestIds = ids(latest);
+      // Keep current ordering when the editor only changed item fields. Both
+      // sides changing membership/order ambiguously requires human resolution.
+      const order = equal(baseIds, editIds) ? latestIds : equal(baseIds, latestIds) || equal(editIds, latestIds) ? editIds : null;
+      if (!order) return conflict([...path, "$order"]);
+      const maps = [base, edit, latest].map(values => new Map(values.map(value => [value.id, value])));
+      const merged = new Map();
+      for (const id of new Set([...baseIds, ...editIds, ...latestIds])) {
+        const value = merge(...maps.map(map => map.has(id) ? map.get(id) : absent), [...path, id]);
+        if (value !== absent) merged.set(id, value);
+      }
+      return order.filter(id => merged.has(id)).map(id => merged.get(id));
+    }
+    return conflict(path);
+  };
+  const value = merge(baseline, draft, current, []);
+  return conflicts.length ? { ok: false, conflicts } : { ok: true, value, conflicts: [] };
+}
+
+
+/** Detached JSON drafts. commit must atomically compare the expected revision
+ * with durable storage and persist before returning; publish never runs first.
+ * Cancellation revokes preparation/publication, not an already committed write.
+ */
+function createSettingsTransaction({ read, readLatest = read, commit, validate = () => true, publish = () => {}, onChange = () => {} }) {
+  let baseline, draft, controller, busy = false, error = null, generation = 0;
+  const clone = value => structuredClone(value);
+  function state() {
+    const active = Boolean(controller && !controller.signal.aborted);
+    let valid = false;
+    try { valid = active && validate(clone(draft)) === true; } catch { /* Invalid drafts stay editable. */ }
+    return Object.freeze({ active, busy, valid, dirty: active && JSON.stringify(baseline.value) !== JSON.stringify(draft), canSave: active && !busy && valid && JSON.stringify(baseline.value) !== JSON.stringify(draft), error });
+  }
+  const changed = () => { const value = state(); onChange(value); return value; };
+  const requireActive = () => { if (!state().active || busy) throw new Error("The settings draft is not editable."); };
+  const api = {
+    begin() {
+      controller?.abort(); controller = new AbortController(); generation++; busy = false; error = null;
+      try { baseline = clone(read()); if (!baseline || baseline.deleted) throw new Error(); draft = clone(baseline.value); }
+      catch { controller.abort(); error = "Settings could not be opened. Reload the record and try again."; }
+      return changed();
+    },
+    get value() { return clone(draft); },
+    get state() { return state(); },
+    update(value) { requireActive(); draft = clone(value); error = null; return changed(); },
+    cancel() { controller?.abort(); generation++; busy = false; error = null; return changed(); },
+    child(select, replace) {
+      requireActive(); const parentGeneration = generation, opening = clone(draft), childOpening = clone(select(opening));
+      let value = clone(childOpening), active = true;
+      return {
+        get value() { return clone(value); },
+        update(next) { if (!active) throw new Error("The child draft is closed."); value = clone(next); },
+        cancel() { active = false; },
+        save() { requireActive(); if (!active || parentGeneration !== generation) throw new Error("The parent draft changed lifetime."); const merged = mergeSettingsDraft(childOpening, value, select(draft)); if (!merged.ok) return merged; draft = clone(replace(clone(draft), merged.value)); active = false; error = null; changed(); return { ok: true }; }
+      };
+    },
+    async save() {
+      if (!state().canSave) return { ok: false, reason: "not-saveable" };
+      const captured = controller, token = generation; busy = true; error = null; changed();
+      try {
+        const latest = clone(await readLatest());
+        if (captured.signal.aborted || token !== generation) return { ok: false, reason: "closed", persisted: false };
+        if (!latest || latest.deleted) throw new Error("The settings record was deleted.");
+        const merged = mergeSettingsDraft(baseline.value, draft, latest.value);
+        if (!merged.ok) { error = "These settings changed elsewhere. Review the conflicting fields."; return { ok: false, reason: "conflict", conflicts: merged.conflicts }; }
+        if (validate(clone(merged.value)) !== true) throw new Error("The merged settings are invalid.");
+        const saved = await commit({ expectedRevision: latest.revision, value: clone(merged.value), signal: captured.signal });
+        if (token !== generation || captured.signal.aborted) return { ok: false, reason: "closed", persisted: true };
+        baseline = clone(saved); draft = clone(saved.value);
+        try { publish(clone(saved)); }
+        catch { error = "Settings were saved, but the view could not refresh. Reload to see the saved revision."; return { ok: false, reason: "publish-failed", persisted: true }; }
+        return { ok: true, record: clone(saved) };
+      } catch { if (token === generation && !captured.signal.aborted) error = "Settings could not be saved. Your draft is available to retry."; return { ok: false, reason: "save-failed" }; }
+      finally { if (token === generation) { busy = false; changed(); } }
+    }
+  };
+  return api;
+}
+
+const interactiveSelector = [
+  "button:not([disabled])",
+  "[href]",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])"
+].join(",");
+
+function focusableWithin(dialog) {
+  return [...dialog.querySelectorAll(interactiveSelector)]
+    .filter((element) => !element.closest("[hidden], [inert], [aria-hidden='true']"));
+}
+
+function installMovableDialog(dialog) {
+  if (!dialog || dialog.dataset.inatorMovable === "true") return () => {};
+  dialog.dataset.inatorMovable = "true";
+  const handle = dialog.querySelector("[data-dialog-drag-handle]");
+  if (!handle) return () => {};
+  let drag = null;
+
+  const start = (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.target.closest("button, input, select, textarea, a, label, summary, [contenteditable], [data-no-dialog-drag]")) return;
+    const rect = dialog.getBoundingClientRect();
+    const styles = getComputedStyle(dialog);
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: Number.parseFloat(styles.getPropertyValue("--inator-dialog-x")) || 0,
+      originY: Number.parseFloat(styles.getPropertyValue("--inator-dialog-y")) || 0,
+      rect
+    };
+    handle.setPointerCapture?.(event.pointerId);
+    dialog.classList.add("is-dragging");
+    event.preventDefault();
+  };
+  const move = (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const wantedX = drag.originX + event.clientX - drag.startX;
+    const wantedY = drag.originY + event.clientY - drag.startY;
+    const minimumX = drag.originX - drag.rect.left;
+    const maximumX = drag.originX + innerWidth - drag.rect.right;
+    const minimumY = drag.originY - drag.rect.top;
+    const maximumY = drag.originY + innerHeight - drag.rect.bottom;
+    dialog.style.setProperty("--inator-dialog-x", `${Math.min(maximumX, Math.max(minimumX, wantedX))}px`);
+    dialog.style.setProperty("--inator-dialog-y", `${Math.min(maximumY, Math.max(minimumY, wantedY))}px`);
+  };
+  const finish = (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    drag = null;
+    dialog.classList.remove("is-dragging");
+  };
+
+  handle.addEventListener("pointerdown", start);
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", finish);
+  handle.addEventListener("pointercancel", finish);
+  return () => {
+    handle.removeEventListener("pointerdown", start);
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", finish);
+    handle.removeEventListener("pointercancel", finish);
+    delete dialog.dataset.inatorMovable;
+  };
+}
+
+function createDialogController(backdrop, options = {}) {
+  if (!(backdrop instanceof HTMLElement)) throw new TypeError("A dialog backdrop element is required");
+  const dialog = assertDialogConformance(backdrop, { requireController: false });
+  let returnTarget = null;
+  let dirtyGuardOpen = false;
+  let obscuredSiblings = [];
+  let inheritedBackdropState = null;
+  let destroyed = false;
+  let focusFrame = null;
+  let busyDisabledStates = null;
+  const removeMovement = installMovableDialog(dialog);
+  backdrop.dataset.inatorDialogControlled = "true";
+
+  const focusInitial = () => {
+    const requested = typeof options.initialFocus === "function" ? options.initialFocus(dialog) : null;
+    (requested || dialog.querySelector("[autofocus]") || focusableWithin(dialog)[0] || dialog).focus({ preventScroll: true });
+  };
+  const close = (reason = "close", { force = false, returnFocus = null } = {}) => {
+    if (destroyed && reason !== "destroy") return false;
+    if (backdrop.hidden && !obscuredSiblings.length && !inheritedBackdropState) return true;
+    if (!force && options.isDirty?.()) {
+      dirtyGuardOpen = true;
+      backdrop.classList.add("has-discard-warning");
+      const guard = backdrop.querySelector("[data-dialog-discard-warning]");
+      if (guard) guard.hidden = false;
+      backdrop.querySelector("[data-dialog-keep-editing]")?.focus();
+      options.onDirtyClose?.(reason);
+      return false;
+    }
+    dirtyGuardOpen = false;
+    backdrop.classList.remove("has-discard-warning");
+    const guard = backdrop.querySelector("[data-dialog-discard-warning]");
+    if (guard) guard.hidden = true;
+    document.removeEventListener("keydown", onKeydown, true);
+    if (focusFrame !== null) { cancelAnimationFrame(focusFrame); focusFrame = null; }
+    backdrop.hidden = true;
+    obscuredSiblings.forEach(({ element, inert, ariaHidden }) => {
+      element.inert = inert;
+      if (ariaHidden === null) element.removeAttribute("aria-hidden");
+      else element.setAttribute("aria-hidden", ariaHidden);
+    });
+    obscuredSiblings = [];
+    if (inheritedBackdropState) {
+      backdrop.inert = inheritedBackdropState.inert;
+      if (inheritedBackdropState.ariaHidden === null) backdrop.removeAttribute("aria-hidden");
+      else backdrop.setAttribute("aria-hidden", inheritedBackdropState.ariaHidden);
+      inheritedBackdropState = null;
+    }
+    options.onClose?.(reason);
+    const requestedReturnTarget = typeof returnFocus === "function" ? returnFocus() : returnFocus;
+    const focusTarget = returnFocus === false ? null : requestedReturnTarget instanceof HTMLElement ? requestedReturnTarget : returnTarget;
+    if (focusTarget?.isConnected && !focusTarget.matches?.(":disabled, [inert], [aria-hidden='true']")) {
+      focusTarget.focus({ preventScroll: true });
+    }
+    returnTarget = null;
+    return true;
+  };
+  const open = (opener = document.activeElement) => {
+    if (destroyed || !backdrop.hidden) return false;
+    returnTarget = opener instanceof HTMLElement ? opener : null;
+    dialog.style.removeProperty("--inator-dialog-x");
+    dialog.style.removeProperty("--inator-dialog-y");
+    inheritedBackdropState = { inert: backdrop.inert, ariaHidden: backdrop.getAttribute("aria-hidden") };
+    backdrop.inert = false;
+    backdrop.removeAttribute("aria-hidden");
+    obscuredSiblings = [...document.body.children]
+      .filter((element) => element !== backdrop && !element.contains(backdrop))
+      .map((element) => ({ element, inert: element.inert, ariaHidden: element.getAttribute("aria-hidden") }));
+    obscuredSiblings.forEach(({ element }) => {
+      element.inert = true;
+      element.setAttribute("aria-hidden", "true");
+    });
+    backdrop.hidden = false;
+    document.addEventListener("keydown", onKeydown, true);
+    options.onOpen?.();
+    focusFrame = requestAnimationFrame(() => { focusFrame = null; if (!destroyed && !backdrop.hidden && !backdrop.inert) focusInitial(); });
+  };
+  const onClick = (event) => {
+    if (event.target.closest("[data-dialog-close]")) close("control");
+    if (event.target.closest("[data-dialog-discard]")) close("discard", { force: true });
+    if (event.target.closest("[data-dialog-keep-editing]")) {
+      dirtyGuardOpen = false;
+      backdrop.classList.remove("has-discard-warning");
+      const guard = backdrop.querySelector("[data-dialog-discard-warning]");
+      if (guard) guard.hidden = true;
+      focusInitial();
+    }
+    if (event.target === backdrop && options.closeOnBackdrop !== false) close("backdrop");
+  };
+  const onKeydown = (event) => {
+    if (backdrop.hidden || backdrop.inert) return;
+    if (event.key === "Escape") {
+      // A child disclosure owns the first Escape. Its keyboard handler closes
+      // it and restores its trigger without discarding the parent editor.
+      if (dialog.querySelector("[data-inator-dismiss-layer]:not([hidden])")) return;
+      event.preventDefault();
+      if (dirtyGuardOpen) backdrop.querySelector("[data-dialog-keep-editing]")?.click();
+      else close("escape");
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const items = focusableWithin(dialog);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus({preventScroll:true});
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus({preventScroll:true});
+    }
+  };
+
+  backdrop.addEventListener("click", onClick);
+  return {
+    dialog,
+    open,
+    close,
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      try { if (!backdrop.hidden || obscuredSiblings.length) close("destroy", { force: true, returnFocus: false }); }
+      finally {
+        removeMovement();
+        delete backdrop.dataset.inatorDialogControlled;
+        backdrop.removeEventListener("click", onClick);
+        document.removeEventListener("keydown", onKeydown, true);
+      }
+    },
+    setBusy(busy, message = "") {
+      dialog.setAttribute("aria-busy", String(Boolean(busy)));
+      if (busy) {
+        busyDisabledStates ??= new Map();
+        dialog.querySelectorAll("button, input, select, textarea").forEach((control) => {
+          if (control.matches("[data-dialog-close], [data-dialog-keep-editing]")) return;
+          if (!busyDisabledStates.has(control)) busyDisabledStates.set(control, control.disabled);
+          control.disabled = true;
+        });
+      } else if (busyDisabledStates) {
+        for (const [control, disabled] of busyDisabledStates) control.disabled = disabled;
+        busyDisabledStates = null;
+      }
+      const status = dialog.querySelector("[data-dialog-status]");
+      if (status && message) status.textContent = message;
+    }
+  };
+}
+
+let dialogSurfaceSequence = 0;
+
+function appendDialogContent(parent, content) {
+  const values = Array.isArray(content) ? content : [content];
+  for (const value of values) {
+    if (value == null) continue;
+    if (value instanceof Node) parent.append(value);
+    else parent.append(document.createTextNode(String(value)));
+  }
+}
+
+function assertDialogConformance(backdrop, { requireController = true } = {}) {
+  if (!(backdrop instanceof HTMLElement) || !backdrop.classList.contains("inator-dialog-backdrop")) {
+    throw new TypeError("An Inator dialog requires an .inator-dialog-backdrop root.");
+  }
+  const dialog = backdrop.querySelector(":scope > .inator-dialog[role='dialog'][aria-modal='true']");
+  if (!dialog) throw new TypeError("An Inator dialog requires one labelled modal .inator-dialog region.");
+  if (!dialog.getAttribute("aria-labelledby") && !dialog.getAttribute("aria-label")) {
+    throw new TypeError("An Inator dialog requires an accessible label.");
+  }
+  if (!dialog.querySelector(".inator-dialog__heading[data-dialog-drag-handle]")) {
+    throw new TypeError("An Inator dialog heading must be the drag handle.");
+  }
+  if (!dialog.querySelector(".inator-dialog__body")) {
+    throw new TypeError("An Inator dialog requires an .inator-dialog__body.");
+  }
+  if (!dialog.querySelector(".inator-dialog__footer")) {
+    throw new TypeError("An Inator dialog requires an .inator-dialog__footer.");
+  }
+  if (requireController && backdrop.dataset.inatorDialogControlled !== "true") {
+    throw new TypeError("Inator-styled dialogs must install createDialogController and movable behavior.");
+  }
+  return dialog;
+}
+
+function createDialogSurface({
+  mount = document.body,
+  context = "",
+  title = "Dialog",
+  description = "",
+  bodyContent = [],
+  footerContent = [],
+  className = "",
+  wide = false,
+  resizable = false,
+  controllerOptions = {}
+} = {}) {
+  if (!mount?.append) throw new TypeError("A dialog surface requires a mount element.");
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "inator-dialog-backdrop";
+  backdrop.hidden = true;
+
+  const dialog = document.createElement("section");
+  dialog.className = ["inator-dialog", wide ? "is-wide" : "", resizable ? "is-resizable" : "", className].filter(Boolean).join(" ");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.tabIndex = -1;
+
+  const heading = document.createElement("header");
+  heading.className = "inator-dialog__heading";
+  heading.dataset.dialogDragHandle = "";
+  const contextNode = document.createElement("p");
+  contextNode.className = "context";
+  contextNode.textContent = context;
+  const titleNode = document.createElement("h2");
+  titleNode.id = "inator-dialog-" + (++dialogSurfaceSequence);
+  titleNode.textContent = title;
+  dialog.setAttribute("aria-labelledby", titleNode.id);
+  const descriptionNode = document.createElement("p");
+  descriptionNode.textContent = description;
+  descriptionNode.hidden = !description;
+  heading.append(contextNode, titleNode, descriptionNode);
+
+  const body = document.createElement("div");
+  body.className = "inator-dialog__body";
+  appendDialogContent(body, bodyContent);
+  const footer = document.createElement("footer");
+  footer.className = "inator-dialog__footer";
+  appendDialogContent(footer, footerContent);
+
+  dialog.append(heading, body, footer);
+  backdrop.append(dialog);
+  mount.append(backdrop);
+  const controller = createDialogController(backdrop, controllerOptions);
+
+  return {
+    backdrop,
+    dialog,
+    heading,
+    body,
+    footer,
+    contextNode,
+    titleNode,
+    descriptionNode,
+    controller,
+    open: controller.open,
+    close: controller.close,
+    destroy() {
+      try { controller.destroy(); } finally { backdrop.remove(); }
+    }
+  };
+}
+
+document.getElementById("steward-refill-pattern").commons = Object.freeze({ createSemanticAction, createToolButton, createInatorIcon, setToolButtonState, createSettingsTransaction, createDialogSurface });
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dygraphs@2.2.1/dist/dygraph.min.css">
+<script src="https://cdn.jsdelivr.net/npm/dygraphs@2.2.1/dist/dygraph.min.js"></script>
+<script>
+(() => {
+  const root = document.getElementById("steward-refill-pattern");
+  const prefix = "steward.dashboard.v1.";
+  root.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  window.stewardTimeZone = () => root.timeZone;
+  window.addEventListener("steward:thread-health-result", event => {
+    if (event.detail.settings && event.detail.settings.revision >= (root.settingsRevision ?? -1)) {
+      root.settingsRevision = event.detail.settings.revision;
+      root.contextThresholds = event.detail.settings.value.context;
+      if (event.detail.timeZone) root.timeZone = event.detail.timeZone;
+      root.applyConfiguration?.(event.detail.settings);
+    }
+  }, {capture:true});
+  root.localMidnight = day => {
+    const base = Date.parse(day + "T00:00:00Z");
+    let at = base;
+    for (let pass = 0; pass < 3; pass++) {
+      const offset = new Intl.DateTimeFormat("en-US", {timeZone:window.stewardTimeZone(),timeZoneName:"shortOffset"}).formatToParts(new Date(at)).find(part => part.type === "timeZoneName").value.replace("GMT", "");
+      const next = base - Number(offset) * 3600000;
+      if (next === at) break;
+      at = next;
+    }
+    return at;
+  };
+  let preferences = { ...window.openai?.widgetState?.stewardPreferences };
+  root.stewardPreferences = {
+    read(key) {
+      if (Object.hasOwn(preferences, key)) return preferences[key];
+      try { return JSON.parse(localStorage.getItem(prefix + key)); } catch { return null; }
+    },
+    write(key, value, field) {
+      if(root.exporting)return;
+      preferences[key] = value;
+      if (window.openai?.setWidgetState) {
+        window.openai.setWidgetState({ ...window.openai.widgetState, stewardPreferences: { ...preferences }, stewardPreferencePatch: { key, value, ...(field ? { field } : {}) } }).catch(() => { root.querySelector("#dashboard-refresh-status").textContent = "Settings could not be saved."; });
+      }
+      try { localStorage.setItem(prefix + key, JSON.stringify(value)); } catch {}
+    }
+  };
+  for (const section of root.querySelectorAll("details[data-steward-section]")) {
+    const key = section.dataset.stewardSection;
+    const saved = root.stewardPreferences.read(key);
+    if (typeof saved === "boolean") section.open = saved;
+    section.addEventListener("toggle", () => {if(!root.exporting)root.stewardPreferences.write(key, section.open);});
+  }
+
+  const panel = document.createElement("div");
+  panel.className = "steward-fix-panel";
+  panel.innerHTML = '<button type="button" class="btn steward-close-action" aria-label="Close chat action">×</button><fieldset class="steward-context-choices"><legend>Chat action</legend><label><input type="radio" name="steward-context-action" value="compact" checked> Compact this chat</label><label><input type="radio" name="steward-context-action" value="checkpoint"> Checkpoint for a new chat</label></fieldset><details class="steward-extra-instructions" hidden><summary>Extra instructions (optional)</summary><label>Checkpoint instructions<textarea class="form-control" rows="2"></textarea></label></details><div class="viz-row"><button type="button" class="btn steward-copy-instructions">Copy &amp; open chat</button><a class="btn steward-open-chat" hidden>Open chat</a></div><p class="text-small steward-action-help">Paste into the chat and press Return.</p><span class="text-small" role="status"></span><textarea class="form-control" readonly hidden rows="4" aria-label="Instructions to copy"></textarea>';
+  const [notes, fallback] = panel.querySelectorAll("textarea");
+  const copy = panel.querySelector(".steward-copy-instructions");
+  const extras = panel.querySelector(".steward-extra-instructions");
+  function resetCopy() {
+    fallback.hidden = true;
+    status.textContent = "";
+    panel.querySelector(".steward-open-chat").hidden = true;
+  }
+  panel.addEventListener("change", event => {
+    if (!event.target.matches('input[type="radio"]')) return;
+    extras.hidden = event.target.value !== "checkpoint";
+    resetCopy();
+  });
+  notes.addEventListener("input", resetCopy);
+  window.addEventListener("steward:chat-open-result", event => {
+    if (event.detail.threadId !== panel.dataset.thread) return;
+    status.textContent = event.detail.error || "Copied.";
+  });
+  const status = panel.querySelector('[role="status"]');
+  let activeButton;
+  let standardRequest;
+  function closeChatAction() {
+    const opener = activeButton ?? panel.parentElement?.querySelector(".steward-fix");
+    opener?.setAttribute("aria-expanded", "false");
+    activeButton = null;
+    panel.remove();
+    opener?.focus();
+  }
+  panel.querySelector(".steward-close-action").addEventListener("click", closeChatAction);
+  panel.addEventListener("keydown", event => {
+    if (event.key === "Escape") { event.preventDefault();event.stopPropagation();closeChatAction(); }
+  });
+  root.addEventListener("click", event => {
+      const button = event.target.closest(".steward-fix");
+      if (!button) return;
+      activeButton?.setAttribute("aria-expanded", "false");
+      if (panel.isConnected && panel.parentElement === button.closest("li")) {
+        closeChatAction();
+        return;
+      }
+      activeButton = button;
+      button.setAttribute("aria-expanded", "true");
+      const { thread, project, number, title } = button.dataset;
+      panel.querySelector(".steward-open-chat").href = "codex://threads/"+thread;
+      panel.dataset.thread = thread;
+      panel.dataset.chatTitle = title || (number ? "thread "+number : "chat");
+      standardRequest = `Prepare a checkpoint for this chat (${project}; ${title || "thread "+number}; Codex thread ID ${thread}). Save it in the project's existing handoff location. Include the current objective, branch or worktree, uncommitted changes, implemented and verified work, evidence links, blockers, constraints, unresolved decisions, and the first concrete next step. Preserve completed actions with their IDs and receipts. Return the handoff path and an opening prompt for a fresh chat. Leave successor creation for a separate action.`;
+      panel.querySelector('input[value="compact"]').checked = true;
+      extras.hidden = true;
+      extras.open = false;
+      notes.value = "";
+      resetCopy();
+      button.closest("li").append(panel);
+  });
+  const refresh = root.commons.createSemanticAction({ action: "refresh" });
+  refresh.id = "refresh-dashboard";
+  root.querySelector("#refresh-dashboard").replaceWith(refresh);
+  refresh.removeAttribute("title");
+  refresh.removeAttribute("data-inator-tooltip");
+  refresh.setAttribute("aria-describedby","dashboard-refresh-help");
+  const refreshHost=refresh.closest(".steward-refresh");
+  const showRefreshHelp=()=>refreshHost.removeAttribute("data-help-dismissed");
+  refreshHost.addEventListener("pointerenter",showRefreshHelp);
+  refreshHost.addEventListener("focusin",showRefreshHelp);
+  refreshHost.addEventListener("keydown",event=>{if(event.key==="Escape"){refreshHost.dataset.helpDismissed="true";event.stopPropagation();}});
+
+  const dashboardStatus = root.querySelector("#dashboard-refresh-status");
+  const healthSection = root.querySelector('details[data-steward-section="threads"]');
+  const list = healthSection.querySelector(".thread-health-bars");
+  const refreshStatus = root.querySelector("#thread-refresh-status");
+  const percent = row => Number.isFinite(row.context?.used) ? 100 * row.context.used / row.context.limit : -1;
+  const format = new Intl.NumberFormat("en-US");
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone:window.stewardTimeZone(), dateStyle: "medium", timeStyle: "short"
+  });
+  let dashboardUpdatedAt = null;
+  function dashboardFreshness(updatedAt, now = Date.now()) {
+    const age = now - updatedAt;
+    return age > 10 * 60000 ? "old" : age > 5 * 60000 ? "warning" : "fresh";
+  }
+  function updateDashboardAge() {
+    if (dashboardUpdatedAt === null) return;
+    dashboardStatus.dataset.freshness = dashboardFreshness(dashboardUpdatedAt);
+    const clock = dashboardStatus.querySelector("time");
+    if (!clock) return;
+    const minutes = Math.max(0,Math.floor((Date.now()-dashboardUpdatedAt)/60000));
+    clock.textContent = minutes === 0 ? "just now" : minutes < 60 ? minutes + " min ago" : minutes < 1440 ? Math.floor(minutes/60) + " hr ago" : Math.floor(minutes/1440) + " days ago";
+  }
+  function showDashboardTimestamp(at) {
+    dashboardUpdatedAt = Date.parse(at);
+    const clock = document.createElement("time");
+    clock.dateTime = at;
+    clock.title = new Date(at).toLocaleString();
+    dashboardStatus.replaceChildren(clock);
+    updateDashboardAge();
+  }
+  setInterval(updateDashboardAge, 15000);
+  document.addEventListener("visibilitychange", updateDashboardAge);
+  let refreshing = false;
+  let queuedDashboardRefresh = false;
+  function showRefreshBusy(busy) {
+    root.commons.setToolButtonState(refresh, {label:busy ? "Refreshing…" : "Refresh",status:busy ? "running" : "idle",statusText:"",disabled:busy});
+    refresh.querySelector("strong").textContent = busy ? "Refreshing…" : "Refresh";
+    if (busy) refresh.setAttribute("aria-busy", "true"); else refresh.removeAttribute("aria-busy");
+  }
+  let lastRows = "";
+  let lastThreads = [];
+  const minimumControl=root.querySelector("#thread-health-minimum");
+  const savedMinimum=root.stewardPreferences.read("healthMinimum");
+  if([0,25,50,70,80,90].includes(savedMinimum)) minimumControl.value=String(savedMinimum);
+  minimumControl.addEventListener("change",()=>{root.stewardPreferences.write("healthMinimum",Number(minimumControl.value));renderThreads(lastThreads);});
+  function requestRefresh(manual = false, all = false) {
+    if(root.exporting)return;
+    if (refreshing) {
+      if (manual && all) {queuedDashboardRefresh = true;showRefreshBusy(true);}
+      return;
+    }
+    if (!manual && (document.hidden || !healthSection.open || panel.isConnected)) return;
+    refreshing = true;
+    if (manual && all) showRefreshBusy(true);
+    if (!lastRows) list.replaceChildren();
+    window.dispatchEvent(new CustomEvent("steward:refresh-thread-health", { detail: { all } }));
+  }
+  root.refreshDashboard = () => requestRefresh(true,true);
+  refresh.addEventListener("click", root.refreshDashboard);
+  queueMicrotask(() => requestRefresh(true, true));
+  healthSection.addEventListener("toggle", () => requestRefresh());
+  document.addEventListener("visibilitychange", () => requestRefresh());
+  setInterval(() => requestRefresh(), 15000);
+  window.addEventListener("steward:thread-health-result", event => {
+    refreshing = false;
+    if (queuedDashboardRefresh) {
+      queuedDashboardRefresh = false;
+      queueMicrotask(() => requestRefresh(true,true));
+    } else showRefreshBusy(false);
+    const { threads, refreshedAt, error, healthError, all, refillsError, engagementError, conversationError } = event.detail;
+    if (event.detail.settings && event.detail.settings.revision < (root.settingsRevision ?? 0)) {
+      event.stopImmediatePropagation();
+      queueMicrotask(() => requestRefresh(true,true));
+      return;
+    }
+    if (all) {
+      const failure = error || [healthError, refillsError, engagementError, conversationError].filter(Boolean).join(" ");
+      if (failure) dashboardStatus.textContent = failure;
+      else showDashboardTimestamp(refreshedAt);
+    }
+    if (error || healthError || !threads) {
+      refreshStatus.textContent = error || healthError || "Thread health unavailable.";
+      return;
+    }
+    lastThreads=threads;
+    renderThreads(threads);
+  });
+  function renderThreads(threads) {
+    const minimum=Number(minimumControl.value);
+    const signature = JSON.stringify({threads,thresholds:root.contextThresholds,minimum});
+    refreshStatus.textContent = "";
+    root.querySelector("#thread-health-snapshot")?.remove();
+    if (signature === lastRows) return;
+    lastRows = signature;
+    activeButton = null;
+    let review = 0, urgent = 0;
+    const {reviewPercent = 70,urgentPercent = 80} = root.contextThresholds ?? {};
+    const make = (tag, className, content) => {
+      const node = document.createElement(tag);
+      node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    };
+    for(const row of threads){const pct=percent(row);if(pct>=urgentPercent)urgent++;else if(pct>=reviewPercent)review++;}
+    const visible=threads.filter(row=>!row.context || (Number.isFinite(row.context.used) && percent(row)>=minimum));
+    const unavailable=visible.filter(row=>!row.context).length;
+    root.querySelector("#thread-filter-status").textContent="Showing "+visible.length+" of "+threads.length+(unavailable?" · "+unavailable+" unavailable":"");
+    const items = [...visible].sort((a,b) => percent(b) - percent(a) || a.project.localeCompare(b.project)).map(row => {
+      const pct = percent(row);
+      const li = make("li", "thread-health-row" + (pct >= urgentPercent ? " thread-urgent" : pct >= reviewPercent ? " thread-review" : ""));
+      const identity = make("div", "thread-identity");
+      const label = make("button", "btn steward-fix", row.project);
+      {
+        label.type = "button";
+        label.setAttribute("aria-expanded", "false");
+        Object.assign(label.dataset, { thread: row.id, project: row.project, number: row.number ?? "", title:row.title });
+      }
+      const title = make("div", "");
+      title.append(label, make("div", "text-small text-muted", row.title));
+      identity.append(title);
+      const values = make("div", "text-small tabular-nums");
+      if (Number.isFinite(row.context?.used)) {
+        const meter = make("meter", "");
+        meter.max = 100;
+        meter.value = Math.min(100, pct);
+        meter.setAttribute("aria-label", row.project + " context usage");
+        values.append(meter, pct.toFixed(1) + "% · " + format.format(row.context.used) + " / " + format.format(row.context.limit) + " tokens");
+      } else values.textContent = "Context unavailable";
+      li.append(identity, values);
+      return li;
+    });
+    list.replaceChildren(...items);
+    if(!items.length){const empty=make("li","text-small text-muted","No chats match this filter.");list.append(empty);}
+    for (const [selector, count, label] of [
+      [".thread-review", review, "need review"],
+      [".thread-urgent", urgent, "urgent"],
+    ]) {
+      const metric = healthSection.querySelector("summary " + selector);
+      metric.textContent = count + " " + label;
+      metric.classList.toggle("thread-clear", count === 0);
+    }
+  }
+  copy.addEventListener("click", async () => {
+    const extra = notes.value.trim();
+    const choice = panel.querySelector('input[name="steward-context-action"]:checked').value;
+    const request = choice === "compact" ? "/compact" : standardRequest + (extra ? "\n\nAdditional instructions:\n" + extra : "");
+    resetCopy();
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(request);
+      copied = true;
+    } catch {
+      fallback.value = request;
+      fallback.hidden = false;
+      fallback.select();
+      copied = document.execCommand("copy");
+      fallback.hidden = copied;
+    }
+    const openChat = panel.querySelector(".steward-open-chat");
+    if (!copied) {
+      openChat.hidden = false;
+      status.textContent = "Press ⌘C to copy, then open chat.";
+      return;
+    }
+    status.textContent = "Copied.";
+    if (navigator.userActivation?.isActive && window.openai?.openExternal) {
+      try { window.openai.openExternal({href: openChat.href}); }
+      catch { openChat.hidden = false; status.textContent = "Copied. Open chat to continue."; }
+    } else {
+      openChat.hidden = false;
+      status.textContent = "Copied. Open chat to continue.";
+    }
+  });
+})();
+</script>
+<script>
+(() => {
+  let data = {};
+  const root = document.getElementById("inator-rhythm");
+  const bin = root.querySelector("#rhythm-bin");
+  const start = root.querySelector("#rhythm-start");
+  const end = root.querySelector("#rhythm-end");
+  const grid = root.querySelector("#rhythm-grid");
+  let sampleDays = [];
+  let today = new Date().toISOString().slice(0,10), yesterday = today, snapshotMinute = 0;
+  let unavailableHistories = 0;
+  const dayLabel = day => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z"));
+  window.addEventListener("steward:thread-health-result", event => {
+    if (!event.detail.engagement) return;
+    const snapshot = event.detail.engagement;
+    data = snapshot.data;
+    sampleDays = Object.keys(data).sort();
+    today = snapshot.today;
+    yesterday = new Date(Date.parse(today + "T12:00:00Z") - 86400000).toISOString().slice(0,10);
+    snapshotMinute = snapshot.snapshotMinute;
+    unavailableHistories = snapshot.unavailableHistories ?? 0;
+    root.closest("details").querySelector("summary .steward-summary-metrics").textContent = (data[today]?.length ?? 0) + " messages today";
+    draw();
+  });
+  let dateWindow = [-Infinity, Infinity];
+  let hoursGraph=null;
+  const hoursChart=root.querySelector("#rhythm-hours");
+  new ResizeObserver(()=>hoursGraph?.resize()).observe(hoursChart);
+  const minutes = value => value ? Number(value.slice(0,2))*60 + Number(value.slice(3)) : null;
+  const time = value => String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");
+  const lineChart = root.querySelector("#rhythm-line");
+  const heatColor = count => {
+    const intensity = count === 0 ? 0 : Math.min(100, 22 + 78 * Math.sqrt(count / 10));
+    return "color-mix(in srgb,var(--viz-series-1,var(--blue)) "+intensity+"%,var(--muted))";
+  };
+  const scale = root.querySelector("#rhythm-scale");
+  scale.append("Messages per bin");
+  for (const count of [0, 1, 3, 6, 10]) {
+    const key = document.createElement("span");
+    key.className = "rhythm-key";
+    const swatch = document.createElement("i");
+    swatch.style.background = heatColor(count);
+    key.append(swatch, count === 10 ? "10+" : String(count));
+    scale.append(key);
+  }
+
+  function drawAverageLine(average, size, dailyCounts, spans) {
+    const traces = [{ label: "Average", color: "var(--viz-series-1,var(--blue))", axis: "right", values: average }];
+    if (dailyCounts.has(yesterday)) traces.push({ label: "Yesterday", color: "var(--red)", values: dailyCounts.get(yesterday) });
+    if (dailyCounts.has(today)) traces.push({ label: "Today", color: "var(--green)", values: dailyCounts.get(today).slice(0, Math.ceil(snapshotMinute / size)), end: snapshotMinute });
+    const dailyCeiling = Math.max(1, Math.ceil(Math.max(0, ...traces.slice(1).flatMap(trace => trace.values))));
+    const averageCeiling = Math.max(0.5, Math.ceil(Math.max(...average) * 2) / 2);
+    const ticks = ceiling => [ceiling, ceiling / 2, 0].map(value => `<span>${value}</span>`).join("");
+    const legend = traces.map(({ label, color, axis }) => `<span class="rhythm-key"><svg viewBox="0 0 24 8" width="24" height="8" aria-hidden="true"><line x1="0" x2="24" y1="4" y2="4" stroke="${color}" stroke-width="2"/></svg>${label} (${axis ?? "left"} axis)</span>`).join("");
+    const lines = traces.map(({ values, color, axis, end = 1440 }) => {
+      const ceiling = axis === "right" ? averageCeiling : dailyCeiling;
+      const points = values.map((value, index) => [Math.min(end, (index + .5) * size), 100 - 100 * value / ceiling].join(",")).join(" ");
+      return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    }).join("");
+    lineChart.innerHTML = `<div class="viz-row text-small rhythm-trace-key">${legend}</div><div class="rhythm-row">
+      <div class="text-small text-muted" style="height:145px;display:flex;flex-direction:column;justify-content:space-between">${ticks(dailyCeiling)}</div>
+      <svg viewBox="0 -2 1440 104" preserveAspectRatio="none" role="img" aria-label="${traces.map(trace => trace.label).join(", ")} messages per time bin. Average uses the right axis, daily traces use the left. Shaded areas mark family time.">
+        ${spans.map(([lo, hi]) => `<rect x="${lo}" y="0" width="${hi-lo}" height="100" fill="var(--foreground)" fill-opacity="0.06" pointer-events="none"/>`).join("")}
+        ${[0, 50, 100].map(y => `<line x1="0" x2="1440" y1="${y}" y2="${y}" stroke="var(--border)" vector-effect="non-scaling-stroke"/>`).join("")}
+        ${[180,360,540,720,900,1080,1260].map(x => `<line x1="${x}" x2="${x}" y1="0" y2="100" stroke="var(--border)" vector-effect="non-scaling-stroke"/>`).join("")}
+        ${lines}
+      </svg>
+      <div class="text-small" style="height:145px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;color:var(--viz-series-1,var(--blue))">${ticks(averageCeiling)}</div>
+    </div>
+    <div class="rhythm-row text-small text-muted"><span></span><div class="rhythm-axis"><span style="left:0%">12 AM</span><span style="left:12.5%">3 AM</span><span style="left:25%">6 AM</span><span style="left:37.5%">9 AM</span><span style="left:50%">Noon</span><span style="left:62.5%">3 PM</span><span style="left:75%">6 PM</span><span style="left:87.5%">9 PM</span><span style="left:100%">12 AM</span></div></div>`;
+  }
+
+  function draw() {
+    lineChart.replaceChildren();
+    const size = Number(bin.value), a = minutes(start.value), b = minutes(end.value);
+    const spans = a === null || b === null || a === b ? [] : a < b ? [[a,b]] : [[0,b],[a,1440]];
+    grid.replaceChildren();
+    let overlap = 0, messages = 0, windows = new Set();
+    let visibleDays = sampleDays.filter(day => {
+      const midnight = root.closest("#steward-refill-pattern").localMidnight(day);
+      return midnight >= dateWindow[0] && midnight < dateWindow[1];
+    });
+    const firstRecorded = visibleDays.findIndex(day => (data[day]?.length ?? 0) > 0);
+    visibleDays = firstRecorded < 0 ? [] : visibleDays.slice(firstRecorded);
+    hoursChart.hidden=!visibleDays.length;
+    if (!visibleDays.length) {
+      root.querySelector("#rhythm-hours-legend").textContent="No activity data in this date range.";
+      root.querySelector("#rhythm-summary").textContent = "No activity data in this date range.";
+      return;
+    }
+    const totals = Array(1440/size).fill(0);
+    let estimatedHours = 0;
+    let completeDays = 0;
+    const dailyCounts = new Map(),dailyHours=[];
+    const firstAvailable=Object.keys(data).sort()[0];
+    const completed=sampleDays.filter(day=>day>=firstAvailable&&day<today).sort();
+    const rollingHours=new Map();
+    const completedHours=completed.map(day=>new Set((data[day]??[]).map(value=>Math.floor(value/15))).size/4);
+    for(let i=13;i<completed.length;i++)rollingHours.set(completed[i],completedHours.slice(i-13,i+1).reduce((sum,hours)=>sum+hours,0)/14);
+    if(completed.length>=14)rollingHours.set(today,completedHours.slice(-14).reduce((sum,hours)=>sum+hours,0)/14);
+
+    for (const date of [...visibleDays].sort().reverse()) {
+      const values = data[date] ?? [];
+      messages += values.length;
+      const counts = Array(1440/size).fill(0);
+      for (const value of values) {
+        counts[Math.floor(value/size)]++;
+        if (spans.some(([lo,hi]) => value>=lo && value<hi)) {
+          overlap++;
+          windows.add(a>b && value<b ? new Date(Date.parse(date + "T12:00:00Z") - 86400000).toISOString().slice(0,10) : date);
+        }
+      }
+      dailyCounts.set(date, counts);
+      const hours = new Set(values.map(value=>Math.floor(value/15))).size / 4;
+      dailyHours.push([new Date(root.closest("#steward-refill-pattern").localMidnight(date)),date===today?null:hours,date===today?hours:null,rollingHours.get(date)??null]);
+      if (date !== today) {
+        counts.forEach((count, index) => totals[index] += count);
+        estimatedHours += hours;
+        completeDays++;
+      }
+      drawRow(dayLabel(date), counts, hours, false, date === today, date);
+    }
+    dailyHours.sort((a,b)=>a[0]-b[0]);
+    const localMidnight=root.closest('#steward-refill-pattern').localMidnight;
+    const weekends=visibleDays.filter(day=>[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())).map(day=>[localMidnight(day),localMidnight(new Date(Date.parse(day+'T12:00:00Z')+86400000).toISOString().slice(0,10))]);
+    const hoursOptions={labels:['Day','Estimated hours','Today so far','14-day average'],colors:['#55aaff','#39be83','#e9b95e'],series:{'14-day average':{drawPoints:false,strokeWidth:3}},ylabel:'Estimated hours',drawPoints:true,pointSize:3,strokeWidth:2,valueRange:[0,null],legend:'always',labelsDiv:root.querySelector('#rhythm-hours-legend'),
+      axes:{x:{valueFormatter:x=>new Date(x).toLocaleDateString()},y:{valueFormatter:y=>y.toFixed(1)+' h'}},
+      underlayCallback:(context,area,graph)=>{
+        context.save();context.fillStyle='#b991e8';context.globalAlpha=.10;
+        for(const [start,end] of weekends){const left=Math.max(area.x,graph.toDomXCoord(start)),right=Math.min(area.x+area.w,graph.toDomXCoord(end));if(right>left)context.fillRect(left,area.y,right-left,area.h);}
+        context.restore();
+      }};
+    if(hoursGraph)hoursGraph.updateOptions({file:dailyHours,...hoursOptions});
+    else hoursGraph=new Dygraph(hoursChart,dailyHours,hoursOptions);
+    if (completeDays) {
+      const average = totals.map(count => count / completeDays);
+      drawRow("Average", average, estimatedHours / completeDays, true);
+      drawAverageLine(average, size, dailyCounts, spans);
+    }
+    root.querySelector("#rhythm-summary").textContent = messages+" messages across "+visibleDays.length+" days"+(spans.length ? " · "+overlap+" during "+windows.size+" family windows" : "")+(unavailableHistories ? " · "+unavailableHistories+" chat histories unavailable" : "");
+
+    function drawRow(name, counts, hours, average, partial = false, day = null) {
+      const row = document.createElement("div");
+      row.className = "rhythm-row";
+      if (average) row.classList.add("rhythm-average");
+      const label = document.createElement("span");
+      label.textContent = name;
+      label.className = "text-small";
+      if(day&&[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())){
+        row.classList.add('rhythm-weekend');
+        label.setAttribute('aria-label',new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z')));
+      }
+      const track = document.createElement("div");
+      track.className = "rhythm-track";
+      track.style.gridTemplateColumns = "repeat("+counts.length+",minmax(0,1fr))";
+      const tot = document.createElement("span");
+      tot.className = "rhythm-tot text-small tabular-nums";
+      tot.textContent = hours.toFixed(1)+" h";
+      tot.setAttribute("aria-label",name+": "+hours.toFixed(1)+" estimated hours" );
+      const messageTotal = counts.reduce((sum, count) => sum + count, 0);
+      track.setAttribute("role", "img");
+      track.setAttribute("aria-label", name+": "+(average ? messageTotal.toFixed(1)+" messages per day" : messageTotal+" messages"));
+      for (const [index,count] of counts.entries()) {
+        const cell = document.createElement("span");
+        if (count) {
+          cell.style.background = heatColor(count);
+          cell.dataset.tooltip = name+" "+time(index*size)+" · "+(average ? count.toFixed(2)+" messages/day" : count+" messages");
+        }
+        track.append(cell);
+      }
+      for (const [lo,hi] of spans) {
+        const outline = document.createElement("span");
+        outline.className = "rhythm-family";
+        outline.style.left = lo/14.4+"%";
+        outline.style.width = (hi-lo)/14.4+"%";
+        track.append(outline);
+      }
+      if (partial) {
+        const future = document.createElement("span");
+        future.className = "rhythm-future";
+        future.style.left = snapshotMinute / 14.4 + "%";
+        future.setAttribute("aria-hidden", "true");
+        track.append(future);
+      }
+      for (let hour = 3; hour < 24; hour += 3) {
+        const guide = document.createElement("span");
+        guide.className = "rhythm-guide";
+        guide.style.left = hour / 24 * 100 + "%";
+        guide.setAttribute("aria-hidden", "true");
+        track.append(guide);
+      }
+      row.append(label,track,tot);
+      grid.append(row);
+    }
+  }
+  root.closest("#steward-refill-pattern").addEventListener("steward-date-window", event => {
+    dateWindow = event.detail;
+    draw();
+  });
+  const preferences = root.closest("#steward-refill-pattern").stewardPreferences;
+  const saved = preferences.read("rhythm");
+  if (["10", "15", "30"].includes(saved?.bin)) bin.value = saved.bin;
+  if (typeof saved?.start === "string") start.value = saved.start;
+  if (typeof saved?.end === "string") end.value = saved.end;
+  const saveRhythm = event => {
+    const field = event.currentTarget === bin ? "bin" : event.currentTarget === start ? "start" : "end";
+    preferences.write("rhythm", { bin: bin.value, start: start.value, end: end.value }, field);
+    draw();
+  };
+  for (const control of [bin,start,end]) {
+    control.addEventListener("input", saveRhythm);
+    control.addEventListener("change", saveRhythm);
+  }
+  draw();
+})();
+</script>
+<script>
+(() => {
+  const root = document.getElementById("steward-refill-pattern");
+  const parse = value => new Date(value);
+  const intervals = [];
+  const allowanceSlots = [];
+
+  const cssColor = name => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    probe.hidden = true;
+    root.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  };
+  const intervalRows = intervals.map(d => [
+    parse(d.at),
+    d.hours,
+    d.regime === "early" ? d.hours : null,
+    d.regime === "weekly" ? d.hours : null,
+    d.regime === "user" ? d.hours : null
+  ]);
+  if(!intervalRows.length)intervalRows.push([new Date(),null,null,null,null]);
+  const intervalMin = Date.now() - 90*86400000;
+  const grantDates = [];
+  const grantRows = grantDates.map((date, index) => [
+    parse(date),
+    index === 0 ? null : (Date.parse(date) - Date.parse(grantDates[index - 1])) / 3600000
+  ]);
+  if(!grantRows.length)grantRows.push([new Date(),null]);
+  let intervalMax = Date.now();
+  const datePad = 6 * 60 * 60 * 1000;
+  const localMidnight = root.localMidnight;
+  const windowForDays = days => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone:window.stewardTimeZone(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(intervalMax)).map(part => [part.type,part.value]));
+    const today = new Date(`${parts.year}-${parts.month}-${parts.day}T12:00:00Z`);
+    const end = new Date(today);
+    end.setUTCDate(end.getUTCDate()+1);
+    const start = new Date(today);
+    if (days === "months3") {
+      const day = start.getUTCDate();
+      start.setUTCDate(1);
+      start.setUTCMonth(start.getUTCMonth()-3);
+      const lastDay = new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0)).getUTCDate();
+      start.setUTCDate(Math.min(day,lastDay));
+    } else start.setUTCDate(start.getUTCDate() - Number(days) + 1);
+    return [localMidnight(start.toISOString().slice(0,10)),localMidnight(end.toISOString().slice(0,10))];
+  };
+  const rangeToggle=root.querySelector('#time-range-toggle'),rangeOptions=root.querySelector('#time-range-options');
+  const closeRange=()=>{rangeOptions.hidden=true;rangeToggle.setAttribute('aria-expanded','false');};
+  rangeToggle.addEventListener('click',()=>{rangeOptions.hidden=!rangeOptions.hidden;rangeToggle.setAttribute('aria-expanded',String(!rangeOptions.hidden));});
+  document.addEventListener('click',event=>{if(!event.target.closest('.steward-horizon'))closeRange();});
+  root.querySelector('.steward-horizon').addEventListener('keydown',event=>{if(event.key==='Escape'){closeRange();rangeToggle.focus();}});
+  const setRangeSelection = selectedDays => {
+    root.selectedRange=selectedDays;
+    root.querySelector('#time-range-value').textContent=selectedDays==='months3'?'3 months':selectedDays?selectedDays+(Number(selectedDays)===1?' day':' days'):'Custom range';
+    if(selectedDays&&selectedDays!=='months3')root.querySelector('#custom-range-days').value=selectedDays;
+    root.querySelectorAll(".delta-range").forEach(button => {
+    const selected = button.dataset.days === selectedDays;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  };
+  const identifyRange = (minDate,maxDate) => ["14","30","months3"].find(preset => {
+    const window = windowForDays(preset);
+    return Math.abs(window[0]-minDate)<60000 && Math.abs(window[1]-maxDate)<60000;
+  }) ?? null;
+  let efficiencyGraph = null;
+  let bankedGraph = null;
+  const savedRange = root.stewardPreferences.read("range");
+  const validWindow = Array.isArray(savedRange?.window) && savedRange.window.length === 2
+    && savedRange.window.every(Number.isFinite) && savedRange.window[0] < savedRange.window[1];
+  const savedPreset = savedRange?.preset === "all" ? "months3" : (["months3"].includes(savedRange?.preset)||/^\d+$/.test(savedRange?.preset)&&Number(savedRange.preset)>=1&&Number(savedRange.preset)<=3650) ? savedRange.preset : null;
+  let sharedWindow = savedPreset ? windowForDays(savedPreset) : validWindow ? savedRange.window : windowForDays(30);
+  root.stewardDateWindow=sharedWindow;
+  let updatingWindow = false;
+
+  function setSharedWindow(dateWindow, source, preset = identifyRange(...dateWindow)) {
+    sharedWindow = dateWindow;
+    root.stewardDateWindow=dateWindow;
+    updatingWindow = true;
+    try {
+      for (const graph of [deltaGraph, efficiencyGraph, bankedGraph]) {
+        if (graph !== source) graph.updateOptions({ dateWindow });
+      }
+      setRangeSelection(preset);
+      root.stewardPreferences.write("range", { preset, window: dateWindow });
+      root.dispatchEvent(new CustomEvent("steward-date-window", { detail: dateWindow }));
+    } finally {
+      updatingWindow = false;
+    }
+  }
+
+  function syncDateWindow(graph, initial) {
+    if (initial || updatingWindow || !bankedGraph) return;
+    const range = graph.xAxisRange();
+    if (range.some((edge, index) => edge !== sharedWindow[index])) {
+      setSharedWindow(range, graph);
+    }
+  }
+
+  const sharedInteraction = {
+    ...Dygraph.defaultInteractionModel,
+    dblclick: () => setSharedWindow(windowForDays("months3"), null, "months3")
+  };
+  const deltaGraph = new Dygraph(root.querySelector("#refill-deltas"), intervalRows, {
+    labels: ["Date", "Cadence", "Early refill", "Weekly refill", "User reset"],
+    labelsUTC: true,
+    ylabel: "Elapsed time (hours)",
+    xlabel: "Refill date (UTC)",
+    dateWindow: sharedWindow,
+    valueRange: [0, 175],
+    drawPoints: true,
+    pointSize: 4,
+    strokeWidth: 2,
+    connectSeparatedPoints: true,
+    legend: "always",
+    labelsDiv: root.querySelector("#refill-delta-readout"),
+    labelsSeparateLines: false,
+    legendFormatter: data => {
+      if (data.x == null) return "";
+      const active = data.series.filter(series => series.isVisible && series.y != null && series.label !== "Cadence");
+      const details = active.map(series => `<span style="color:${series.color}">${series.labelHTML}: ${series.yHTML}</span>`).join(" · ");
+      return details ? `${data.xHTML} · ${details}` : data.xHTML;
+    },
+    animatedZooms: false,
+    interactionModel: sharedInteraction,
+    drawCallback: syncDateWindow,
+    axisLabelFontSize: 12,
+    gridLineWidth: 1,
+    axisLineWidth: 1,
+    series: {
+      "Cadence": { strokeWidth: 1.5, drawPoints: false },
+      "Early refill": { strokeWidth: 0, pointSize: 4 },
+      "Weekly refill": { strokeWidth: 0, pointSize: 5 },
+      "User reset": { strokeWidth: 0, pointSize: 6 }
+    },
+    axes: {
+      x: { pixelsPerLabel: 85 },
+      y: {
+        ticker: () => [0, 25, 50, 75, 100, 125, 150, 175].map(value => ({ v: value, label: `${value}h` })),
+        axisLabelFormatter: value => `${value}h`,
+        valueFormatter: value => `${value.toFixed(1)} hours`
+      }
+    }
+  });
+
+  function applyDeltaTheme() {
+    deltaGraph.updateOptions({
+      colors: [cssColor("--muted-foreground"), cssColor("--blue"), cssColor("--green"), cssColor("--purple"), cssColor("--orange")],
+      gridLineColor: cssColor("--border"),
+      axisLineColor: cssColor("--border")
+    });
+    if (bankedGraph) bankedGraph.updateOptions({
+      colors: [cssColor("--purple")],
+      gridLineColor: cssColor("--border"),
+      axisLineColor: cssColor("--border")
+    });
+    if (efficiencyGraph) efficiencyGraph.updateOptions({
+      colors: [cssColor("--muted-foreground"), cssColor("--blue"), cssColor("--green"), cssColor("--purple"), cssColor("--orange")],
+      gridLineColor: cssColor("--border"),
+      axisLineColor: cssColor("--border")
+    });
+  }
+
+  const allowanceKind = slot => slot.kind === "reconstructed" ? (slot.issuedKind ?? intervals.find(item=>item.at===slot.at)?.regime) : slot.kind;
+  const allowanceRows = () => allowanceSlots.length ? allowanceSlots.map(slot => [parse(slot.at),slot.used,...["early","weekly","user","current"].map(kind=>allowanceKind(slot)===kind?slot.used:null)]) : [[new Date(),null,null,null,null,null]];
+  const efficiencyRows = allowanceRows();
+  const drawAllowancePoint = (graph, seriesName, context, cx, cy, color, pointSize, index) => {
+    const slot=allowanceSlots.find(item=>Date.parse(item.at)===Number(graph.getValue(index,0)));
+    const hollow=slot?.kind==="reconstructed";
+    context.save();context.beginPath();context.arc(cx,cy,pointSize,0,2*Math.PI,false);
+    context.fillStyle=hollow?cssColor("--background"):color;context.fill();
+    if(hollow){context.lineWidth=2;context.strokeStyle=color;context.stroke();}
+    context.restore();
+  };
+  efficiencyGraph = new Dygraph(root.querySelector("#refill-efficiency"), efficiencyRows, {
+    labels: ["Date", "Allowance used", "Early refill", "Weekly refill", "User reset", "Current"],
+    labelsUTC: true,
+    ylabel: "Allowance used (%)",
+    xlabel: "Allowance issued (UTC)",
+    dateWindow: sharedWindow,
+    valueRange: [0, 105],
+    drawPoints: true,
+    pointSize: 4,
+    strokeWidth: 2,
+    connectSeparatedPoints: true,
+    legend: "always",
+    labelsDiv: root.querySelector("#refill-efficiency-readout"),
+    labelsSeparateLines: false,
+    legendFormatter: data => {
+      if (data.x == null) return "";
+      const active = data.series.filter(series => series.isVisible && series.y != null && series.label !== "Allowance used");
+      const details = active.map(series => `<span style="color:${series.color}">${series.labelHTML}: ${series.yHTML}</span>`).join(" · ");
+      return details ? `${data.xHTML} · ${details}` : data.xHTML;
+    },
+    animatedZooms: false,
+    interactionModel: sharedInteraction,
+    drawCallback: syncDateWindow,
+    axisLabelFontSize: 12,
+    gridLineWidth: 1,
+    axisLineWidth: 1,
+    series: {
+      "Allowance used": { strokeWidth: 1.5, drawPoints: false },
+      "Early refill": { strokeWidth: 0, pointSize: 4, drawPointCallback: drawAllowancePoint },
+      "Weekly refill": { strokeWidth: 0, pointSize: 5, drawPointCallback: drawAllowancePoint },
+      "User reset": { strokeWidth: 0, pointSize: 6, drawPointCallback: drawAllowancePoint },
+      "Current": { strokeWidth: 0, pointSize: 6 }
+    },
+    axes: {
+      x: { pixelsPerLabel: 85 },
+      y: {
+        ticker: () => [0, 20, 40, 60, 80, 100].map(value => ({ v: value, label: `${value}%` })),
+        axisLabelFormatter: value => `${value}%`,
+        valueFormatter: value => `${value.toFixed(0)}% used`
+      }
+    }
+  });
+  bankedGraph = new Dygraph(root.querySelector("#banked-grants"), grantRows, {
+    labels: ["Date", "Time since previous grant"],
+    labelsUTC: true,
+    xlabel: "Grant date (UTC)",
+    ylabel: "Elapsed time (hours)",
+    dateWindow: sharedWindow,
+    includeZero: true,
+    drawPoints: true,
+    pointSize: 5,
+    labelsDiv: root.querySelector("#banked-readout"),
+    legend: "onmouseover",
+    interactionModel: sharedInteraction,
+    drawCallback: syncDateWindow,
+    axes: {
+      x: { pixelsPerLabel: 85 },
+      y: { valueFormatter: value => `${value.toFixed(1)} hours` }
+    }
+  });
+  window.addEventListener("steward:thread-health-result", event => {
+    if (!event.detail.refills) return;
+    const { state, events } = event.detail.refills;
+    const usage = state.included_usage;
+    if(!usage.cycle_began_at)return;
+    let current = allowanceSlots.find(slot => slot.kind === "current");
+    const confirmed = events.filter(e => e.status?.startsWith("confirmed") && ["early-refill", "early-refill-confirmation", "scheduled-refill", "user-requested-reset"].includes(e.event_type))
+      .sort((a,b) => a.occurred_at.localeCompare(b.occurred_at));
+    if(!current){const first=confirmed[0];current={at:first?.occurred_at??usage.cycle_began_at,used:null,kind:"current",issuedKind:first?.event_type==="user-requested-reset"?"user":first?.event_type==="scheduled-refill"?"weekly":"early"};allowanceSlots.push(current);}
+    for (const e of confirmed) {
+      if (e.occurred_at <= current.at || e.occurred_at > usage.cycle_began_at) continue;
+      const previous = intervals.at(-1);
+      const regime = e.event_type === "scheduled-refill" ? "weekly" : e.event_type === "user-requested-reset" ? "user" : "early";
+      if (!previous) intervals.push({at:e.occurred_at,hours:(Date.parse(e.occurred_at)-Date.parse(current.at))/3600000,regime});
+      else if (e.occurred_at > previous.at) intervals.push({ at: e.occurred_at, hours: (Date.parse(e.occurred_at) - Date.parse(previous.at))/3600000, regime });
+      if (Number.isFinite(e.interrupted_used_percent)) {
+        current.used = e.interrupted_used_percent;
+        current.kind = e.interrupted_used_percent_is_lower_bound ? "reconstructed" : (intervals.find(item => item.at === current.at)?.regime ?? "reconstructed");
+      }
+      current = { at: e.occurred_at, used: null, kind: "current" };
+      allowanceSlots.push(current);
+    }
+    let slot = allowanceSlots.find(item => item.at === usage.cycle_began_at);
+    if (!slot) { slot = { at: usage.cycle_began_at }; allowanceSlots.push(slot); }
+    slot.used = usage.used_percent;
+    slot.kind = "current";
+    for (let index = 0; index + 1 < allowanceSlots.length; index++) {
+      const ended = confirmed.find(item => item.occurred_at === allowanceSlots[index + 1].at);
+      if (!ended || !Number.isFinite(ended.interrupted_used_percent)) continue;
+      allowanceSlots[index].used = ended.interrupted_used_percent;
+      if (ended.interrupted_used_percent_is_lower_bound) allowanceSlots[index].kind = "reconstructed";
+    }
+    const rows = intervals.map(d => [parse(d.at), d.hours, ...["early","weekly","user"].map(kind => d.regime === kind ? d.hours : null)]);
+    const slots = allowanceRows();
+    const grants = [...new Set([...grantDates, ...events.filter(e => e.event_type === "banked-reset-grant" && e.status === "confirmed").map(e => e.occurred_at)])].sort();
+    const grantData = grants.map((at,i) => [parse(at), i ? (Date.parse(at)-Date.parse(grants[i-1]))/3600000 : null]);
+    updatingWindow = true;
+    try {
+      deltaGraph.updateOptions({ file: rows });
+      efficiencyGraph.updateOptions({ file: slots });
+      bankedGraph.updateOptions({ file: grantData.length?grantData:[[new Date(),null]] });
+    } finally { updatingWindow = false; }
+    intervalMax = Math.max(Date.parse(event.detail.refreshedAt), ...rows.map(row => row[0].getTime()));
+    const selected = root.selectedRange;
+    if (selected) setSharedWindow(windowForDays(selected), null, selected);
+
+
+  });
+  applyDeltaTheme();
+  new MutationObserver(applyDeltaTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
+
+  root.querySelectorAll(".delta-range").forEach(button => button.addEventListener("click", () => {
+    setSharedWindow(windowForDays(button.dataset.days), null, button.dataset.days);closeRange();rangeToggle.focus();
+  }));
+
+  const applyCustomRange=()=>{
+    const input=root.querySelector('#custom-range-days');if(!input.reportValidity())return;
+    setSharedWindow(windowForDays(input.value),null,input.value);closeRange();rangeToggle.focus();
+  };
+  root.querySelector('#apply-custom-range').addEventListener('click',applyCustomRange);
+  root.querySelector('#custom-range-days').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();applyCustomRange();}});
+  function draw() {
+    for (const [graph,id] of [[deltaGraph,"refill-deltas"],[efficiencyGraph,"refill-efficiency"],[bankedGraph,"banked-grants"]]) {
+      const el=root.querySelector("#"+id);
+      if(el.clientWidth && el.clientHeight) graph.resize(el.clientWidth,el.clientHeight);
+    }
+  }
+  draw();
+  new ResizeObserver(draw).observe(root);
+  root.querySelectorAll('details[data-steward-section="refills"], details[data-steward-section="efficiency"], details[data-steward-section="cadence"], details[data-steward-section="grants"]').forEach(section=>section.addEventListener("toggle", event => {
+    if (event.currentTarget.open) requestAnimationFrame(draw);
+  }));
+  setRangeSelection(savedPreset ?? (validWindow ? identifyRange(...sharedWindow) : "30"));
+  root.dispatchEvent(new CustomEvent("steward-date-window", { detail: sharedWindow }));
+})();
+</script>
+
+<script id="steward-monitoring-runtime">
+(() => {
+  const card=document.getElementById('monitoring-card');
+  let snapshot={"assessment":null,"planFit":{"status":"unavailable","assessment":null},"pace":{"status":"unavailable"},"state":{"updated_at":null,"included_usage":{},"banked_resets":{"available_count":null}}};
+  const availability=function refillAvailability(usage,observedAt,now=Date.now()){
+ const end=Date.parse(usage?.resets_at),at=Date.parse(observedAt);
+ const remaining=usage?.remaining_percent,minutes=usage?.window_duration_minutes;
+ if(!Number.isFinite(end)||!Number.isFinite(at)||!Number.isFinite(remaining)||remaining<0||remaining>100||!Number.isFinite(minutes)||minutes<=0||!usage?.cycle_status?.startsWith('confirmed')||!Number.isFinite(now)||at>now+60000||now-at>86400000)return {status:'unavailable'};
+ if(end<at||end-at>minutes*60000+60000)return {status:'unavailable'};
+ const left=end-now;
+ if(left<=0)return {status:'reset-due',remainingPercent:remaining};
+ const daysLeft=left/86400000,nominalPerDay=100/(minutes/1440),availablePerDay=remaining/daysLeft;
+ const percent=availablePerDay/nominalPerDay*100;
+ if(!Number.isFinite(percent)||!Number.isFinite(nominalPerDay))return {status:'unavailable'};
+ const status=percent<50?'critical':percent<80?'limited':percent<=125?'balanced':percent<=200?'surplus':'excess';
+ return {status,percent,availablePerDay,nominalPerDay,daysLeft,remainingPercent:remaining,observedAt};
+};
+  const displayPercent=n=>n>10000?'>10,000':Math.round(n).toLocaleString();
+  function render() {
+    const open=card.querySelector('details')?.open ?? false;
+    const saved=snapshot.planFit, fit=saved?.assessment;
+    const current=saved?.status==='current' && fit && Date.now()-Date.parse(fit.based_on_observation_at)<=86400000;
+    card.dataset.verdict=current?fit.verdict:'unavailable';
+    const heading=document.createElement('h2');heading.id='monitoring-title';heading.textContent=current?fit.headline:'Plan assessment awaiting update';
+    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=current?fit.summary:'The next monitoring check will reassess your plan.';
+    const details=document.createElement('details');details.className='monitoring-details';details.open=open;
+    const trigger=document.createElement('summary');trigger.textContent='Details';details.append(trigger);
+    if(fit) {
+      if(!current){const stale=document.createElement('p');stale.textContent='Last saved assessment (no longer current).';details.append(stale);}
+      const advice=document.createElement('p');advice.textContent=fit.recommendation;details.append(advice);
+      for(const reason of fit.rationale){const p=document.createElement('p');p.textContent=reason;details.append(p);}
+      const confidence=document.createElement('p');confidence.className='text-small text-muted';confidence.textContent='Confidence: '+fit.confidence+'.';details.append(confidence);
+      const time=document.createElement('time');time.dateTime=fit.based_on_observation_at;time.className='text-small text-muted';time.textContent='Based on the '+new Date(fit.based_on_observation_at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.()})+' check.';details.append(time);
+      if(!current){const stale=document.createElement('p');stale.textContent='A new account check and assessment are needed.';details.append(stale);}
+    } else {const p=document.createElement('p');p.textContent='No current plan assessment is available.';details.append(p);}
+    card.replaceChildren(heading,summary,details);
+  }
+  function renderPace() {
+    const card=document.getElementById('refill-pace-card'),p=snapshot.pace;
+    const open=card.querySelector('details')?.open ?? false;
+    const current=p && p.status!=='unavailable' && Date.now()-Date.parse(p.observedAt)<=86400000 && Date.now()<Date.parse(p.resetsAt);
+    const state=snapshot.state,a=availability(state?.included_usage,state?.updated_at);
+    const valid=Number.isFinite(a.percent);
+    card.dataset.availability=a.status;delete card.dataset.verdict;
+    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':a.status==='reset-due'?'Refill due':'Availability awaiting update';
+    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':'A new account check is needed.';
+    const section=document.getElementById('steward-refill-pattern').querySelector('details[data-steward-section="refills"] > summary .steward-summary-metrics');
+    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':heading.textContent;
+    section.replaceChildren(indicator,document.createTextNode(' · '+(state?.banked_resets?.available_count??snapshot.assessment?.bankedResets??'—')+' banked resets'));
+    const countdown=document.createElement('p');countdown.className='text-small text-muted';
+    const left=Date.parse(state?.included_usage?.resets_at)-Date.now();
+    const duration=left>=86400000?Math.floor(left/86400000)+'d '+Math.floor(left/3600000)%24+'h':left>=3600000?Math.floor(left/3600000)+'h '+Math.floor(left/60000)%60+'m':Math.max(1,Math.ceil(left/60000))+' min';
+    countdown.textContent=(valid||a.status==='reset-due')&&Number.isFinite(left)?left>0?duration+' until scheduled refill':'Scheduled refill is due.':'';
+    const details=document.createElement('details');details.className='monitoring-details';details.open=open;
+    const trigger=document.createElement('summary');trigger.textContent='Details';details.append(trigger);
+    if(valid){
+      const explanation=document.createElement('p');explanation.textContent='100% matches the cycle’s average daily allowance. Below 50% is severely constrained; 80–125% is balanced; above 200% leaves more than twice the cycle’s daily average.';details.append(explanation);
+      const basis=document.createElement('p');basis.className='text-small text-muted';basis.textContent='Uses the last checked balance and time remaining now; it updates each minute. It does not assume you work every day or that an early refill will arrive.';details.append(basis);
+    }
+    if(current) {
+      const cycle=document.createElement('p');cycle.textContent='At the balance check, whole-cycle pace was '+(p.usedPercent/p.cycleHours).toFixed(2)+' percentage points per wall-clock hour over '+p.cycleHours.toFixed(1)+' hours. At that rate, '+(p.projectedPercent<=100?'about '+Math.round(100-p.projectedPercent)+'% would remain at refill.':'the allowance would be exhausted before refill.');details.append(cycle);
+
+      if(p.recentProjectedPercent!==null){const interval=document.createElement('p');interval.className=p.recentProjectedPercent>100?'refill-pace-caution':'';interval.textContent='Recent interval ('+p.intervalHours.toFixed(1)+' hours): '+p.burnPoints+' percentage points used. If that rate continued, about '+Math.round(p.recentProjectedPercent)+'% of the allowance would be needed by refill.';details.append(interval);}
+      const caveat=document.createElement('p');caveat.className='text-small text-muted';caveat.textContent='These are wall-clock projections, not active-work rates. Usage may change.';details.append(caveat);
+      const time=document.createElement('time');time.dateTime=p.observedAt;time.className='text-small text-muted';time.textContent='Based on the '+new Date(p.observedAt).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.()})+' check.';details.append(time);
+    }
+    card.replaceChildren(heading,summary,countdown);
+
+    if(valid||current)card.append(details);
+    if(valid){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
+  }
+  function renderAll(){render();renderPace();}
+  renderAll();
+  window.addEventListener('steward:thread-health-result',event=>{if(event.detail.refills){snapshot=event.detail.refills;renderAll();}});
+  setInterval(renderAll,60000);
+})();
+
+</script>
+<script id="steward-settings-runtime">
+(() => {
+  const root = document.getElementById("steward-refill-pattern");
+  const form = root.querySelector("#steward-settings-form");
+  const content = root.querySelector("#steward-settings-content");
+  const footer = form.querySelector("#steward-settings-actions");
+  const cancel = footer.querySelector("#cancel-steward-settings");
+  const status = root.querySelector("#steward-settings-status");
+  const save = root.querySelector("#save-steward-settings");
+  const field = name => form.elements.namedItem(name);
+  let surface;
+  const announceDialog = open => window.dispatchEvent(new CustomEvent("steward:dialog-state",{detail:{open}}));
+  const requests = new Map();
+  let next = 0, record = null, transaction, loading = false, appliedRecord = null;
+  const request = body => new Promise((resolve,reject) => {
+    const requestId = ++next;
+    const timer = setTimeout(() => {requests.delete(requestId);reject(new Error("Settings request timed out. Try again."));},12000);
+    requests.set(requestId,{resolve,reject,timer});
+    window.dispatchEvent(new CustomEvent("steward:settings-request",{detail:{requestId,body}}));
+  });
+  window.addEventListener("steward:settings-result",event => {
+    const {requestId,result,error} = event.detail;
+    const pending = requests.get(requestId);
+    if (!pending) return;
+    clearTimeout(pending.timer);requests.delete(requestId);
+    if (error || result?.error) pending.reject(new Error(error || result.error));
+    else pending.resolve(result);
+  });
+  function appearance(value) {
+    const theme = value.appearance.theme;
+    const resolved = theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : theme;
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.style.setProperty("color-scheme",resolved,"important");
+    window.dispatchEvent(new CustomEvent("steward:appearance",{detail:{theme:resolved}}));
+  }
+  root.applyConfiguration = nextRecord => {
+    if (nextRecord.revision < (root.settingsRevision ?? -1)) return;
+    appliedRecord = nextRecord;
+    root.settingsRevision = nextRecord.revision;
+    root.contextThresholds = nextRecord.value.context;
+    appearance(nextRecord.value);
+  };
+  window.addEventListener("openai:set_globals",() => {if(appliedRecord) appearance(appliedRecord.value);});
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",() => {if(appliedRecord) appearance(appliedRecord.value);});
+  function fill(value) {
+    field("scopeKind").value=value.scope.kind;
+    for (const box of form.querySelectorAll("input[name=sectionIds]")) box.checked=value.scope.sectionIds.includes(box.value);
+    field("roots").value=value.scope.roots.join("\n");
+    for (const box of form.querySelectorAll("input[name=extraProjects]")) box.checked=value.scope.extraProjectIds.includes(box.value);
+    field("strategy").value=value.threads.strategy;field("nameTemplate").value=value.threads.nameTemplate;
+    field("theme").value=value.appearance.theme;field("timeZone").value=value.appearance.timeZone;
+    field("review").value=value.context.reviewPercent;field("urgent").value=value.context.urgentPercent;
+    scopeFields();
+  }
+  function scopeFields() {
+    const sectionMode=field("scopeKind").value==="section";
+    form.querySelector("#settings-sections").hidden=!sectionMode;
+    form.querySelector("#settings-folders").hidden=sectionMode;
+    field("roots").disabled=sectionMode;
+    if(!record) return;
+    const sections=new Set([...form.querySelectorAll("input[name=sectionIds]:checked")].map(x=>x.value));
+    const covered=new Set(sectionMode ? record.sections.filter(s=>sections.has(s.id)).flatMap(s=>s.projectIds) : record.projects.filter(p=>p.roots.some(path=>field("roots").value.split("\n").map(x=>x.trim().replace(/\/$/,"")).filter(Boolean).some(r=>path===r||path.startsWith(r+"/")))).map(p=>p.id));
+    for(const box of form.querySelectorAll("input[name=extraProjects]")) {box.closest("label").hidden=covered.has(box.value);box.disabled=covered.has(box.value);}
+    form.querySelector("#no-other-projects").hidden=[...form.querySelectorAll("input[name=extraProjects]")].some(x=>!x.disabled);
+  }
+  const checked = name => [...form.querySelectorAll('input[name="'+name+'"]:checked:not(:disabled)')].map(x=>x.value);
+  function draft() {
+    return {schemaVersion:1,
+      scope:{kind:field("scopeKind").value,sectionIds:checked("sectionIds"),roots:field("roots").value.split("\n").map(x=>x.trim()).filter(Boolean),extraProjectIds:checked("extraProjects")},
+      threads:{strategy:field("strategy").value,nameTemplate:field("nameTemplate").value},
+      appearance:{theme:field("theme").value,timeZone:field("timeZone").value.trim() || "auto"},
+      context:{reviewPercent:Number(field("review").value),urgentPercent:Number(field("urgent").value)}};
+  }
+  async function load() {
+    if (loading) return;
+    loading = true;
+    status.textContent="Loading…";
+    try {
+      record = await request();
+      for(const [id,name,items] of [["section-choices","sectionIds",record.sections],["project-choices","extraProjects",record.projects]]) {
+        form.querySelector("#"+id).replaceChildren(...items.map(item=>{const label=document.createElement("label");label.className="steward-choice";const box=document.createElement("input");box.type="checkbox";box.name=name;box.value=item.id;label.append(box,document.createTextNode(item.name));return label;}));
+      }
+      root.timeZone=record.timeZone;
+      root.applyConfiguration(record);
+      fill(record.value);
+      transaction = root.commons.createSettingsTransaction({
+        read:()=>record,readLatest:()=>request(),
+        commit:({expectedRevision,value})=>request({expectedRevision,value}),
+        validate:value=>form.checkValidity() && (value.scope.kind!=="section" || value.scope.sectionIds.length>0),
+        publish:saved=>{record=saved;root.timeZone=saved.timeZone;root.applyConfiguration(saved);root.refreshDashboard?.();},
+        onChange:state=>{cancel.disabled=state.busy;save.disabled=!state.canSave;status.textContent=state.error || "";},
+      });
+      transaction.begin();
+    } catch(error) {status.textContent=error.message;}
+    finally {loading=false;}
+  }
+  for (const event of ["input","change"]) form.addEventListener(event,()=>{
+    scopeFields();
+    if(transaction?.state.active && !transaction.state.busy) transaction.update(draft());
+  });
+  async function saveSettings(event) {
+    event.preventDefault();
+    if(!transaction || !form.reportValidity()) return;
+    const result=await transaction.save();
+    if(result.ok) {status.textContent="Saved";surface.close("save",{force:true});}
+  }
+  save.addEventListener("click",saveSettings);
+  form.addEventListener("submit",saveSettings);
+  cancel.addEventListener("click",()=>{if(!transaction?.state.busy) surface.close("cancel");});
+  surface=root.commons.createDialogSurface({title:"Steward settings",resizable:true,className:"steward-settings-dialog",bodyContent:form,footerContent:[...footer.children],controllerOptions:{
+    closeOnBackdrop:false,
+    isDirty:()=>Boolean(transaction?.state.busy),
+    onDirtyClose:()=>{status.textContent="Saving…";},
+    onClose:()=>{if(record){fill(record.value);transaction?.begin();}announceDialog(false);}
+  }});
+  surface.backdrop.classList.add("steward-settings-backdrop");
+  const close=document.createElement("button");close.type="button";close.className="btn steward-dialog-close";close.setAttribute("aria-label","Close settings");close.dataset.dialogClose="";close.textContent="×";surface.heading.append(close);
+  footer.remove();content.remove();
+  const toggle = root.commons.createToolButton({label:"Settings",icon:root.commons.createInatorIcon("parameters"),onClick:()=>{
+    if(record){fill(record.value);transaction?.begin();}
+    announceDialog(true);surface.open(toggle);if(!transaction) load();
+  }});
+  toggle.id="open-steward-settings";
+  root.querySelector("#open-steward-settings").replaceWith(toggle);
+  load();
+})();
+
+</script>
+
+
+<script>
+(() => {
+  const root=document.getElementById('steward-refill-pattern');
+  const body=root.querySelector('#conversation-rows');
+  const status=root.querySelector('#conversation-status');
+  const buttons=[...root.querySelectorAll('[data-volume-sort]')];
+  let projects=[],sort='myWords',direction=-1,sizePoll=null;
+  const saved=root.stewardPreferences?.read('conversationSort',null);
+  if(saved&&['name','myWords','yourWords','chatCount','folderBytes','sourceBytes','activeDays'].includes(saved.key)&&[1,-1].includes(saved.direction)){sort=saved.key;direction=saved.direction;}
+  function formatSize(project,prefix='folder') {
+    if(!Number.isFinite(project[prefix+'Bytes']))return '—';
+    const bytes=project[prefix+'Bytes'];
+    const exponent=bytes?Math.min(4,Math.floor(Math.log(bytes)/Math.log(1024))):0;
+    return (project[prefix+'Status']==='partial'?'≥ ':'')+(bytes/1024**exponent).toLocaleString(undefined,{maximumFractionDigits:exponent?1:0})+' '+['B','KiB','MiB','GiB','TiB'][exponent];
+  }
+  function render() {
+    const ordered=[...projects].sort((a,b)=>(['folderBytes','sourceBytes'].includes(sort)&&(a[sort]===null||b[sort]===null)?(a[sort]===null)-(b[sort]===null):direction*(sort==='name'?a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}):a[sort]-b[sort]))||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+    body.replaceChildren(...ordered.map((project,index)=>{
+      const tr=document.createElement('tr');
+      for(const value of [index+1,project.name,project.myWords.toLocaleString(),project.yourWords.toLocaleString(),project.chatCount.toLocaleString(),formatSize(project),formatSize(project,'source'),project.activeDays.toLocaleString()]){
+        const td=document.createElement('td');td.textContent=value;tr.append(td);
+      }
+      return tr;
+    }));
+    for(const button of buttons){
+      const selected=button.dataset.volumeSort===sort;
+      button.parentElement.setAttribute('aria-sort',selected?(direction===1?'ascending':'descending'):'none');
+      const label={name:'Project',myWords:'Your words',yourWords:'Assistant words',chatCount:'Thread count',folderBytes:'Folder size',sourceBytes:'Source size',activeDays:'Active days'}[button.dataset.volumeSort];
+      button.textContent=label+(selected?(direction===1?' ↑':' ↓'):'');
+    }
+  }
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const key=button.dataset.volumeSort;direction=key===sort?-direction:key==='name'?1:-1;sort=key;
+    root.stewardPreferences?.write('conversationSort',{key:sort,direction});render();
+  });
+  render();
+  window.addEventListener('steward:thread-health-result',event=>{
+    if(event.detail.conversationError){status.textContent=projects.length?'Could not update conversation volume. Showing the last loaded totals.':event.detail.conversationError;return;}
+    if(!event.detail.conversation)return;
+    projects=event.detail.conversation.projects;render();
+    clearTimeout(sizePoll);
+    if(event.detail.conversation.sizesPending)sizePoll=setTimeout(()=>window.dispatchEvent(new CustomEvent('steward:refresh-thread-health',{detail:{all:true}})),5000);
+    const unavailable=projects.reduce((sum,p)=>sum+p.unavailableChats,0);
+    const missingSizes=projects.some(p=>!p.sizeUpdating&&(p.folderBytes===null||p.sourceBytes===null));
+    const partialFolders=projects.filter(p=>p.folderStatus==='partial'||p.sourceStatus==='partial').length;
+    const chats=projects.reduce((sum,p)=>sum+p.chatCount,0);
+    root.querySelector('#conversation-summary').textContent=projects.length+' projects · '+chats+' threads';
+    status.textContent=!projects.length?'No threads found in tracked projects.':unavailable?unavailable+' chat '+(unavailable===1?'history unavailable; totals are':'histories unavailable; totals are')+' incomplete.':'';
+    updateSizeAge();
+    if(missingSizes)status.textContent+=(status.textContent?' ':'')+'— unavailable.';
+    if(partialFolders)status.textContent+=(status.textContent?' ':'')+'≥ marks partial size totals for '+partialFolders+' projects.';
+  });
+  function updateSizeAge() {
+    const times=projects.flatMap(p=>[p.folderMeasuredAt,p.sourceMeasuredAt]).map(Date.parse).filter(Number.isFinite);
+    const oldest=times.length?Math.min(...times):null;
+    const minutes=oldest===null?null:Math.max(0,Math.floor((Date.now()-oldest)/60000));
+    const stale=minutes!==null&&(minutes>=15||projects.some(p=>p.folderStatus==='stale'||p.sourceStatus==='stale'));
+    const label=root.querySelector('#project-size-freshness');
+    label.textContent=minutes===null?(projects.some(p=>p.sizeUpdating)?'Measuring sizes…':''):'Sizes checked '+(minutes<1?'just now':minutes+' min ago')+(projects.some(p=>p.sizeUpdating)?' · Updating…':stale?' · Stale · Refresh to recheck':'');
+    label.style.color=stale?'var(--orange)':'';
+  }
+  setInterval(updateSizeAge,60000);
+})();
+</script>
+
+<script id="steward-export-runtime">
+(() => {
+  const root=document.getElementById('steward-refill-pattern');
+  const status=root.querySelector('#pdf-export-status');
+  const button=root.commons.createToolButton({label:'Export PDF',icon:root.commons.createInatorIcon('export'),onClick:exportPdf});
+  button.id='export-dashboard-pdf';root.querySelector('#export-dashboard-pdf').replaceWith(button);
+  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  async function exportPdf() {
+    if(root.exporting)return;
+    if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
+    root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
+    const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
+    try {
+      await root.prepareRefillTokens?.();
+      for(const {el} of details)el.open=true;
+      await frame();await frame();await new Promise(resolve=>setTimeout(resolve,150));
+      const clone=root.cloneNode(true);
+      for(const el of clone.querySelectorAll('script,.inator-dialog-backdrop,.steward-fix-panel,.range-popover'))el.remove();
+      for(const el of clone.querySelectorAll('*'))for(const attr of [...el.attributes])if(attr.name.startsWith('on'))el.removeAttribute(attr.name);
+      const canvases=root.querySelectorAll('canvas');
+      clone.querySelectorAll('canvas').forEach((el,index)=>{const img=document.createElement('img');img.src=canvases[index].toDataURL('image/png');img.style.cssText=el.style.cssText;img.width=el.width;img.height=el.height;el.replaceWith(img);});
+      const inputs=root.querySelectorAll('input,select,textarea');
+      clone.querySelectorAll('input,select,textarea').forEach((el,index)=>{
+        const original=el.id?root.querySelector('#'+CSS.escape(el.id)):inputs[index];if(!original)return;
+        if(el.tagName==='SELECT')for(const option of el.options)option.toggleAttribute('selected',option.value===original.value);
+        else {el.setAttribute('value',original.value);if(el.tagName==='TEXTAREA')el.textContent=original.value;}
+      });
+      const width=Math.ceil(root.getBoundingClientRect().width),height=Math.ceil(root.getBoundingClientRect().height);
+      const styles=[...document.querySelectorAll('style')].map(el=>el.textContent).join('\n');
+      const theme=document.documentElement.dataset.theme==='light'?'light':'dark';
+      const print=`@page{size:${width+32}px ${height+48}px;margin:16px}html{color-scheme:${theme}!important}body{margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#steward-refill-pattern{width:${width}px;max-width:none}#steward-refill-pattern .steward-header{position:static}#export-dashboard-pdf,#pdf-export-status,.refresh-help{display:none!important}details{display:block}summary{break-after:avoid}tr,svg,.monitoring-card,#refill-efficiency,#refill-deltas,#banked-grants,#rhythm-line{break-inside:avoid}thead{display:table-header-group}.conversation-table-scroll{overflow:visible!important}`;
+      const html='<html data-theme="'+theme+'"><head><title>Steward dashboard</title><style>'+styles+'</style><style>'+print+'</style></head><body>'+clone.outerHTML+'</body></html>';
+      window.dispatchEvent(new CustomEvent('steward:export-pdf',{detail:{html}}));
+      status.textContent='Exporting PDF…';
+    }catch(error){status.textContent='Could not capture the dashboard. Try again.';button.disabled=false;}
+    finally {
+      for(const {el,open} of details)el.open=open;
+      await frame();await frame();root.exporting=false;
+    }
+  }
+  window.addEventListener('steward:export-pdf-result',event=>{
+    button.disabled=false;status.replaceChildren();
+    if(event.detail.error){status.textContent=event.detail.error;return;}
+    status.textContent='Saved to '+(event.detail.savedTo||'Steward output/pdf')+'.';
+  });
+})();
+
+</script>
+
+<style>#steward-refill-pattern .refill-token-bar{display:block;height:4px;background:var(--accent,#388bc9);margin-top:4px;border-radius:2px}#refill-token-period{width:auto;max-width:100%}</style>
+<script id="steward-refill-tokens-runtime">
+(() => {
+ const root=document.querySelector('#steward-refill-pattern');
+ const section=root.querySelector('#refill-token-section'),select=root.querySelector('#refill-token-period'),body=root.querySelector('#refill-token-rows'),status=root.querySelector('#refill-token-status');
+ const historySection=root.querySelector('#project-cost-section');
+ let serial=0,selected='',loaded=false,ready=false,pending=null,finish=null,revealReport=false;
+ const number=n=>new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(n);
+ const date=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+ let costGraph=null,timeline=[];
+ const palette=['#55aaff','#d899ff','#39be83','#ef9a55','#ed6f9a','#999999'];
+ const projectName=name=>name;
+ function drawHistory(){
+  if(!timeline.length||typeof Dygraph==='undefined')return;
+  const windowRange=root.stewardDateWindow??[-Infinity,Infinity];
+  const points=[...timeline].sort((a,b)=>a.since.localeCompare(b.since)).map(p=>{
+   const costs={};if(p.costs)for(const [name,value] of Object.entries(p.costs)){const label=projectName(name);costs[label]=(costs[label]??0)+value;}
+   return {...p,at:Date.parse(p.current?p.through??p.until:p.until),costs:p.costs?costs:null};
+  });
+  const totals={};
+  for(const p of points)if(p.at>=windowRange[0]&&p.at<=windowRange[1]&&p.costs)for(const [name,value] of Object.entries(p.costs))totals[name]=(totals[name]??0)+value;
+  const names=Object.keys(totals).sort((a,b)=>totals[b]-totals[a]).slice(0,5);
+  root.querySelector('#refill-cost-current-note').hidden=!points.some(p=>p.current&&p.at>=windowRange[0]&&p.at<=windowRange[1]);
+  const labels=['Refill date',...names,'Other projects'];
+  const rows=points.map(p=>[new Date(p.at),...names.map(name=>p.costs?p.costs[name]??0:null),p.costs?Object.entries(p.costs).filter(([name])=>!names.includes(name)).reduce((n,[,v])=>n+v,0):null]);
+  const options={labels,colors:palette.slice(0,names.length).concat('#999999'),ylabel:'Credit equivalent',xlabel:'Refill end / current snapshot',dateWindow:windowRange.every(Number.isFinite)?windowRange:null,valueRange:[0,null],drawPoints:true,pointSize:3,strokeWidth:2,connectSeparatedPoints:false,legend:'always',labelsSeparateLines:false,
+   labelsDiv:root.querySelector('#refill-cost-history-legend'),
+   axes:{y:{axisLabelFormatter:number,valueFormatter:n=>number(n)+' credits'},x:{valueFormatter:n=>new Date(n).toLocaleString()}},
+   legendFormatter:data=>{
+    const container=document.createElement('div');container.style.display='contents';
+    const hovered=points.find(p=>p.at===data.x);
+    if(data.x!=null){const p=hovered;const title=document.createElement('strong');title.textContent=p?`${date(p.since)} – ${p.current?'Current':date(p.until)}${p.efficiency?.percent==null?'':` · ${p.efficiency.lowerBound?'at least ':''}${p.efficiency.percent}% used${p.current?' so far':''}`}`:date(data.x);container.append(title);}
+    for(const item of data.series){const span=document.createElement('span');span.style.color=item.color;span.textContent=item.label+(item.y==null?'':': '+number(item.y));if(item.label!=='Other projects'&&root.createProjectIcon)span.prepend(root.createProjectIcon(item.label));container.append(span);}
+    if(hovered?.costs){
+     const other=Object.entries(hovered.costs).filter(([name,value])=>!names.includes(name)&&value>0).sort((a,b)=>b[1]-a[1]);
+     if(other.length){const breakdown=document.createElement('span');breakdown.style.cssText='flex-basis:100%;white-space:normal;color:var(--muted-foreground)';breakdown.textContent='Other: '+other.slice(0,5).map(([name,value])=>name+' '+number(value)).join(' · ')+(other.length>5?' · +'+(other.length-5)+' more':'');container.append(breakdown);}
+    }
+    return container.outerHTML;
+   },
+   clickCallback:(_event,x)=>{
+    const visible=points.filter(p=>p.at>=windowRange[0]&&p.at<=windowRange[1]);
+    if(!visible.length||!Number.isFinite(x))return;
+    const p=visible.reduce((nearest,p)=>Math.abs(p.at-x)<Math.abs(nearest.at-x)?p:nearest);
+    selected=p.since;select.value=selected;revealReport=true;root.querySelector('details[data-steward-section="conversation"]').open=true;section.open=true;body.replaceChildren();root.querySelector('#refill-token-efficiency').textContent='';request();
+   },
+  };
+  if(costGraph)costGraph.updateOptions({...options,file:rows});
+  else costGraph=new Dygraph(root.querySelector('#refill-cost-history'),rows,options);
+  const index=points.findIndex(p=>p.since===selected);if(index>=0)costGraph.setSelection(index);
+ }
+ root.addEventListener('steward-date-window',drawHistory);
+ new ResizeObserver(()=>costGraph?.resize()).observe(root.querySelector('#refill-cost-history'));
+ function request(){
+  finish?.(false);ready=false;pending=new Promise(resolve=>{finish=resolve;});
+  const requestId=++serial;status.textContent='Reading usage…';
+  window.dispatchEvent(new CustomEvent('steward:refill-tokens',{detail:{since:selected,requestId}}));
+  return pending;
+ }
+ root.prepareRefillTokens=async()=>{loaded=true;const ok=ready||await (pending??request());if(!ok)throw new Error('Refill usage unavailable.');};
+ for(const disclosure of [section,historySection])disclosure.addEventListener('toggle',()=>{if(disclosure.open&&!loaded){loaded=true;request();}});
+ select.addEventListener('change',()=>{selected=select.value;body.replaceChildren();root.querySelector('#refill-token-efficiency').textContent='';request();});
+ window.addEventListener('steward:thread-health-result',()=>{if(section.open||historySection.open)request();});
+ window.addEventListener('steward:refill-tokens-result',event=>{
+  const {requestId,result}=event.detail;if(requestId!==serial)return;
+  if(result.error){status.textContent=result.error;loaded=false;finish?.(false);pending=null;return;}
+  const {periods,period,report}=result;selected=period.since;
+  timeline=result.timeline??[];drawHistory();
+  const efficiency=period.efficiency;
+  root.querySelector('#refill-token-efficiency').textContent=efficiency?.percent==null?'Refill efficiency unknown':`Refill efficiency: ${efficiency.lowerBound?'at least ':''}${efficiency.percent}% used${period.current?' so far':''}`;
+  select.replaceChildren(...periods.map(p=>{const option=document.createElement('option');option.value=p.since;option.textContent=p.current?`${date(p.since)} – Current`:`${date(p.since)} – ${date(p.until)} · ${p.kind==='user-requested-reset'?'User reset':p.kind==='scheduled-refill'?'Weekly refill':'Early refill'}`;option.selected=p.since===selected;return option;}));
+  body.replaceChildren(...report.rows.map((r,i)=>{
+   const tr=document.createElement('tr');
+   const share=r.estimatedShare===null?'—':`${(r.estimatedShare*100).toFixed(1)}%`;
+   const fresh=r.freshInput-(r.automaticReviewInput-r.automaticReviewCachedInput);
+   const cached=r.cached_input_tokens-r.automaticReviewCachedInput;
+   const output=r.output_tokens-r.automaticReviewOutput;
+   for(const value of [i+1,r.name,share,number(r.estimate.credits)+(r.estimate.unpricedTokens?' · Partial estimate':''),number(fresh),number(cached),number(output)]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+   const bar=document.createElement('span');bar.className='refill-token-bar';bar.style.width=`${Math.max(0,Math.min(100,(r.estimatedShare??0)*100))}%`;tr.children[2].append(bar);return tr;
+  }));
+  ready=true;finish?.(true);pending=null;
+  if(revealReport){revealReport=false;select.focus({preventScroll:true});section.scrollIntoView({behavior:'smooth',block:'start'});}
+  const c=report.coverage;
+  const gaps=c.missing+c.unreadable+c.invalidLines+c.missingBaseline;
+  const unknown=report.rows.reduce((n,r)=>n+r.estimate.unpricedTokens,0);
+  status.textContent=`Through ${new Date(report.until).toLocaleString()}${gaps?' · Incomplete local records':''}${unknown?' · '+number(unknown)+' tokens have no published rate':''}${report.rows.length?'':' · No local usage recorded'}`;
+ });
+})();
+
+</script>
+
+<style>#steward-refill-pattern #refill-cost-history{width:100%;height:300px}#refill-cost-history-legend{min-height:3em;display:flex;flex-wrap:wrap;gap:.4em 1em;margin:8px 0}#refill-cost-history-legend span{white-space:nowrap}</style>
+
+<style>#inator-rhythm .rhythm-weekend{box-shadow:inset 3px 0 #b991e8;background:color-mix(in srgb,#b991e8 6%,transparent)}#inator-rhythm .rhythm-weekend>span:first-child{color:var(--purple,#b991e8);padding-left:.3rem}</style>
+
+<script id="steward-section-icons-runtime">
+(() => {
+ const root=document.querySelector('#steward-refill-pattern');
+ const sections={refills:'restore',threads:'inspect',conversation:'projects',engagement:'timing',efficiency:'reports',cadence:'week',grants:'new','project-cost':'outcomes','project-totals':'projects','activity-hours':'reports','activity-profile':'timing','activity-day':'workspace'};
+ function icon(name,className){const svg=root.commons.createInatorIcon(name);svg.classList.add(className);return svg;}
+ function attention(el,wanted,name='fail'){
+  if(!el)return;
+  const existing=el.querySelector(':scope > .steward-attention-icon');
+  if(wanted&&(!existing||existing.dataset.iconName!==name)){existing?.remove();const svg=icon(name,'steward-attention-icon');svg.dataset.iconName=name;el.prepend(svg);}
+  else if(!wanted&&existing)existing.remove();
+ }
+ let projectIcons={};
+ window.addEventListener('steward:thread-health-result',event=>{if(event.detail.projectIcons)projectIcons=event.detail.projectIcons;});
+ function projectIcon(name){
+  const record=projectIcons[name];
+  if(!record)return icon('projects','steward-project-icon');
+  const img=document.createElement('img');img.src=record.src;img.alt='';img.className='steward-project-icon';return img;
+ }
+ root.createProjectIcon=projectIcon;
+ function badge(el,tone){
+  if(!el)return;
+  if(tone){if(!el.classList.contains('steward-status-badge'))el.classList.add('steward-status-badge');if(el.dataset.badgeTone!==tone)el.dataset.badgeTone=tone;}
+  else {if(el.classList.contains('steward-status-badge'))el.classList.remove('steward-status-badge');delete el.dataset.badgeTone;}
+ }
+ const availabilityTone={critical:'danger',limited:'caution',balanced:'good',surplus:'info',excess:'caution',unavailable:'caution','reset-due':'caution'};
+ function render(){
+  for(const [key,name] of Object.entries(sections)){
+   const el=root.querySelector(`details[data-steward-section="${key}"] > summary`);
+   if(el&&!el.querySelector(':scope > .steward-section-icon'))el.prepend(icon(name,'steward-section-icon'));
+  }
+  const report=root.querySelector('#refill-token-section > summary');
+  if(report&&!report.querySelector(':scope > .steward-section-icon'))report.prepend(icon('dossier','steward-section-icon'));
+  for(const id of ['monitoring-card']){
+   const card=root.querySelector('#'+id),heading=card?.querySelector('h2');attention(heading,card&&['review','consider-upgrade','consider-downgrade','unavailable'].includes(card.dataset.verdict));
+   badge(heading,{'good-fit':'good',review:'caution','consider-upgrade':'danger','consider-downgrade':'caution',unavailable:'caution'}[card?.dataset.verdict]);
+  }
+  for(const el of [root.querySelector('#refill-pace-card h2'),root.querySelector('.refill-availability')]){
+   const state=el?.closest('[data-availability]')?.dataset.availability;
+   attention(el,['critical','limited','excess','unavailable','reset-due'].includes(state),state==='excess'?'week':'fail');
+   badge(el,availabilityTone[state]);
+  }
+  for(const row of root.querySelectorAll('.thread-health-row')){const el=row.querySelector('.thread-identity strong,.thread-identity .steward-fix');attention(el,row.matches('.thread-review,.thread-urgent'));badge(el,row.matches('.thread-urgent')?'danger':row.matches('.thread-review')?'caution':null);}
+  for(const el of root.querySelectorAll('details[data-steward-section="threads"] > summary .thread-review,details[data-steward-section="threads"] > summary .thread-urgent,details[data-steward-section="refills"] > summary .thread-review')){const empty=/^0\b/.test(el.textContent.trim());attention(el,!empty);badge(el,empty?'good':el.matches('.thread-urgent')?'danger':'caution');}
+  for(const el of root.querySelectorAll('.refill-pace-caution'))badge(el,'caution');
+  for(const cell of root.querySelectorAll('#conversation-rows tr > td:nth-child(2),#refill-token-rows tr > td:nth-child(2)')){
+   const name=cell.textContent.trim(),hash=projectIcons[name]?.hash??'fallback';
+   if(cell.dataset.iconHash!==hash){cell.querySelector('.steward-project-icon')?.remove();cell.prepend(projectIcon(name));cell.dataset.iconHash=hash;}
+  }
+  for(const el of root.querySelectorAll('[role="status"]')){
+   const stale=['warning','old'].includes(el.dataset.freshness);
+   const error=/failed|could not|cannot reach|timed out/i.test(el.textContent),missing=/unavailable/i.test(el.textContent);
+   attention(el,stale||error||missing);
+   badge(el,error||el.dataset.freshness==='old'?'danger':stale||missing?'caution':null);
+  }
+ }
+ let scheduled=false;
+ new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render();});}}).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-verdict','data-availability','data-freshness','class']});
+ render();
+})();
+
+</script>
+<style>#steward-refill-pattern .steward-section-icon,#steward-refill-pattern .steward-attention-icon{display:inline-block;width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-right:.4em}#steward-refill-pattern .steward-section-icon{opacity:.6}#steward-refill-pattern .steward-attention-icon{opacity:.95}</style>
+
+<style>#steward-refill-pattern .steward-project-icon{display:inline-block;width:1.2em;height:1.2em;object-fit:contain;margin-right:.4em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#steward-refill-pattern svg.steward-project-icon{opacity:.5}</style>
