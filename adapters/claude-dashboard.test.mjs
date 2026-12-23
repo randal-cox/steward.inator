@@ -6,7 +6,7 @@ import {responseCost,modelKey} from './claude-cost.mjs';
 import {claudeUsage,createClaudeArchive,summarizeClaude,projectNames,projectLabels} from './claude-code.mjs';
 import {normalizeUsage,recordObservation,readAllowance,windowHistory,wallCheck,weeklyState,short,weekly} from './claude-allowance.mjs';
 import {claudeDashboard,claudeTokenReport,claudeWindows} from './claude-dashboard.mjs';
-import {createClaudeServer,claudePage,scopeNote} from './claude-server.mjs';
+import {createClaudeServer,claudePage} from './claude-server.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} is not ${b}`);
 const temp=async fn=>{const dir=await mkdtemp(join(tmpdir(),'steward claude '));try{return await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}};
 const usage=(fresh,read,write,hour,out)=>claudeUsage({input_tokens:fresh,cache_read_input_tokens:read,cache_creation_input_tokens:write,cache_creation:{ephemeral_1h_input_tokens:hour},output_tokens:out});
@@ -89,11 +89,10 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   assert.equal(t.periods.length,2);assert.equal((await (await get('/refill-tokens?since='+encodeURIComponent(t.periods[1].since))).json()).report.rows[0].output_tokens,1);
   assert.equal((await (await get('/windows')).json()).windows[0].status,'wall-ahead');
   assert.equal((await get('/dashboard',{})).status,403);assert.equal((await get('/missing')).status,404);
-  const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767/);
-  // Only the combined-hours line, in the wrapper's own script, may name Codex.
-  assert.doesNotMatch(html.replace(/<style>#claude-top[\s\S]*?<\/script>/,''),/Codex/);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
-  assert.ok(html.includes(scopeNote));assert.ok(!html.includes('This Mac only'));
+  const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767/);
+  assert.doesNotMatch(html,/Codex/);const plain=decode(html),at=x=>plain.indexOf(x);assert.ok(at('</header>')<at('<div id="claude-top">')&&at('<div id="claude-top">')<at('<details data-steward-section="refills">'));
+  assert.ok(!html.includes('This Mac only'));
   for(const text of ['awaiting update','will reassess your plan','check is needed'])assert.ok(!html.includes(text),text);
   assert.ok(html.includes('Number.isFinite(a[sort])'));
   const scripts=[...decode(html).matchAll(/<script(?![^>]*type=)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>5);
