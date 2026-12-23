@@ -1,7 +1,7 @@
 import {readFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 const encoded=new Map();
 export function iconType(bytes){
  if(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))return 'image/png';
@@ -10,7 +10,7 @@ export function iconType(bytes){
  return null;
 }
 export async function readProjectIcons(inventory){
- let discovery;try{discovery=await import(pathToFileURL(resolve(process.env.STEWARD_COMMONS_ROOT||new URL('../vendor/commons-discovery/',import.meta.url).pathname,'discovery.js')).href);}catch{return {};}
+ let discovery;try{discovery=await import(pathToFileURL(resolve(process.env.STEWARD_COMMONS_ROOT||fileURLToPath(new URL('../vendor/commons-discovery/',import.meta.url)),'discovery.js')).href);}catch{return {};}
  const icons={};
  for(const project of inventory.projects){
   for(const {path:root} of inventory.roots.filter(r=>r.project_id===project.id).slice(0,1)){
