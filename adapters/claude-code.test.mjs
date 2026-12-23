@@ -17,7 +17,7 @@ test('rows repeated for one response count once and input categories stay separa
  const r=await fixture({'p/a.jsonl':[reply('m1','2030-01-02T10:00:00Z',u),reply('m1','2030-01-02T10:00:01Z',u,{message:{id:'m1',model:'claude-demo',content:[],usage:u}}),reply('m2','2030-01-02T10:01:00Z',usage(1,200,5,20))]});
  const [row]=r.tokens.rows;
  assert.deepEqual([row.freshInput,row.cached_input_tokens,row.cacheWriteInput,row.input_tokens,row.output_tokens,row.reasoning_output_tokens,row.total],[3,300,35,338,30,2,368]);
- assert.equal(row.responses,2);assert.equal(r.coverage.repeatedUsageRows,1);assert.equal(r.coverage.conflictingUsage,0);assert.equal(row.estimate,null);
+ assert.equal(row.responses,2);assert.equal(r.coverage.repeatedUsageRows,1);assert.equal(r.coverage.conflictingUsage,0);assert.deepEqual(row.estimate,{usd:0,unpricedTokens:368});
 });
 test('a resumed session that copies history is not charged or counted twice',async()=>{
  const shared=[typed('one two three','2030-01-02T09:00:00Z'),reply('m1','2030-01-02T10:00:00Z',usage(2,0,0,10))];
