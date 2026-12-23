@@ -200,6 +200,7 @@ export function projectLabels(records){
   const name=used.has(title)?`${title} (${names.get(path)})`:title;
   used.add(name);names.set(path,name);
  }
+ for(const path of paths.filter(p=>p.startsWith('cloud:')))names.set(path,path.slice(6)+' (cloud)');
  return names;
 }
 
@@ -223,7 +224,7 @@ export function claudeTokenRows(records,{since,until,include=()=>true}={}){
   if(!row)rows.set(projectId,row={provider:'claude',projectId,name:names.get(projectId),...totals(),responses:0,threads:new Set(),subagentThreads:new Set(),byModel:{},estimate:{usd:0,unpricedTokens:0}});
   add(row,r.usage);add(row.byModel[r.model]??=totals(),r.usage);
   row.estimate.usd+=r.usd;row.estimate.unpricedTokens+=r.unpricedTokens;
-  row.responses++;row.threads.add(r.sessionId);if(r.agent)row.subagentThreads.add(r.agent);
+  row.responses+=r.count??1;row.threads.add(r.sessionId);if(r.agent)row.subagentThreads.add(r.agent);
  }
  const all=[...rows.values()].reduce((n,r)=>n+r.estimate.usd,0);
  return [...rows.values()].map(r=>({...r,threads:r.threads.size,subagentThreads:r.subagentThreads.size,models:Object.keys(r.byModel),total:r.input_tokens+r.output_tokens,estimatedShare:all?r.estimate.usd/all:null})).sort((a,b)=>b.estimate.usd-a.estimate.usd||b.output_tokens-a.output_tokens);
@@ -236,8 +237,8 @@ export function summarizeClaude(records,{since,now=new Date(),timeZone='UTC',inc
  const unreadable=new Set(Object.values(records.files).filter(f=>!f.subagent&&f.counts.unreadable).map(f=>f.sessionId));
  const sessions=Object.entries(records.sessions).filter(([,s])=>s.cwd&&!s.orphan&&include(projectPath(s.cwd))).map(([id,s])=>({id,...s,projectId:projectPath(s.cwd)}));
  for(const s of sessions){
-  if(!projects.has(s.projectId))projects.set(s.projectId,{provider:'claude',id:s.projectId,name:names.get(s.projectId),myWords:0,yourWords:0,chatCount:0,unavailableChats:0,days:new Set()});
-  const p=projects.get(s.projectId);p.chatCount++;if(unreadable.has(s.id))p.unavailableChats++;
+  if(!projects.has(s.projectId))projects.set(s.projectId,{provider:'claude',id:s.projectId,name:names.get(s.projectId),myWords:0,yourWords:0,chatCount:0,unavailableChats:0,wordsUnknown:false,days:new Set()});
+  const p=projects.get(s.projectId);p.chatCount++;if(s.cloud)p.wordsUnknown=true;if(unreadable.has(s.id))p.unavailableChats++;
  }
  for(const [id,m] of Object.entries(records.messages)){
   const cwd=records.sessions[m.sessionId]?.cwd,p=cwd&&projects.get(projectPath(cwd));if(!p)continue;
@@ -248,7 +249,7 @@ export function summarizeClaude(records,{since,now=new Date(),timeZone='UTC',inc
   scope:'Claude Code histories on this computer. Claude web and other devices are not included.',
   threads:sessions.map(s=>({provider:'claude',id:s.id,projectId:s.projectId,project:projects.get(s.projectId).name,title:s.title,updatedAt:s.updatedAt,createdAt:s.createdAt,context:s.context?.limit>0?s.context:null,contextReading:s.context})).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')),
   engagement:{events:events.sort((a,b)=>a.at.localeCompare(b.at)),method:'recorded-human-origin'},
-  conversation:{projects:[...projects.values()].map(({days,...p})=>({...p,activeDays:days.size}))},
+  conversation:{projects:[...projects.values()].map(({days,wordsUnknown,...p})=>({...p,...(wordsUnknown?{myWords:null,yourWords:null}:{}),activeDays:days.size}))},
   tokens:{since:since??null,until,rateSource,rateVersion,rows:claudeTokenRows(records,{since,include})},
   coverage:claudeCoverage(records)};
 }

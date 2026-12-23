@@ -10,7 +10,7 @@ import {weekly,weeklyState,windowHistory,wallCheck,contextLimits} from './claude
 
 export function claudeInventory(records){
  const paths=[...new Set(Object.values(records.sessions).filter(s=>s.cwd&&!s.orphan).map(s=>projectPath(s.cwd)))].sort(),names=projectLabels(records);
- return {projects:paths.map(id=>({id,name:names.get(id)})),roots:paths.map(id=>({project_id:id,path:id}))};
+ return {projects:paths.map(id=>({id,name:names.get(id)})),roots:paths.filter(id=>!id.startsWith('cloud:')).map(id=>({project_id:id,path:id}))};
 }
 export function inScope(settings){
  const {kind,roots,extraProjectIds}=settings.scope;
@@ -34,7 +34,8 @@ export function claudeDashboard(records,{observations=[],events=[],planFit=null}
   :{state:{updated_at:null,plan:{type:null},included_usage:{},banked_resets:{available_count:null},derived_from:[]},events:[],assessment:null,pace:{status:'unavailable'},planFit:{status:'unavailable',assessment:null}};
  return {provider:'claude',refreshedAt:new Date(now).toISOString(),settings:settingsRecord,timeZone,threads,refills,
   engagement:{data,today,startDay,snapshotMinute,observedAt:new Date(now).toISOString(),unavailableHistories:summary.coverage.unreadable,projects:'Tracked projects',method:summary.engagement.method},
-  conversation:{projects:summary.conversation.projects,observedAt:new Date(now).toISOString(),sizesPending:false},coverage:summary.coverage};
+  // The page prints these values as they are, so an unknown count is a dash.
+  conversation:{projects:summary.conversation.projects.map(p=>({...p,myWords:p.myWords??'—',yourWords:p.yourWords??'—'})),observedAt:new Date(now).toISOString(),sizesPending:false},coverage:summary.coverage};
 }
 
 export function claudeTokenReport(records,{observations=[],events=[]},since,now=new Date()){

@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DEFAULT_SETTINGS,createSettingsStore,validateSettings,resolvedTimeZone} from '../bin/steward-settings.mjs';
 import {createProjectMetricsReader} from '../bin/project-metrics.mjs';
+import {readCloudReports,withCloudReports,cloudCoverage} from './claude-cloud.mjs';
 import {readProjectIcons} from '../bin/project-icons.mjs';
 import {exportDashboardPdf} from '../bin/dashboard-pdf.mjs';
 import {createClaudeArchive} from './claude-code.mjs';
@@ -24,13 +25,18 @@ const text=w=>{const name=w.label.replace(/ limit$/i,'')+' limit';
  if(w.status==='wall-ahead')return name+' may run out around '+time(w.wallAt)+', before it resets at '+time(w.resetsAt)+' ('+w.usedPercent+'% used).';
  if(w.status==='reset-due')return name+': started over at '+time(w.resetsAt)+'. No usage reading since then.';
  return name+': '+w.usedPercent+'% used, resets at '+time(w.resetsAt)+'. Checked at '+time(w.observedAt)+'.';};
-async function update(){try{const r=await fetch('/windows');if(!r.ok)return;const rows=(await r.json()).windows.filter(w=>w.status!=='unavailable');
+const day=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const scope=c=>'Projects, costs and time count Claude Code chats saved on this Mac, plus cloud chats that reported their totals: '+c.map(x=>x.project+' (as of '+day(x.observedAt)+', '+time(x.observedAt)+(x.incomplete?'; nothing before '+day(x.historyFrom):'')+')').join(', ')+'. Each cloud chat adds one message per active 15 minutes.';
+async function update(){try{const r=await fetch('/windows');if(!r.ok)return;const body=await r.json();
+ if(body.cloud?.length)document.getElementById('claude-scope').textContent=scope(body.cloud);
+ const rows=body.windows.filter(w=>w.status!=='unavailable');
  const next=rows.map(w=>{const p=document.createElement('p'),loud=w.status==='blocked'||w.status==='wall-ahead';p.style.cssText='margin:0 0 4px'+(loud?';padding:8px 12px;border-radius:6px;font-weight:600;font-size:15px;'+(w.status==='blocked'?'background:#a32d2d;color:#fff':'background:#fac775;color:#412402'):'');p.textContent=(loud?'⚠ ':'')+text(w);return p;});
  if(next.map(p=>p.textContent).join()!==[...box.children].map(p=>p.textContent).join())box.replaceChildren(...next);}catch{}}
 update();setInterval(update,60000);})();
 </script>`;
 // Replacement text containing $ must come from a function, or $& is expanded.
-export function claudePage(html,origin){
+export function claudePage(html,origin,cloud=false){
+ const scope=cloud?'This Mac and reported cloud chats':'This Mac only';
  return html.replaceAll('http://127.0.0.1:8767',origin).replaceAll('127.0.0.1:8767',new URL(origin).host)
   .replaceAll('Chat actions require Codex.','Opening chats is not available for Claude yet.')
   .replaceAll('Codex','Claude').replaceAll('Credit equivalent',()=>'API price (US$)').replaceAll('credit equivalent','API price in US dollars')
@@ -40,18 +46,20 @@ export function claudePage(html,origin){
   // inside single-quoted page scripts, so they must not contain an apostrophe.
   .replaceAll('Plan assessment awaiting update','No plan advice yet').replaceAll('The next monitoring check will reassess your plan.','Steward cannot yet judge whether your Claude plan fits your use.').replaceAll('No current plan assessment is available.','Plan advice for Claude has not been built.')
   .replaceAll('Availability awaiting update','No recent usage reading').replaceAll('A new account check is needed.','Your remaining allowance is unknown until the next reading.')
-  .replaceAll('All time · ','This Mac only · All time · ').replaceAll('All local projects','This Mac only · All projects').replaceAll('per refill · Top five','per refill · This Mac only · Top five')
+  .replaceAll('All time · ',scope+' · All time · ').replaceAll('All local projects',scope+' · All projects').replaceAll('per refill · Top five','per refill · '+scope+' · Top five')
+  // An unknown word count is a dash; keep those rows after the known ones.
+  .replace(':a[sort]-b[sort])',':(Number.isFinite(a[sort])?a[sort]:-1)-(Number.isFinite(b[sort])?b[sort]:-1))')
   .replace('<body>',()=>'<body>'+strip);
 }
 
 export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date()}={}){
  const host='127.0.0.1',paths=storePaths(base);
  await mkdir(paths.state,{recursive:true});
- const archive=createClaudeArchive(paths.archive,root?{root}:{}),refresh=()=>archive({now:now()}),settings=createSettingsStore(join(paths.state,'settings.json'),structuredClone(DEFAULT_SETTINGS));
+ const archive=createClaudeArchive(paths.archive,root?{root}:{}),reports=()=>readCloudReports(paths.data),refresh=async()=>withCloudReports(await archive({now:now()}),await reports()),settings=createSettingsStore(join(paths.state,'settings.json'),structuredClone(DEFAULT_SETTINGS));
  const metrics=await createProjectMetricsReader(join(paths.state,'project-metrics-cache.json'));
  const evidence=async()=>({...await readAllowance(paths.data),planFit:await readFile(join(paths.state,'plan-fit.json'),'utf8').then(JSON.parse).catch(()=>null)});
  const configuration=async()=>{const record=await settings.read(),i=claudeInventory(await refresh());
-  return {...record,sections:[{id:'threads',name:'Claude Code projects',projectIds:i.projects.map(p=>p.id)}],projects:i.projects.map(p=>({...p,roots:[p.id]})),timeZone:resolvedTimeZone(record.value),capabilities:{codexTheme:false,directMessaging:false,compact:false}};};
+  return {...record,sections:[{id:'threads',name:'Claude Code projects',projectIds:i.projects.map(p=>p.id)}],projects:i.projects.map(p=>({...p,roots:p.id.startsWith('cloud:')?[]:[p.id]})),timeZone:resolvedTimeZone(record.value),capabilities:{codexTheme:false,directMessaging:false,compact:false}};};
  const body=async(req,limit)=>{let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>limit)throw Object.assign(Error('Request is too large.'),{status:413});}return text;};
  let origin,exporting=false;
  const server=createServer(async(req,res)=>{
@@ -83,14 +91,14 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
     if(url.pathname==='/open-chat'){json(409,{error:'Opening Claude chats from Steward is not available yet. Open the chat in Claude and paste the instructions.'});return;}
     res.writeHead(404).end();return;
    }
-   if(page){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(claudePage(await readFile(new URL('../reports/refill-pattern.html',import.meta.url),'utf8'),origin));return;}
+   if(page){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(claudePage(await readFile(new URL('../reports/refill-pattern.html',import.meta.url),'utf8'),origin,(await reports()).length>0));return;}
    if(saved){
     const name=url.pathname.slice(9);if(!/^Steward-dashboard-[\dTZ.-]+\.pdf$/.test(name)){res.writeHead(404).end();return;}
     const bytes=await readFile(join(base,'output/pdf',name)).catch(()=>null);if(!bytes){res.writeHead(404).end();return;}
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="'+name+'"'}).end(bytes);return;
    }
    if(url.pathname==='/settings'){json(200,await configuration());return;}
-   if(url.pathname==='/windows'){json(200,{windows:claudeWindows(await evidence(),now())});return;}
+   if(url.pathname==='/windows'){json(200,{windows:claudeWindows(await evidence(),now()),cloud:cloudCoverage(await reports())});return;}
    if(url.pathname==='/dashboard'||url.pathname==='/thread-health'){
     const records=await refresh(),snapshot=claudeDashboard(records,await evidence(),await settings.read(),now()),inventory=claudeInventory(records);
     await metrics(snapshot.conversation,[],inventory);

@@ -1,0 +1,81 @@
+// Adds cloud chats to the Claude view. They leave no history on this computer, so
+// each one totals its own usage and reports counts and times, never message text.
+//
+// Reports are append-only. The newest report for a chat replaces its earlier ones,
+// because each covers the chat from its first saved row.
+// Limits that readers must be able to see:
+// - Usage is daily, so a day that spans a weekly refill lands in one period.
+// - Activity is one entry per active 15 minutes, not one per message.
+// - Word counts are not reported and stay unknown.
+import {createHash} from 'node:crypto';
+import {readFile,mkdir,appendFile} from 'node:fs/promises';
+import {join,resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {responseCost,modelKey} from './claude-cost.mjs';
+
+export const cloudPrefix='cloud:';
+const file='cloud-usage.jsonl',counts=['responses','output_tokens','input_tokens','cache_read_input_tokens','cache_write_5m_tokens','cache_write_1h_tokens'];
+const time=(x,name)=>{const n=Date.parse(x);if(typeof x!=='string'||!Number.isFinite(n))throw new Error('Invalid '+name+'.');return new Date(n).toISOString();};
+const whole=(x,name)=>{if(!Number.isSafeInteger(x)||x<0)throw new Error('Invalid '+name+'.');return x;};
+const label=(x,name)=>{if(typeof x!=='string'||!/^[\w .@:[\]-]{1,80}$/.test(x.trim()))throw new Error('Invalid '+name+'.');return x.trim();};
+
+// Rejects a doubtful report whole: a partly read one would look like a low total.
+export function normalizeCloudReport(input,{observedAt,beganAt=null,now=new Date()}={}){
+ const first=time(input?.first_timestamp,'first_timestamp'),last=time(input.last_timestamp,'last_timestamp'),observed=time(observedAt??input.last_timestamp,'observation time');
+ if(first>last||last>new Date(+new Date(now)+300000).toISOString())throw new Error('The report covers an impossible period.');
+ const day=x=>x.slice(0,10),seen=new Set();
+ if(!Array.isArray(input.usage)||!Array.isArray(input.human_intervals))throw new Error('The report has no usage or activity.');
+ const usage=input.usage.map(r=>{
+  const date=time(r?.date+'T00:00:00Z','usage date').slice(0,10),model=label(r.model,'model'),key=date+' '+model;
+  if(date!==r.date||date<day(first)||date>day(last)||seen.has(key))throw new Error('Usage has a repeated or out-of-range day.');
+  seen.add(key);return {date,model,...Object.fromEntries(counts.map(k=>[k,whole(r[k],k)]))};
+ });
+ const intervals=[...new Set(input.human_intervals.map(x=>time(x,'activity time')))].sort();
+ if(intervals.some(x=>Date.parse(x)%900000||Date.parse(x)+900000<=Date.parse(first)||x>last))throw new Error('Activity is out of range or not on a 15-minute boundary.');
+ const report={provider:'claude',source:'cloud-chat-self-report',evidence_status:'reported',observed_at:observed,session_id:label(input.session_id,'session_id'),project:label(input.project,'project'),
+  began_at:beganAt?time(beganAt,'start time'):null,first_timestamp:first,last_timestamp:last,files:{main:whole(input.files?.main,'files'),subagent:whole(input.files?.subagent,'files')},
+  usage,human_intervals:intervals,human_messages:whole(input.human_messages,'human_messages')};
+ if(report.human_messages<intervals.length)throw new Error('Activity has more intervals than messages.');
+ return {id:'claude-cloud-'+createHash('sha256').update(JSON.stringify(report)).digest('hex').slice(0,16),...report};
+}
+
+export async function readCloudReports(dir){
+ const text=await readFile(join(dir,file),'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e;}),latest=new Map();
+ for(const r of text.split('\n').filter(x=>x.trim()).map(x=>JSON.parse(x)))if(!latest.has(r.session_id)||latest.get(r.session_id).observed_at<=r.observed_at)latest.set(r.session_id,r);
+ return [...latest.values()];
+}
+export async function recordCloudReport(dir,report){
+ const path=join(dir,file),text=await readFile(path,'utf8').catch(e=>{if(e.code==='ENOENT')return '';throw e;});
+ if(text.includes('"id":"'+report.id+'"'))return false;
+ await mkdir(dirname(path),{recursive:true});await appendFile(path,JSON.stringify(report)+'\n',{mode:0o600});return true;
+}
+
+// Returns a copy, so reported totals never enter this computer's saved history.
+export function withCloudReports(records,reports){
+ const out={...records,sessions:{...records.sessions},responses:{...records.responses},messages:{...records.messages}};
+ for(const r of reports){
+  if(records.sessions[r.session_id])continue; // Copied here: its own history is better evidence.
+  const sessionId=cloudPrefix+r.session_id;
+  out.sessions[sessionId]={cwd:cloudPrefix+r.project,title:r.project,updatedAt:r.last_timestamp,createdAt:r.first_timestamp,context:null,cloud:true};
+  for(const u of r.usage){
+   const written=u.cache_write_5m_tokens+u.cache_write_1h_tokens,noon=u.date+'T12:00:00.000Z';
+   const usage={input_tokens:u.input_tokens+u.cache_read_input_tokens+written,freshInput:u.input_tokens,cached_input_tokens:u.cache_read_input_tokens,cacheWriteInput:written,cacheWrite1hInput:u.cache_write_1h_tokens,output_tokens:u.output_tokens,reasoning_output_tokens:null};
+   // Haiku 5.5's price depends on each request's size, which a daily total hides.
+   const cost=modelKey(u.model)==='claude-haiku-5-5'?{usd:0,unpricedTokens:usage.input_tokens+usage.output_tokens}:responseCost(u.model,usage);
+   const at=noon>r.last_timestamp?r.last_timestamp:noon<r.first_timestamp?r.first_timestamp:noon;
+   out.responses[sessionId+':'+u.date+':'+u.model]={at,model:u.model,usage,...cost,sessionId,agent:null,count:u.responses};
+  }
+  for(const at of r.human_intervals)out.messages[sessionId+':'+at]={at,role:'user',words:0,sessionId};
+ }
+ return out;
+}
+export const cloudCoverage=reports=>reports.map(r=>({project:r.project,observedAt:r.observed_at,historyFrom:r.first_timestamp,incomplete:!r.began_at||r.first_timestamp.slice(0,10)>r.began_at.slice(0,10)}));
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const args=process.argv.slice(2),value=n=>args.includes(n)?args[args.indexOf(n)+1]:undefined;
+ if(args[0]!=='record')throw new Error('Usage: claude-cloud.mjs record [--at UTC] [--began UTC] [--dir folder] < report.json');
+ let text='';for await(const c of process.stdin)text+=c;
+ const report=normalizeCloudReport(JSON.parse(text),{observedAt:value('--at'),beganAt:value('--began')});
+ const added=await recordCloudReport(value('--dir')??fileURLToPath(new URL('../data/claude',import.meta.url)),report);
+ console.log((added?'Saved ':'Already saved ')+report.id);
+}
