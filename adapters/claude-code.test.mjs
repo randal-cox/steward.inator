@@ -41,10 +41,10 @@ test('only recorded human messages count; unknown origins are reported, not gues
 });
 test('context uses the newest reading, clears at compaction and never invents a limit',async()=>{
  const before=reply('m1','2030-01-02T10:00:00Z',usage(5,900,95,10)),compact={type:'system',subtype:'compact_boundary',timestamp:'2030-01-02T11:00:00Z',compactMetadata:{postTokens:50}};
- let r=await fixture({'p/a.jsonl':[before]});assert.deepEqual(r.threads[0].context,{used:1000,limit:null,observedAt:'2030-01-02T10:00:00.000Z'});
- r=await fixture({'p/a.jsonl':[before,compact]});assert.equal(r.threads[0].context.used,null);assert.equal(r.threads[0].context.status,'compacted');
- r=await fixture({'p/a.jsonl':[before,compact,reply('m2','2030-01-02T12:00:00Z',usage(1,49,0,10))]});assert.equal(r.threads[0].context.used,50);
- r=await fixture({'p/a.jsonl':[typed('hi','2030-01-02T09:00:00Z')]});assert.equal(r.threads[0].context,null);
+ let r=await fixture({'p/a.jsonl':[before]});assert.deepEqual(r.threads[0].contextReading,{used:1000,limit:null,observedAt:'2030-01-02T10:00:00.000Z'});assert.equal(r.threads[0].context,null);
+ r=await fixture({'p/a.jsonl':[before,compact]});assert.equal(r.threads[0].contextReading.used,null);assert.equal(r.threads[0].contextReading.status,'compacted');
+ r=await fixture({'p/a.jsonl':[before,compact,reply('m2','2030-01-02T12:00:00Z',usage(1,49,0,10))]});assert.equal(r.threads[0].contextReading.used,50);
+ r=await fixture({'p/a.jsonl':[typed('hi','2030-01-02T09:00:00Z')]});assert.equal(r.threads[0].contextReading,null);
 });
 test('since limits tokens only; future, damaged and synthetic rows are excluded',async()=>{
  const r=await fixture({'p/a.jsonl':['{broken',typed('early words','2030-01-01T09:00:00Z'),reply('m1','2030-01-01T10:00:00Z',usage(1,0,0,100)),reply('m2','2030-01-05T10:00:00Z',usage(1,0,0,7)),

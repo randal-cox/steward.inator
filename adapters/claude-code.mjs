@@ -9,7 +9,8 @@
 //   Shared `input_tokens` is their sum; `freshInput` is the uncached part.
 // - Subagents have their own files below the parent session. They count toward
 //   the parent project's tokens, not toward chats or human activity.
-// - Transcripts do not state the context-window size, so `limit` stays null.
+// - Transcripts do not state the context-window size. The shared view divides by
+//   `context.limit`, so `context` stays null and `contextReading` holds the tokens.
 import {createReadStream} from 'node:fs';
 import {readdir} from 'node:fs/promises';
 import {createInterface} from 'node:readline';
@@ -168,7 +169,7 @@ export async function readClaudeHistory({root=join(process.env.CLAUDE_CONFIG_DIR
  }
  return {provider:'claude',adapterVersion,observedAt:until,
   scope:'Claude Code histories on this computer. Claude web, other devices and deleted histories are not included.',
-  threads:[...sessions.values()].filter(s=>s.cwd).map(s=>({provider:'claude',id:s.id,projectId:projectPath(s.cwd),project:projects.get(projectPath(s.cwd)).name,title:s.title,updatedAt:s.updatedAt,context:s.context})).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')),
+  threads:[...sessions.values()].filter(s=>s.cwd).map(s=>({provider:'claude',id:s.id,projectId:projectPath(s.cwd),project:projects.get(projectPath(s.cwd)).name,title:s.title,updatedAt:s.updatedAt,context:s.context?.limit>0?s.context:null,contextReading:s.context})).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')),
   engagement:{events:events.sort((a,b)=>a.at.localeCompare(b.at)),method:'recorded-human-origin'},
   conversation:{projects:[...projects.values()].map(({days,...p})=>({provider:'claude',...p,activeDays:days.size}))},
   tokens:{since:from,until,rows:[...rows.values()].map(r=>({provider:'claude',...r,threads:r.threads.size,subagentThreads:r.subagentThreads.size,models:Object.keys(r.byModel),total:r.input_tokens+r.output_tokens,estimate:null})).sort((a,b)=>b.output_tokens-a.output_tokens)},
