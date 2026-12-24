@@ -34,7 +34,7 @@ export function combineActivity(own,other,now=new Date()) {
     daily[day]={own:a.length/4,other:b?b.length/4:null,combined:b?new Set([...a,...b]).size/4:null,overlap};
   }
   return {providers:[own.provider,other.provider],observedAt:own.observedAt,otherObservedAt:other.observedAt,timeZone:own.timeZone,daily,
-    incomplete:own.coverage.incomplete||other.coverage.incomplete,stale:+new Date(now)-Date.parse(other.observedAt)>86400000};
+    incomplete:own.coverage.incomplete||other.coverage.incomplete,incompleteProviders:[own,other].filter(p=>p.coverage.incomplete).map(p=>p.provider),stale:+new Date(now)-Date.parse(other.observedAt)>86400000};
 }
 
 // Exchange only timestamp bins. Never send source histories or account records.

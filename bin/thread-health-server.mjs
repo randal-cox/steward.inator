@@ -16,6 +16,8 @@ import { promisify } from "node:util";
 
 import { readRefills, readEngagement, engagementStart } from "./dashboard-data.mjs";
 import { createActivityCache } from "./activity-cache.mjs";
+import {createActivityExchange,activitySnapshot,combineActivity} from './provider-activity.mjs';
+import {readClaudeActivitySource} from './claude-activity-source.mjs';
 
 const exec = promisify(execFile);
 const home = homedir();
@@ -26,6 +28,8 @@ const initial = structuredClone(DEFAULT_SETTINGS);
 // Scope is configured per installation; no owner-specific defaults.
 const settings = createSettingsStore(join(base,"state/settings.json"),initial);
 const activityCache=await createActivityCache(join(base,"state/activity-cache.json"));
+const activityDirectory=process.env.STEWARD_ACTIVITY_DIR||join(base,'state/provider-activity');
+const exchangeActivity=createActivityExchange({provider:'codex',directory:activityDirectory});
 const readConversationVolume=await createConversationReader(join(base,'state/conversation-volume-cache.json'));
 const readProjectMetrics=await createProjectMetricsReader(join(base,'state/project-metrics-cache.json'));
 async function configuration() {
@@ -62,6 +66,15 @@ async function collectDashboard() {
   for (const [index,name] of ["health","refills","engagement","conversation"].entries()) {
     if (results[index].status === "fulfilled") Object.assign(result,name === "health" ? results[index].value : {[name]:results[index].value});
     else result[name+"Error"] = name === "health" ? "Thread health unavailable." : name === "refills" ? "Refill records unavailable." : name === "engagement" ? "Time engagement unavailable." : "Conversation volume unavailable.";
+  }
+  if(result.engagement){
+    try{
+      result.activityHours=await exchangeActivity(result.engagement,timeZone);
+      if(!result.activityHours){
+        const peer=await readClaudeActivitySource({base,directory:activityDirectory,timeZone,now:observedAt});
+        if(peer)result.activityHours=combineActivity(activitySnapshot({provider:'codex',timeZone,engagement:result.engagement}),peer,observedAt);
+      }
+    }catch{result.activityHours={status:'unavailable',provider:'claude'};}
   }
   return result;
 }

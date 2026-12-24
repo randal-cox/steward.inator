@@ -23,7 +23,7 @@
   const rows=points.map(p=>[new Date(p.at),...names.map(name=>p.costs?p.costs[name]??0:null),p.costs?Object.entries(p.costs).filter(([name])=>!names.includes(name)).reduce((n,[,v])=>n+v,0):null]);
   const options={labels,colors:palette.slice(0,names.length).concat('#999999'),ylabel:'Credit equivalent',xlabel:'Refill end / current snapshot',dateWindow:windowRange.every(Number.isFinite)?windowRange:null,valueRange:[0,null],drawPoints:true,pointSize:3,strokeWidth:2,connectSeparatedPoints:false,legend:'always',labelsSeparateLines:false,
    labelsDiv:root.querySelector('#refill-cost-history-legend'),
-   axes:{y:{axisLabelFormatter:number,valueFormatter:n=>number(n)+' credits'},x:{valueFormatter:n=>new Date(n).toLocaleString()}},
+   axes:{y:{axisLabelFormatter:number,valueFormatter:n=>number(n)+' credits'},x:{...window.stewardMonthAxis,valueFormatter:n=>new Date(n).toLocaleString()}},
    legendFormatter:data=>{
     const container=document.createElement('div');container.style.display='contents';
     const hovered=points.find(p=>p.at===data.x);
@@ -80,6 +80,6 @@
   const c=report.coverage;
   const gaps=c.missing+c.unreadable+c.invalidLines+c.missingBaseline;
   const unknown=report.rows.reduce((n,r)=>n+r.estimate.unpricedTokens,0);
-  status.textContent=`Through ${new Date(report.until).toLocaleString()}${gaps?' · Incomplete local records':''}${unknown?' · '+number(unknown)+' tokens have no published rate':''}${report.rows.length?'':' · No local usage recorded'}`;
+  status.textContent=[gaps?'Some usage records are missing':'',unknown?'Some models have no listed rate':'',report.rows.length?'':'No recorded usage'].filter(Boolean).join(' · ');
  });
 })();

@@ -58,6 +58,8 @@ Do not copy synthetic demo readings into a real account ledger. Do not serve the
 
 ## Claude readiness
 
+For combined or separate activity charts, see [Running Codex and Claude together](docs/RUNNING-BOTH.md). The activity connection is optional and does not activate account monitoring.
+
 The calculations, evidence model, UX lessons and policies can be reused. A small [status-line normalizer](adapters/claude-statusline.mjs) is included as tested reference code. It is **not** a completed Claude dashboard adapter and installs no hooks. Claude web, Claude Code, API billing and subscription allowance must be treated as distinct sources and coverage domains. The porting plan calls out the missing work explicitly.
 
 ## Codex ↔ Claude collaboration
