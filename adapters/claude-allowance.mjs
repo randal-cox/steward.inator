@@ -52,7 +52,7 @@ export function windowHistory(observations,id,userEvents=[],now=new Date()){
  const events=cycles.filter(c=>c.previous).map(c=>({id:'derived-'+id+'-'+c.readings[0].id,occurred_at:new Date(c.began===c.occurred||c.kind!=='scheduled-refill'?c.occurred:c.began).toISOString(),event_type:c.kind,status:c.readings.length>1||c.kind==='user-requested-reset'?'confirmed':'apparent',
   interrupted_used_percent:c.previous.used,interrupted_used_percent_is_lower_bound:c.previous.used<100,occurred_at_precision:c.kind==='early-refill'?'between-readings':c.kind==='user-requested-reset'?'user-reported':'provider-reset-time',new_reset_at:new Date(c.readings[0].reset).toISOString(),derived_from:[c.previous.id,c.readings[0].id]}));
  const current=cycles.at(-1);
- return {readings,events,current:current?{...current,confirmed:current.readings.length>1,last:current.readings.at(-1)}:null};
+ return {readings,events,first:cycles[0]??null,current:current?{...current,confirmed:current.readings.length>1||current.kind==='user-requested-reset',last:current.readings.at(-1)}:null};
 }
 
 // Quiet unless this window would stop work before it resets.
@@ -73,7 +73,9 @@ export function weeklyState(observations,userEvents,now=new Date()){
  const h=windowHistory(observations,weekly,userEvents,now);if(!h.current)return null;
  const {last,confirmed,kind,began}=h.current;
  const flat=h.readings.map(r=>({id:r.id,observed_at:new Date(r.at).toISOString(),plan_type:r.plan,included_used_percent:r.used,included_remaining_percent:100-r.used,window_duration_minutes:10080,resets_at:new Date(r.reset).toISOString(),purchased_credit_balance:null,purchased_credit_usd:null,banked_full_resets:null}));
- return {history:h,flat,events:h.events,state:{schema_version:1,provider:'claude',updated_at:new Date(last.at).toISOString(),plan:{type:last.plan,label:last.plan?'Claude '+last.plan[0].toUpperCase()+last.plan.slice(1):'Claude'},
+ // The charts draw a finished cycle only if they know when it began.
+ const start=h.first.readings[0],opening=h.events.length?[{id:'derived-'+weekly+'-start-'+start.id,occurred_at:new Date(h.first.began).toISOString(),event_type:'scheduled-refill',status:'confirmed',occurred_at_precision:'provider-reset-time',new_reset_at:new Date(start.reset).toISOString(),derived_from:[start.id]}]:[];
+ return {history:h,flat,events:[...opening,...h.events],state:{schema_version:1,provider:'claude',updated_at:new Date(last.at).toISOString(),plan:{type:last.plan,label:last.plan?'Claude '+last.plan[0].toUpperCase()+last.plan.slice(1):'Claude'},
   included_usage:{used_percent:last.used,remaining_percent:100-last.used,window_duration_minutes:10080,resets_at:new Date(last.reset).toISOString(),cycle_status:(confirmed?'confirmed-':'apparent-')+kind,cycle_began_at:new Date(began).toISOString()},
   purchased_credits:{balance:null,usd:null},banked_resets:{available_count:null},derived_from:[last.id]}};
 }

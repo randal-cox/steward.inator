@@ -119,3 +119,11 @@ test('labels a scratch chat by its title without taking another project\'s name'
  const names=projectLabels({sessions:{1:session(base+'scratch-1','my.atlas'),2:session(base+'scratch-2','site'),3:session(base+'scratch-3',null),4:session('/work/site','Renamed chat'),5:session(base+'scratch-5','my.atlas')}});
  assert.deepEqual(Object.fromEntries([...names].map(([p,n])=>[p.replace(base,''),n])),{'scratch-1':'my.atlas','scratch-2':'site (scratch-2)','scratch-3':'scratch-3','/work/site':'site','scratch-5':'my.atlas (scratch-5)'});
 });
+
+test('the refill before a first reset keeps its start, and a reported reset needs no second reading',()=>{
+ const now=new Date('2030-01-03T01:00:00Z'),w1='2030-01-08T00:00:00.000Z',reset={event_type:'user-requested-reset',occurred_at:'2030-01-02T23:00:00Z'};
+ const s=weeklyState([obs('2030-01-02T00:00:00Z',null,[70,w1]),obs('2030-01-02T22:00:00Z',null,[100,w1]),obs('2030-01-03T00:00:00Z',null,[0,w1])],[reset],now);
+ assert.deepEqual(s.events.map(e=>[e.event_type,e.occurred_at,e.interrupted_used_percent]),[['scheduled-refill','2030-01-01T00:00:00.000Z',undefined],['user-requested-reset','2030-01-02T23:00:00.000Z',100]]);
+ assert.equal(s.state.included_usage.cycle_status,'confirmed-user-requested-reset');
+ assert.deepEqual(weeklyState([obs('2030-01-02T00:00:00Z',null,[70,w1])],[],now).events,[]);
+});
