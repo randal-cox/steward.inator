@@ -5198,7 +5198,12 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
     source.textContent=paired?(stale?label(peer.providers[1])+&#x27; sync needed&#x27;:affected.length?affected.map(label).join(&#x27; + &#x27;)+&#x27; history incomplete&#x27;:&#x27;&#x27;):peer?.status===&#x27;unavailable&#x27;?label(peer.provider)+&#x27; unavailable&#x27;:&#x27;&#x27;;
     source.hidden=!source.textContent;
     const metrics=choice===&#x27;both&#x27;?[&#x27;codex&#x27;,&#x27;claude&#x27;,&#x27;combined&#x27;]:[choice],days=Object.keys(own.data).sort();
-    const daily=Object.fromEntries(metrics.map(metric=&gt;[metric,Object.fromEntries(days.map(day=&gt;[day,paired?(metric===&#x27;combined&#x27;?peer.daily[day]?.combined:metric===peer.providers[0]?peer.daily[day]?.own:peer.daily[day]?.other)??null:size(own.data[day])]))]));
+    const daily=Object.fromEntries(metrics.map(metric=&gt;[metric,Object.fromEntries(days.map(day=&gt;{
+      if(!paired)return [day,size(own.data[day])];
+      const reading=peer.daily[day];
+      const hours=metric===&#x27;combined&#x27;?(reading?.combined??reading?.own??size(own.data[day])):metric===peer.providers[0]?reading?.own:reading?.other;
+      return [day,hours??null];
+    }))]));
     let visible=days.filter(day=&gt;{const at=root.localMidnight(day);return at&gt;=range[0]&amp;&amp;at&lt;range[1];});
     const first=visible.findIndex(day=&gt;metrics.some(m=&gt;(daily[m][day]??0)&gt;0));visible=first&lt;0?[]:visible.slice(first);
     chart.hidden=!visible.length;

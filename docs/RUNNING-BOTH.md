@@ -47,9 +47,10 @@ for each. **Combined** shows only the total and its average. Each occupied
 bins first, so simultaneous activity counts once. Adding the separate provider
 totals can therefore exceed the combined result.
 
-Missing provider dates remain gaps. In Both, the available provider line continues;
-Combined requires readings from both sources.
-The 14-day average requires available readings for the completed calendar days.
+For the combined total and its 14-day average, missing Claude days contribute
+zero, so earlier Codex activity remains visible. The separate Claude line keeps
+those dates as gaps. This is a chart presentation rule; source snapshots still
+retain missing values rather than recording fabricated zero observations.
 A sync notice appears when the other snapshot is over 24 hours old. The archive
 compatibility reader marks coverage partial because retained history and cloud
 reports may leave gaps. It unions reported cloud intervals so a later partial
