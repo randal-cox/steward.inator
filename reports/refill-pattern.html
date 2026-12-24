@@ -3742,8 +3742,13 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
       const day=label+&#x27;-01&#x27;,v=document.getElementById(&#x27;steward-refill-pattern&#x27;).localMidnight(day);
       if(v&gt;min&amp;&amp;v&lt;=max)ticks.push({v,label});
     }
-    const step=Math.max(1,Math.ceil(ticks.length/Math.max(1,Math.floor(pixels/85))));
-    return ticks.filter((_,i)=&gt;i%step===0);
+    if(max&lt;=min||pixels&lt;=0)return ticks.slice(0,1);
+    const gap=(a,b)=&gt;(b.v-a.v)/(max-min)*pixels;
+    // Prefer the calendar boundary when the partial first month crowds it.
+    if(ticks.length&gt;1&amp;&amp;gap(ticks[0],ticks[1])&lt;85)ticks.shift();
+    const spaced=[];
+    for(const tick of ticks)if(!spaced.length||gap(spaced.at(-1),tick)&gt;=85)spaced.push(tick);
+    return spaced;
   }};
 })();
 
