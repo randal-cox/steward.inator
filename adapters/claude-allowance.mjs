@@ -50,7 +50,7 @@ export function windowHistory(observations,id,userEvents=[],now=new Date()){
   cycles.push({kind,occurred,began:sameReset?occurred:r.duration?r.reset-r.duration*minutes:occurred??r.at,previous:last??null,readings:[r]});
  }
  const events=cycles.filter(c=>c.previous).map(c=>({id:'derived-'+id+'-'+c.readings[0].id,occurred_at:new Date(c.began===c.occurred||c.kind!=='scheduled-refill'?c.occurred:c.began).toISOString(),event_type:c.kind,status:c.readings.length>1||c.kind==='user-requested-reset'?'confirmed':'apparent',
-  interrupted_used_percent:c.previous.used,interrupted_used_percent_is_lower_bound:c.previous.used<100,occurred_at_precision:c.kind==='early-refill'?'between-readings':'provider-reset-time',new_reset_at:new Date(c.readings[0].reset).toISOString(),derived_from:[c.previous.id,c.readings[0].id]}));
+  interrupted_used_percent:c.previous.used,interrupted_used_percent_is_lower_bound:c.previous.used<100,occurred_at_precision:c.kind==='early-refill'?'between-readings':c.kind==='user-requested-reset'?'user-reported':'provider-reset-time',new_reset_at:new Date(c.readings[0].reset).toISOString(),derived_from:[c.previous.id,c.readings[0].id]}));
  const current=cycles.at(-1);
  return {readings,events,current:current?{...current,confirmed:current.readings.length>1,last:current.readings.at(-1)}:null};
 }
