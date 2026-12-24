@@ -1,10 +1,28 @@
 (() => {
   const root=document.getElementById('steward-refill-pattern'),chart=root.querySelector('#rhythm-hours'),legend=root.querySelector('#rhythm-hours-legend'),source=root.querySelector('#rhythm-hours-source');
   const switcher=root.querySelector('#hours-source-switch'),radios=[...switcher.querySelectorAll('input')];
+  const averageWindow=root.querySelector('#hours-average-window'),customDays=root.querySelector('#hours-average-days'),averageStatus=root.querySelector('#hours-average-status');
+  const savedDays=root.stewardPreferences?.read('hoursAverageDays');
+  let averageDays=Number.isInteger(savedDays)&&savedDays>=2&&savedDays<=365?savedDays:60;
   let snapshot=null,range=[-Infinity,Infinity],graph,selected=root.stewardPreferences?.read('hoursSource')??'combined';
   const label=p=>({codex:'Codex',claude:'Claude',combined:'Combined hours'}[p]??p);
   const shift=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
   const size=minutes=>new Set(minutes.map(m=>Math.floor(m/15))).size/4;
+  function showAverageControl(){
+    averageWindow.value=[14,30,60].includes(averageDays)?String(averageDays):'custom';
+    customDays.value=averageDays;customDays.closest('label').hidden=averageWindow.value!=='custom';
+  }
+  showAverageControl();
+  averageWindow.addEventListener('change',()=>{
+    customDays.closest('label').hidden=averageWindow.value!=='custom';
+    if(averageWindow.value==='custom'){customDays.focus();return;}
+    averageDays=Number(averageWindow.value);customDays.value=averageDays;
+    root.stewardPreferences?.write('hoursAverageDays',averageDays);draw();
+  });
+  customDays.addEventListener('change',()=>{
+    if(!customDays.reportValidity())return;
+    averageDays=Number(customDays.value);root.stewardPreferences?.write('hoursAverageDays',averageDays);draw();
+  });
   for(const radio of radios)radio.addEventListener('change',()=>{if(radio.checked){selected=radio.value;root.stewardPreferences?.write('hoursSource',selected);draw();}});
   function draw(){
     if(!snapshot?.engagement)return;
@@ -27,13 +45,15 @@
     let visible=days.filter(day=>{const at=root.localMidnight(day);return at>=range[0]&&at<range[1];});
     const first=visible.findIndex(day=>metrics.some(m=>(daily[m][day]??0)>0));visible=first<0?[]:visible.slice(first);
     chart.hidden=!visible.length;
-    if(!visible.length){legend.textContent='No activity in this range.';return;}
+    if(!visible.length){legend.textContent='No activity in this range.';averageStatus.textContent='';return;}
     const average=(metric,day)=>{
-      const end=day===own.today?shift(day,-1):day,values=Array.from({length:14},(_,i)=>daily[metric][shift(end,-i)]);
-      return values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0)/14:null;
+      const end=day===own.today?shift(day,-1):day,values=Array.from({length:averageDays},(_,i)=>daily[metric][shift(end,-i)]);
+      return values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0)/averageDays:null;
     };
-    const names=['Day',...metrics.flatMap(m=>[label(m),metrics.length===1?'14-day average':label(m)+' · 14-day average'])];
+    const averageLabel=averageDays+'-day average';
+    const names=['Day',...metrics.flatMap(m=>[label(m),metrics.length===1?averageLabel:label(m)+' · '+averageLabel])];
     const rows=visible.map(day=>[new Date(root.localMidnight(day)),...metrics.flatMap(m=>[daily[m][day],average(m,day)])]);
+    averageStatus.textContent=rows.some(row=>row.some((value,i)=>i>0&&i%2===0&&Number.isFinite(value)))?'':'Not enough history for a '+averageDays+'-day average.';
     const colors={codex:'#55aaff',claude:'#d899ff',combined:'#39be83'},series={};
     for(let i=2;i<names.length;i+=2)series[names[i]]={drawPoints:false,strokeWidth:2.5,strokePattern:[6,4]};
     const localMidnight=root.localMidnight,weekends=visible.filter(day=>[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())).map(day=>[localMidnight(day),localMidnight(shift(day,1))]);

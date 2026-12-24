@@ -41,13 +41,13 @@ account balances.
 
 ## Read the hours chart
 
-**Both** shows the two provider lines, their combined total and a 14-day average
+**Both** shows the two provider lines, their combined total and a rolling average
 for each. **Combined** shows only the total and its average. Each occupied
 15-minute interval contributes a quarter hour. The combined total unions the
 bins first, so simultaneous activity counts once. Adding the separate provider
 totals can therefore exceed the combined result.
 
-For the combined total and its 14-day average, missing Claude days contribute
+For the combined total and its rolling average, missing Claude days contribute
 zero, so earlier Codex activity remains visible. The separate Claude line keeps
 those dates as gaps. This is a chart presentation rule; source snapshots still
 retain missing values rather than recording fabricated zero observations.
@@ -59,6 +59,15 @@ report cannot erase earlier recorded activity.
 These are activity estimates, not a timesheet. Codex follows the dashboard's
 tracked-project scope; archive compatibility includes the human activity retained
 by the Claude adapter. Work in meetings or other tools is outside these records.
+
+## Choose the trend window
+
+The hours chart defaults to a 60-day average. Its Average selector offers 14, 30
+and 60 days, or Custom for 2–365 days. The setting is remembered and applies to
+each displayed provider and combined series. It is independent of the global
+time range, and uses earlier loaded days when available. Today is excluded from
+the averaging window. If there is not enough retained history, choose a shorter
+window; the chart does not invent activity before the available records.
 
 ## Refill forecasts
 

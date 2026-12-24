@@ -63,6 +63,12 @@
 #steward-refill-pattern #hours-source-switch legend {float:left;margin-right:12px;color:var(--muted-foreground);}
 #steward-refill-pattern #hours-source-switch label {display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;}
 #steward-refill-pattern #hours-source-switch input {accent-color:var(--blue);width:16px;height:16px;}
+#steward-refill-pattern .hours-average-controls {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;}
+#steward-refill-pattern .hours-average-controls select {width:auto;min-height:44px;}
+#steward-refill-pattern .hours-average-custom {display:flex;align-items:center;gap:6px;}
+#steward-refill-pattern .hours-average-custom[hidden] {display:none;}
+#steward-refill-pattern #hours-average-days {width:76px;min-height:44px;}
+#steward-refill-pattern #hours-average-status:empty {display:none;}
 .inator-dialog.steward-settings-dialog.is-resizable {max-height:calc(100dvh - 44px);min-height:min(430px,calc(100dvh - 44px));}
 
 @media(max-width:900px) {
