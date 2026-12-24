@@ -3,7 +3,7 @@
   <path d="M20 12V9a4 4 0 0 1 8 0v3M17 14h14l4 6H13l4-6ZM15 20l-2 20h22l-2-20M11 43h26M17 40v3m14-3v3"/>
   <path d="M24 24c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="var(--steward-glow,#dcb45b)" stroke="var(--steward-glow,#dcb45b)"/>
   <path d="M7 20H3m42 0h-4M9 12 6 9m33 3 3-3" opacity=".55"/>
-</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><h2>Refresh reloads</h2><ul><li>Chat context usage, activity and conversation volume</li><li>Saved account data and analysis</li><li>Refill pace calculated from saved readings</li></ul><h2>Needs a monitoring check</h2><p>Account balances update during monitoring checks.</p><h2>Needs Steward analysis</h2><ul><li>Overall plan-fit recommendation</li><li>Interpretation of resets and anomalies</li></ul></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><h2>Refresh reloads</h2><ul><li>Chat context usage, activity and conversation volume</li><li>Saved account data and analysis</li><li>Refill pace calculated from saved readings</li></ul><h2>Needs a monitoring check</h2><p>Refresh does not check your account. Balances update during monitoring checks; the age chip includes the saved balance’s age.</p><h2>Needs Steward analysis</h2><ul><li>Overall plan-fit recommendation</li><li>Interpretation of resets and anomalies</li></ul></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
   <details data-steward-section="refills">
     <summary><span>Refills</span><span class="steward-summary-metrics tabular-nums">Awaiting account data</span></summary>
     <div class="steward-disclosure-content">
@@ -1966,11 +1966,13 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const minutes = Math.max(0,Math.floor((Date.now()-dashboardUpdatedAt)/60000));
     clock.textContent = minutes < 60 ? minutes + " min" : minutes < 1440 ? Math.floor(minutes/60) + " hr" : Math.floor(minutes/1440) + " d";
   }
-  function showDashboardTimestamp(at) {
+  function showDashboardTimestamp(at, balanceAt) {
+    const accountAt=Date.parse(balanceAt);
+    if(Number.isFinite(accountAt))at=new Date(Math.min(Date.parse(at),accountAt)).toISOString();
     dashboardUpdatedAt = Date.parse(at);
     const clock = document.createElement("time");
     clock.dateTime = at;
-    clock.title = new Date(at).toLocaleString();
+    clock.title = (Number.isFinite(accountAt)?"Oldest reading: ":"Dashboard refreshed: ")+new Date(at).toLocaleString();
     dashboardStatus.replaceChildren(clock);
     updateDashboardAge();
   }
@@ -2028,7 +2030,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     if (all) {
       const failure = error || [healthError, refillsError, engagementError, conversationError].filter(Boolean).join(" ");
       if (failure) dashboardStatus.textContent = failure;
-      else showDashboardTimestamp(refreshedAt);
+      else showDashboardTimestamp(refreshedAt,event.detail.refills?.state?.updated_at);
     }
     if (error || healthError || !threads) {
       refreshStatus.textContent = error || healthError || "Thread health unavailable.";
