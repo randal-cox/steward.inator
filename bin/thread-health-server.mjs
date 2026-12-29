@@ -1,3 +1,5 @@
+import {readCodexAccount} from './codex-account-reader.mjs';
+import {saveAccountReading} from './save-account-reading.mjs';
 import {readProjectIcons} from './project-icons.mjs';
 import {createRefillTokenReader} from './refill-token-report.mjs';
 import {exportDashboardPdf} from './dashboard-pdf.mjs';
@@ -53,7 +55,15 @@ async function collect(provided) {
   })));
   return {refreshedAt:new Date().toISOString(),threads,settings:record,timeZone:resolvedTimeZone(record.value)};
 }
-async function collectDashboard() {
+async function collectDashboard(checkAccount = false) {
+  let accountError;
+  const accountCheck=checkAccount?(async()=>{
+    let raw;
+    try{raw=await readCodexAccount();}
+    catch(error){accountError=error.message;return;}
+    try{await saveAccountReading(base,raw);}
+    catch(error){accountError=error.message.includes('different account')?error.message:"Balance couldn't be saved. Check Steward's local data.";}
+  })():Promise.resolve();
   const observedAt = new Date();
   const record = await settings.read();
   const inventory = await readCodexInventory(codexDir);
@@ -61,8 +71,8 @@ async function collectDashboard() {
   const histories=projectHistories(scopedThreads(inventory,record.value),inventory);
   const conversation=readConversationVolume(histories,inventory,AbortSignal.timeout(45000),timeZone).then(snapshot=>readProjectMetrics(snapshot,histories,inventory));
   const paths = [...new Set(scopedThreads(inventory,record.value).filter(t => t.updated >= Date.parse(engagementStart(observedAt,timeZone)+"T00:00:00Z")).map(t => t.rollout_path))];
-  const results = await Promise.allSettled([collect({record,inventory}),readRefills(),readEngagement(paths,observedAt,AbortSignal.timeout(45000),timeZone,activityCache),conversation]);
-  const result = {refreshedAt:observedAt.toISOString(),settings:record,timeZone,projectIcons:await readProjectIcons(inventory)};
+  const results = await Promise.allSettled([collect({record,inventory}),accountCheck.then(()=>readRefills()),readEngagement(paths,observedAt,AbortSignal.timeout(45000),timeZone,activityCache),conversation]);
+  const result = {accountError,refreshedAt:observedAt.toISOString(),settings:record,timeZone,projectIcons:await readProjectIcons(inventory)};
   for (const [index,name] of ["health","refills","engagement","conversation"].entries()) {
     if (results[index].status === "fulfilled") Object.assign(result,name === "health" ? results[index].value : {[name]:results[index].value});
     else result[name+"Error"] = name === "health" ? "Thread health unavailable." : name === "refills" ? "Refill records unavailable." : name === "engagement" ? "Time engagement unavailable." : "Conversation volume unavailable.";
@@ -93,6 +103,7 @@ setInterval(warmRefillTokens,300000).unref();
 
 let pendingPdf=false;
 let pendingDashboard;
+let pendingLiveDashboard;
 let pending;
 createServer(async (request, response) => {
   response.setHeader("Cache-Control", "no-store");
@@ -165,10 +176,12 @@ createServer(async (request, response) => {
     if (request.url === "/" || request.url === "/refill-pattern.html") {
       response.setHeader("Content-Type", "text/html; charset=utf-8");
       response.end(await readFile(report));
-    } else if (request.url === "/dashboard" && request.headers["sec-fetch-site"] === "same-origin") {
-      pendingDashboard ??= collectDashboard().finally(() => { pendingDashboard = null; });
+    } else if (["/dashboard","/dashboard?account=1"].includes(request.url) && request.headers["sec-fetch-site"] === "same-origin") {
+      const live=request.url === "/dashboard?account=1";
+      if(live)pendingLiveDashboard ??= collectDashboard(true).finally(()=>{pendingLiveDashboard=null;});
+      else if(!pendingLiveDashboard)pendingDashboard ??= collectDashboard().finally(()=>{pendingDashboard=null;});
       response.setHeader("Content-Type", "application/json");
-      response.end(JSON.stringify(await pendingDashboard));
+      response.end(JSON.stringify(await (live?pendingLiveDashboard:pendingLiveDashboard||pendingDashboard)));
     } else if (request.url === "/thread-health" && request.headers["sec-fetch-site"] === "same-origin") {
       pending ??= collect().finally(() => { pending = null; });
       response.setHeader("Content-Type", "application/json");

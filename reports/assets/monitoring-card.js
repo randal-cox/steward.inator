@@ -26,11 +26,12 @@
     const current=p && p.status!=='unavailable' && Date.now()-Date.parse(p.observedAt)<=86400000 && Date.now()<Date.parse(p.resetsAt);
     const state=snapshot.state,a=availability(state?.included_usage,state?.updated_at);
     const valid=Number.isFinite(a.percent);
+    const pending=state?.included_usage?.cycle_status?.startsWith('apparent');
     card.dataset.availability=a.status;delete card.dataset.verdict;
-    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':a.status==='reset-due'?'Refill due':'Availability awaiting update';
-    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':'';
+    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':pending?'Refill detected':a.status==='reset-due'?'Refill due':'Availability awaiting update';
+    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':pending?'Awaiting refill confirmation':'';
     const section=document.getElementById('steward-refill-pattern').querySelector('details[data-steward-section="refills"] > summary .steward-summary-metrics');
-    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':heading.textContent;
+    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':pending?state.included_usage.remaining_percent+'% left · Refill detected':heading.textContent;
     section.replaceChildren(indicator,document.createTextNode(' · '+(state?.banked_resets?.available_count??snapshot.assessment?.bankedResets??'—')+' banked resets'));
     const countdown=document.createElement('p');countdown.className='text-small text-muted';
     const left=Date.parse(state?.included_usage?.resets_at)-Date.now();
@@ -48,19 +49,19 @@
     card.replaceChildren(heading,summary,countdown);
 
     if(valid||current)card.append(details);
-    if(valid){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
+    if(Number.isFinite(Date.parse(state?.updated_at))){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
   }
   function renderForecast(){
     const card=document.getElementById('run-out-card');if(!card)return;
     const p=snapshot.forecast;
-    card.hidden=!p;if(!p)return;
+    card.hidden=!p||snapshot.state?.included_usage?.cycle_status?.startsWith('apparent');if(card.hidden)return;
     const open=card.querySelector('details')?.open??false;
     const current=p.status!=='unavailable'&&Date.now()-Date.parse(p.observedAt)<=86400000&&Date.now()<Date.parse(p.resetsAt);
     card.dataset.availability=!current?'unavailable':p.status==='lasts'?'balanced':'critical';
     const heading=document.createElement('h2');heading.id='run-out-title';heading.textContent='Estimated run-out';
     const summary=document.createElement('p');summary.className='monitoring-summary';
     const when=at=>new Date(at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.(),weekday:'short',hour:'numeric',minute:'2-digit'});
-    summary.textContent=!current?'Needs a balance check':p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
+    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
     card.replaceChildren(heading,summary);
     if(current&&Number.isFinite(p.intervalHours)){
       const detail=document.createElement('details');detail.className='monitoring-details';detail.open=open;

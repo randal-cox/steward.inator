@@ -3,15 +3,20 @@
   <path d="M20 12V9a4 4 0 0 1 8 0v3M17 14h14l4 6H13l4-6ZM15 20l-2 20h22l-2-20M11 43h26M17 40v3m14-3v3"/>
   <path d="M24 24c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="var(--steward-glow,#dcb45b)" stroke="var(--steward-glow,#dcb45b)"/>
   <path d="M7 20H3m42 0h-4M9 12 6 9m33 3 3-3" opacity=".55"/>
-</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><h2>Refresh reloads</h2><ul><li>Chat context usage, activity and conversation volume</li><li>Saved account data and analysis</li><li>Refill pace calculated from saved readings</li></ul><h2>Needs a monitoring check</h2><p>Refresh does not check your account. Balances update during monitoring checks; the age chip includes the saved balance’s age.</p><h2>Needs Steward analysis</h2><ul><li>Overall plan-fit recommendation</li><li>Interpretation of resets and anomalies</li></ul></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><p>Checks your balance and refreshes charts. Plan advice needs Steward review.</p></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
   <details data-steward-section="refills">
     <summary><span>Refills</span><span class="steward-summary-metrics tabular-nums">Awaiting account data</span></summary>
+    <div class="steward-disclosure-content">
+    <details data-steward-section="refill-outlook" open>
+    <summary>Refill outlook</summary>
     <div class="steward-disclosure-content">
     <div class="refill-status-cards">
     <article id="monitoring-card" class="monitoring-card" aria-labelledby="monitoring-title"><h2 id="monitoring-title">Latest check</h2><p>Loading…</p></article>
     <article id="refill-pace-card" class="monitoring-card" aria-labelledby="refill-pace-title"></article>
     <article id="run-out-card" class="monitoring-card" aria-labelledby="run-out-title" hidden></article>
     </div>
+    </div>
+    </details>
 
   <hr class="refill-charts-divider">
   <p class="text-small text-muted chart-mouse-help">Drag to zoom · Shift-drag to pan · Double-click to reset</p>
@@ -1966,13 +1971,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const minutes = Math.max(0,Math.floor((Date.now()-dashboardUpdatedAt)/60000));
     clock.textContent = minutes < 60 ? minutes + " min" : minutes < 1440 ? Math.floor(minutes/60) + " hr" : Math.floor(minutes/1440) + " d";
   }
-  function showDashboardTimestamp(at, balanceAt) {
-    const accountAt=Date.parse(balanceAt);
-    if(Number.isFinite(accountAt))at=new Date(Math.min(Date.parse(at),accountAt)).toISOString();
+  function showDashboardTimestamp(at) {
     dashboardUpdatedAt = Date.parse(at);
     const clock = document.createElement("time");
     clock.dateTime = at;
-    clock.title = (Number.isFinite(accountAt)?"Oldest reading: ":"Dashboard refreshed: ")+new Date(at).toLocaleString();
+    clock.title = "Dashboard refreshed: "+new Date(at).toLocaleString();
     dashboardStatus.replaceChildren(clock);
     updateDashboardAge();
   }
@@ -1980,6 +1983,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   document.addEventListener("visibilitychange", updateDashboardAge);
   let refreshing = false,refreshWatchdog;
   let queuedDashboardRefresh = false;
+  let queuedAccountRefresh = false;
   function showRefreshBusy(busy) {
     root.commons.setToolButtonState(refresh, {label:busy ? "Refreshing…" : "Refresh",status:busy ? "running" : "idle",statusText:"",disabled:busy});
     refresh.querySelector("strong").textContent = busy ? "Refreshing…" : "Refresh";
@@ -1991,24 +1995,24 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   const savedMinimum=root.stewardPreferences.read("healthMinimum");
   if([0,25,50,70,80,90].includes(savedMinimum)) minimumControl.value=String(savedMinimum);
   minimumControl.addEventListener("change",()=>{root.stewardPreferences.write("healthMinimum",Number(minimumControl.value));renderThreads(lastThreads);});
-  function requestRefresh(manual = false, all = false) {
+  function requestRefresh(manual = false, all = false, account = false) {
     if(root.exporting)return;
     if (refreshing) {
-      if (manual && all) {queuedDashboardRefresh = true;showRefreshBusy(true);}
+      if (manual && all) {queuedDashboardRefresh = true;queuedAccountRefresh ||= account;showRefreshBusy(true);}
       return;
     }
     if (!manual && (document.hidden || !healthSection.open || panel.isConnected)) return;
     refreshing = true;
     clearTimeout(refreshWatchdog);
     refreshWatchdog=setTimeout(()=>{
-      refreshing=false;queuedDashboardRefresh=false;showRefreshBusy(false);
+      refreshing=false;queuedDashboardRefresh=false;queuedAccountRefresh=false;showRefreshBusy(false);
       dashboardStatus.textContent='Refresh timed out. Try again.';
     },all?60000:15000);
     if (manual && all) showRefreshBusy(true);
     if (!lastRows) list.replaceChildren();
-    window.dispatchEvent(new CustomEvent("steward:refresh-thread-health", { detail: { all } }));
+    window.dispatchEvent(new CustomEvent("steward:refresh-thread-health", { detail: { all, account } }));
   }
-  root.refreshDashboard = () => requestRefresh(true,true);
+  root.refreshDashboard = () => requestRefresh(true,true,true);
   refresh.addEventListener("click", root.refreshDashboard);
   queueMicrotask(() => requestRefresh(true, true));
   healthSection.addEventListener("toggle", () => requestRefresh());
@@ -2019,7 +2023,8 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     clearTimeout(refreshWatchdog);
     if (queuedDashboardRefresh) {
       queuedDashboardRefresh = false;
-      queueMicrotask(() => requestRefresh(true,true));
+      const account = queuedAccountRefresh;queuedAccountRefresh = false;
+      queueMicrotask(() => requestRefresh(true,true,account));
     } else showRefreshBusy(false);
     const { threads, refreshedAt, error, healthError, all, refillsError, engagementError, conversationError } = event.detail;
     if (event.detail.settings && event.detail.settings.revision < (root.settingsRevision ?? 0)) {
@@ -2028,9 +2033,9 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       return;
     }
     if (all) {
-      const failure = error || [healthError, refillsError, engagementError, conversationError].filter(Boolean).join(" ");
+      const failure = error || [event.detail.accountError,healthError, refillsError, engagementError, conversationError].filter(Boolean).join(" ");
       if (failure) dashboardStatus.textContent = failure;
-      else showDashboardTimestamp(refreshedAt,event.detail.refills?.state?.updated_at);
+      else showDashboardTimestamp(refreshedAt);
     }
     if (error || healthError || !threads) {
       refreshStatus.textContent = error || healthError || "Thread health unavailable.";
@@ -2339,7 +2344,8 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     d.hours,
     d.regime === "early" ? d.hours : null,
     d.regime === "weekly" ? d.hours : null,
-    d.regime === "user" ? d.hours : null
+    d.regime === "user" ? d.hours : null,
+    null
   ]);
   if(!intervalRows.length)intervalRows.push([new Date(),null,null,null,null]);
   const intervalMin = Date.now() - 90*86400000;
@@ -2425,7 +2431,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     dblclick: () => setSharedWindow(windowForDays("months3"), null, "months3")
   };
   const deltaGraph = new Dygraph(root.querySelector("#refill-deltas"), intervalRows, {
-    labels: ["Date", "Cadence", "Early refill", "Weekly refill", "User reset"],
+    labels: ["Date", "Cadence", "Early refill", "Weekly refill", "User reset", "Current"],
     labelsUTC: true,
     ylabel: "Elapsed time (hours)",
     xlabel: "Refill date (UTC)",
@@ -2441,7 +2447,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     legendFormatter: data => {
       if (data.x == null) return "";
       const active = data.series.filter(series => series.isVisible && series.y != null && series.label !== "Cadence");
-      const details = active.map(series => `<span style="color:${series.color}">${series.labelHTML}: ${series.yHTML}</span>`).join(" · ");
+      const details = active.map(series => `<span style="color:${series.color}">${series.labelHTML}: ${series.yHTML}${series.label === "Current" ? " · awaiting confirmation" : ""}</span>`).join(" · ");
       return details ? `${data.xHTML} · ${details}` : data.xHTML;
     },
     animatedZooms: false,
@@ -2454,10 +2460,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       "Cadence": { strokeWidth: 1.5, drawPoints: false },
       "Early refill": { strokeWidth: 0, pointSize: 4 },
       "Weekly refill": { strokeWidth: 0, pointSize: 5 },
-      "User reset": { strokeWidth: 0, pointSize: 6 }
+      "User reset": { strokeWidth: 0, pointSize: 6 },
+      "Current": { strokeWidth: 0, pointSize: 6 }
     },
     axes: {
-      x: { ...window.stewardMonthAxis },
+      x: { ...window.stewardRefillAxis },
       y: {
         ticker: () => [0, 25, 50, 75, 100, 125, 150, 175].map(value => ({ v: value, label: `${value}h` })),
         axisLabelFormatter: value => `${value}h`,
@@ -2529,7 +2536,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       "Current": { strokeWidth: 0, pointSize: 6 }
     },
     axes: {
-      x: { ...window.stewardMonthAxis },
+      x: { ...window.stewardRefillAxis },
       y: {
         ticker: () => [0, 20, 40, 60, 80, 100].map(value => ({ v: value, label: `${value}%` })),
         axisLabelFormatter: value => `${value}%`,
@@ -2551,7 +2558,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     interactionModel: sharedInteraction,
     drawCallback: syncDateWindow,
     axes: {
-      x: { ...window.stewardMonthAxis },
+      x: { ...window.stewardRefillAxis },
       y: { valueFormatter: value => `${value.toFixed(1)} hours` }
     }
   });
@@ -2560,7 +2567,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const { state, events } = event.detail.refills;
     const usage = state.included_usage;
     if(!usage.cycle_began_at)return;
-    let current = allowanceSlots.find(slot => slot.kind === "current");
+    let current = allowanceSlots.find(slot => slot.at === intervals.at(-1).at) || allowanceSlots.find(slot => slot.kind === "current");
     const confirmed = events.filter(e => e.status?.startsWith("confirmed") && ["early-refill", "early-refill-confirmation", "scheduled-refill", "user-requested-reset"].includes(e.event_type))
       .sort((a,b) => a.occurred_at.localeCompare(b.occurred_at));
     if(!current){const first=confirmed[0];current={at:first?.occurred_at??usage.cycle_began_at,used:null,kind:"current",issuedKind:first?.event_type==="user-requested-reset"?"user":first?.event_type==="scheduled-refill"?"weekly":"early"};allowanceSlots.push(current);}
@@ -2574,11 +2581,26 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
         current.used = e.interrupted_used_percent;
         current.kind = e.interrupted_used_percent_is_lower_bound ? "reconstructed" : (intervals.find(item => item.at === current.at)?.regime ?? "reconstructed");
       }
+      const existingIndex = allowanceSlots.findIndex(item => item.at === e.occurred_at);
+      if (existingIndex >= 0) allowanceSlots.splice(existingIndex, 1);
       current = { at: e.occurred_at, used: null, kind: "current" };
       allowanceSlots.push(current);
     }
-    let slot = allowanceSlots.find(item => item.at === usage.cycle_began_at);
-    if (!slot) { slot = { at: usage.cycle_began_at }; allowanceSlots.push(slot); }
+    const pendingAt = usage.cycle_status?.startsWith("apparent") ? usage.pending_cycle_began_at : null;
+    const displayAt = pendingAt || usage.cycle_began_at;
+    if (pendingAt) {
+      const pendingEvent = events.find(e => e.status === "apparent" && e.occurred_at === pendingAt);
+      const previousSlot = allowanceSlots.find(item => item.at === usage.cycle_began_at);
+      if (previousSlot && Number.isFinite(pendingEvent?.interrupted_used_percent)) {
+        previousSlot.used = pendingEvent.interrupted_used_percent;
+        previousSlot.kind = "reconstructed";
+      }
+      // Provisional points are rebuilt each refresh, never added to accepted intervals.
+      const pendingIndex = allowanceSlots.findIndex(item => item.at === pendingAt);
+      if (pendingIndex >= 0) allowanceSlots.splice(pendingIndex, 1);
+    }
+    let slot = allowanceSlots.find(item => item.at === displayAt);
+    if (!slot) { slot = { at: displayAt }; allowanceSlots.push(slot); }
     slot.used = usage.used_percent;
     slot.kind = "current";
     for (let index = 0; index + 1 < allowanceSlots.length; index++) {
@@ -2587,7 +2609,12 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       allowanceSlots[index].used = ended.interrupted_used_percent;
       if (ended.interrupted_used_percent_is_lower_bound) allowanceSlots[index].kind = "reconstructed";
     }
-    const rows = intervals.map(d => [parse(d.at), d.hours, ...["early","weekly","user"].map(kind => d.regime === kind ? d.hours : null)]);
+    const rows = intervals.map(d => [parse(d.at), d.hours, ...["early","weekly","user"].map(kind => d.regime === kind ? d.hours : null), null]);
+    const lastAccepted = intervals.at(-1);
+    if (pendingAt && Date.parse(pendingAt) > Date.parse(lastAccepted.at)) {
+      const hours = (Date.parse(pendingAt) - Date.parse(lastAccepted.at)) / 3600000;
+      rows.push([parse(pendingAt), hours, null, null, null, hours]);
+    }
     const slots = allowanceRows();
     const grants = [...new Set([...grantDates, ...events.filter(e => e.event_type === "banked-reset-grant" && e.status === "confirmed").map(e => e.occurred_at)])].sort();
     const grantData = grants.map((at,i) => [parse(at), i ? (Date.parse(at)-Date.parse(grants[i-1]))/3600000 : null]);
@@ -2673,11 +2700,12 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const current=p && p.status!=='unavailable' && Date.now()-Date.parse(p.observedAt)<=86400000 && Date.now()<Date.parse(p.resetsAt);
     const state=snapshot.state,a=availability(state?.included_usage,state?.updated_at);
     const valid=Number.isFinite(a.percent);
+    const pending=state?.included_usage?.cycle_status?.startsWith('apparent');
     card.dataset.availability=a.status;delete card.dataset.verdict;
-    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':a.status==='reset-due'?'Refill due':'Availability awaiting update';
-    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':'';
+    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':pending?'Refill detected':a.status==='reset-due'?'Refill due':'Availability awaiting update';
+    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':pending?'Awaiting refill confirmation':'';
     const section=document.getElementById('steward-refill-pattern').querySelector('details[data-steward-section="refills"] > summary .steward-summary-metrics');
-    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':heading.textContent;
+    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':pending?state.included_usage.remaining_percent+'% left · Refill detected':heading.textContent;
     section.replaceChildren(indicator,document.createTextNode(' · '+(state?.banked_resets?.available_count??snapshot.assessment?.bankedResets??'—')+' banked resets'));
     const countdown=document.createElement('p');countdown.className='text-small text-muted';
     const left=Date.parse(state?.included_usage?.resets_at)-Date.now();
@@ -2695,19 +2723,19 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     card.replaceChildren(heading,summary,countdown);
 
     if(valid||current)card.append(details);
-    if(valid){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
+    if(Number.isFinite(Date.parse(state?.updated_at))){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
   }
   function renderForecast(){
     const card=document.getElementById('run-out-card');if(!card)return;
     const p=snapshot.forecast;
-    card.hidden=!p;if(!p)return;
+    card.hidden=!p||snapshot.state?.included_usage?.cycle_status?.startsWith('apparent');if(card.hidden)return;
     const open=card.querySelector('details')?.open??false;
     const current=p.status!=='unavailable'&&Date.now()-Date.parse(p.observedAt)<=86400000&&Date.now()<Date.parse(p.resetsAt);
     card.dataset.availability=!current?'unavailable':p.status==='lasts'?'balanced':'critical';
     const heading=document.createElement('h2');heading.id='run-out-title';heading.textContent='Estimated run-out';
     const summary=document.createElement('p');summary.className='monitoring-summary';
     const when=at=>new Date(at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.(),weekday:'short',hour:'numeric',minute:'2-digit'});
-    summary.textContent=!current?'Needs a balance check':p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
+    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
     card.replaceChildren(heading,summary);
     if(current&&Number.isFinite(p.intervalHours)){
       const detail=document.createElement('details');detail.className='monitoring-details';detail.open=open;

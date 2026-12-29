@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {readCodexAccount} from './codex-account-reader.mjs';
+function fake(mode){const child=new EventEmitter();child.stdout=new EventEmitter();child.stderr=new EventEmitter();child.stdin=new EventEmitter();child.sent=[];child.stdin.end=()=>{};child.kill=()=>{child.killed=true;};child.stdin.write=line=>{const m=JSON.parse(line);child.sent.push(m);if(m.id===1)queueMicrotask(()=>child.stdout.emit('data',Buffer.from(JSON.stringify({id:1,result:{}})+'\n')));if(m.id===2&&mode==='success')queueMicrotask(()=>child.stdout.emit('data',Buffer.from(JSON.stringify({id:2,result:{synthetic:true}})+'\n')));if(m.id===2&&mode==='failure')queueMicrotask(()=>child.stdout.emit('data',Buffer.from(JSON.stringify({id:2,error:{message:'private diagnostic'}})+'\n')));};return child;}
+test('one account request after handshake, with no chat or reserve mutations',async()=>{const c=fake('success');assert.deepEqual(await readCodexAccount({binary:'synthetic',spawnProcess:()=>c}),{synthetic:true});assert.deepEqual(c.sent.map(x=>x.method),['initialize','initialized','account/rateLimits/read']);assert.equal(c.killed,true);});
+test('provider failure is not retried or disclosed verbatim',async()=>{const c=fake('failure');await assert.rejects(readCodexAccount({binary:'synthetic',spawnProcess:()=>c}),/Couldn’t check/);assert.equal(c.sent.filter(x=>x.id===2).length,1);assert.equal(c.killed,true);});
+test('timeout terminates reader with no retry',async()=>{const c=fake('stall');await assert.rejects(readCodexAccount({binary:'synthetic',spawnProcess:()=>c,timeoutMs:10}),/timed out/);assert.equal(c.killed,true);assert.equal(c.sent.filter(x=>x.id===2).length,1);});
