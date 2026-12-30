@@ -64,3 +64,17 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
 #steward-refill-pattern > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
+/* Keep native selectors stable and give their arrow a consistent inset. */
+#steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {
+ box-sizing:border-box;appearance:none;cursor:pointer;min-height:42px;
+ padding:8px 36px 8px 12px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888888' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px;
+}
+#steward-refill-pattern .swarm-filters :is(select,input) {box-sizing:border-box;}
+#steward-refill-pattern .swarm-filters label {min-width:140px;}
+#steward-refill-pattern select:focus-visible,.steward-settings-dialog select:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+#steward-refill-pattern .swarm-filters .swarm-filter {display:grid;gap:4px;font-size:13px;min-width:140px;flex:1;}
+#steward-refill-pattern .swarm-order {display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:22px;}
+#steward-refill-pattern .swarm-order span {color:var(--muted-foreground);font-size:11px;}
+#steward-refill-pattern .swarm-order:hover {text-decoration:underline;text-underline-offset:3px;}

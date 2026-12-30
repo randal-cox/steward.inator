@@ -1,7 +1,8 @@
 (() => {
  const root=document.querySelector('#steward-refill-pattern');
  const section=root.querySelector('#refill-token-section'),select=root.querySelector('#refill-token-period'),body=root.querySelector('#refill-token-rows'),status=root.querySelector('#refill-token-status');
- const historySection=root.querySelector('#project-cost-section');
+ const historySection=root.querySelector('#project-cost-section'),historyChart=root.querySelector('#refill-cost-history');
+ const fitHistory=()=>{historyChart.style.width='100%';if(costGraph&&historyChart.clientWidth>0&&historyChart.clientHeight>0){costGraph.resize(historyChart.clientWidth,historyChart.clientHeight);historyChart.style.width='100%';}};
  let serial=0,selected='',loaded=false,ready=false,pending=null,finish=null,revealReport=false;
  const number=n=>new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(n);
  const date=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -9,7 +10,7 @@
  const palette=['#55aaff','#d899ff','#39be83','#ef9a55','#ed6f9a','#999999'];
  const projectName=name=>name;
  function drawHistory(){
-  if(!timeline.length||typeof Dygraph==='undefined')return;
+  if(!timeline.length||typeof Dygraph==='undefined'||!historyChart.clientWidth||!historyChart.clientHeight)return;
   const windowRange=root.stewardDateWindow??[-Infinity,Infinity];
   const points=[...timeline].sort((a,b)=>a.since.localeCompare(b.since)).map(p=>{
    const costs={};if(p.costs)for(const [name,value] of Object.entries(p.costs)){const label=projectName(name);costs[label]=(costs[label]??0)+value;}
@@ -43,11 +44,14 @@
    },
   };
   if(costGraph)costGraph.updateOptions({...options,file:rows});
-  else costGraph=new Dygraph(root.querySelector('#refill-cost-history'),rows,options);
+  else costGraph=new Dygraph(historyChart,rows,options);
+  fitHistory();
   const index=points.findIndex(p=>p.since===selected);if(index>=0)costGraph.setSelection(index);
  }
  root.addEventListener('steward-date-window',drawHistory);
- new ResizeObserver(()=>costGraph?.resize()).observe(root.querySelector('#refill-cost-history'));
+ new ResizeObserver(()=>{if(!historyChart.clientWidth)return;if(!costGraph)drawHistory();else fitHistory();}).observe(historyChart.parentElement);
+ window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(!costGraph)drawHistory();else fitHistory();}));
+ historySection.addEventListener('toggle',()=>{if(historySection.open)requestAnimationFrame(drawHistory);});
  function request(){
   finish?.(false);ready=false;pending=new Promise(resolve=>{finish=resolve;});
   const requestId=++serial;status.textContent='Reading usage…';

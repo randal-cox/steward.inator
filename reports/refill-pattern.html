@@ -2055,8 +2055,8 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;div class=&quot;steward-page-heading&quot; role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;The Swarm&lt;span class=&quot;steward-summary-metrics tabular-nums&quot;&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;steward-disclosure-content&quot;&gt;
       &lt;div class=&quot;swarm-filters&quot;&gt;
-        &lt;label&gt;Project&lt;select id=&quot;swarm-project-filter&quot;&gt;&lt;option value=&quot;&quot;&gt;All projects&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
-        &lt;label&gt;Thread&lt;select id=&quot;swarm-thread-filter&quot;&gt;&lt;option value=&quot;&quot;&gt;All threads&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+        &lt;div class=&quot;swarm-filter&quot;&gt;&lt;button id=&quot;swarm-project-order&quot; type=&quot;button&quot; class=&quot;swarm-order&quot;&gt;Project &lt;span&gt;Recent&lt;/span&gt;&lt;/button&gt;&lt;select id=&quot;swarm-project-filter&quot; aria-label=&quot;Project&quot;&gt;&lt;option value=&quot;&quot;&gt;All projects&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;div class=&quot;swarm-filter&quot;&gt;&lt;button id=&quot;swarm-thread-order&quot; type=&quot;button&quot; class=&quot;swarm-order&quot;&gt;Thread &lt;span&gt;Recent&lt;/span&gt;&lt;/button&gt;&lt;select id=&quot;swarm-thread-filter&quot; aria-label=&quot;Thread&quot;&gt;&lt;option value=&quot;&quot;&gt;All threads&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
         &lt;label&gt;Show&lt;select id=&quot;swarm-state-filter&quot;&gt;&lt;option value=&quot;pending&quot;&gt;Needs reply&lt;/option&gt;&lt;option value=&quot;unknown&quot;&gt;Status unknown&lt;/option&gt;&lt;option value=&quot;waiting&quot;&gt;Waiting for you&lt;/option&gt;&lt;option value=&quot;responded&quot;&gt;Replied&lt;/option&gt;&lt;option value=&quot;discussion&quot;&gt;Discussions&lt;/option&gt;&lt;option value=&quot;finished&quot;&gt;Handled or closed&lt;/option&gt;&lt;option value=&quot;all&quot; selected&gt;All messages&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
         &lt;label&gt;Age&lt;select id=&quot;swarm-age-filter&quot;&gt;&lt;option value=&quot;1&quot;&gt;Last 24 hours&lt;/option&gt;&lt;option value=&quot;7&quot;&gt;Last 7 days&lt;/option&gt;&lt;option value=&quot;14&quot; selected&gt;Last 14 days&lt;/option&gt;&lt;option value=&quot;30&quot;&gt;Last 30 days&lt;/option&gt;&lt;option value=&quot;0&quot;&gt;Any time&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
         &lt;label class=&quot;swarm-search&quot;&gt;Search&lt;input id=&quot;swarm-search&quot; type=&quot;search&quot; placeholder=&quot;Subject or text&quot;&gt;&lt;/label&gt;
@@ -4956,7 +4956,8 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
 (() =&gt; {
  const root=document.querySelector(&#x27;#steward-refill-pattern&#x27;);
  const section=root.querySelector(&#x27;#refill-token-section&#x27;),select=root.querySelector(&#x27;#refill-token-period&#x27;),body=root.querySelector(&#x27;#refill-token-rows&#x27;),status=root.querySelector(&#x27;#refill-token-status&#x27;);
- const historySection=root.querySelector(&#x27;#project-cost-section&#x27;);
+ const historySection=root.querySelector(&#x27;#project-cost-section&#x27;),historyChart=root.querySelector(&#x27;#refill-cost-history&#x27;);
+ const fitHistory=()=&gt;{historyChart.style.width=&#x27;100%&#x27;;if(costGraph&amp;&amp;historyChart.clientWidth&gt;0&amp;&amp;historyChart.clientHeight&gt;0){costGraph.resize(historyChart.clientWidth,historyChart.clientHeight);historyChart.style.width=&#x27;100%&#x27;;}};
  let serial=0,selected=&#x27;&#x27;,loaded=false,ready=false,pending=null,finish=null,revealReport=false;
  const number=n=&gt;new Intl.NumberFormat(undefined,{notation:&#x27;compact&#x27;,maximumFractionDigits:1}).format(n);
  const date=s=&gt;new Date(s).toLocaleDateString(undefined,{month:&#x27;short&#x27;,day:&#x27;numeric&#x27;,year:&#x27;numeric&#x27;});
@@ -4964,7 +4965,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
  const palette=[&#x27;#55aaff&#x27;,&#x27;#d899ff&#x27;,&#x27;#39be83&#x27;,&#x27;#ef9a55&#x27;,&#x27;#ed6f9a&#x27;,&#x27;#999999&#x27;];
  const projectName=name=&gt;name;
  function drawHistory(){
-  if(!timeline.length||typeof Dygraph===&#x27;undefined&#x27;)return;
+  if(!timeline.length||typeof Dygraph===&#x27;undefined&#x27;||!historyChart.clientWidth||!historyChart.clientHeight)return;
   const windowRange=root.stewardDateWindow??[-Infinity,Infinity];
   const points=[...timeline].sort((a,b)=&gt;a.since.localeCompare(b.since)).map(p=&gt;{
    const costs={};if(p.costs)for(const [name,value] of Object.entries(p.costs)){const label=projectName(name);costs[label]=(costs[label]??0)+value;}
@@ -4998,11 +4999,14 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
    },
   };
   if(costGraph)costGraph.updateOptions({...options,file:rows});
-  else costGraph=new Dygraph(root.querySelector(&#x27;#refill-cost-history&#x27;),rows,options);
+  else costGraph=new Dygraph(historyChart,rows,options);
+  fitHistory();
   const index=points.findIndex(p=&gt;p.since===selected);if(index&gt;=0)costGraph.setSelection(index);
  }
  root.addEventListener(&#x27;steward-date-window&#x27;,drawHistory);
- new ResizeObserver(()=&gt;costGraph?.resize()).observe(root.querySelector(&#x27;#refill-cost-history&#x27;));
+ new ResizeObserver(()=&gt;{if(!historyChart.clientWidth)return;if(!costGraph)drawHistory();else fitHistory();}).observe(historyChart.parentElement);
+ window.addEventListener(&#x27;resize&#x27;,()=&gt;requestAnimationFrame(()=&gt;{if(!costGraph)drawHistory();else fitHistory();}));
+ historySection.addEventListener(&#x27;toggle&#x27;,()=&gt;{if(historySection.open)requestAnimationFrame(drawHistory);});
  function request(){
   finish?.(false);ready=false;pending=new Promise(resolve=&gt;{finish=resolve;});
   const requestId=++serial;status.textContent=&#x27;Reading usage…&#x27;;
@@ -5332,11 +5336,16 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
  const peerCell=p=&gt;{const td=stacked(p.project||p.label||&#x27;Not recorded&#x27;,p.thread||&#x27;&#x27;, &#x27;swarm-peer&#x27;);if([&#x27;codex&#x27;,&#x27;claude&#x27;].includes(p.provider)){td.dataset.provider=p.provider;td.title=[p.provider===&#x27;codex&#x27;?&#x27;Codex&#x27;:&#x27;Claude&#x27;,p.project,p.thread].filter(Boolean).join(&#x27; · &#x27;);}return td;};
  const endpoint=(m,side)=&gt;m[side+&#x27;Endpoint&#x27;]??{id:m[side]};
  const label=p=&gt;p.label||[p.project,p.thread].filter(Boolean).join(&#x27; · &#x27;)||p.id;
- let snapshot=null,surface,restore=true;
+ let snapshot=null,surface,restore=true,projectOrder=&#x27;recent&#x27;,threadOrder=&#x27;recent&#x27;;
+ const orderNames={recent:&#x27;Recent&#x27;,volume:&#x27;Volume&#x27;,alpha:&#x27;A–Z&#x27;},orderKeys=Object.keys(orderNames),projectOrderButton=section.querySelector(&#x27;#swarm-project-order&#x27;),threadOrderButton=section.querySelector(&#x27;#swarm-thread-order&#x27;);
+ const compare=(a,b)=&gt;a.localeCompare(b,undefined,{numeric:true,sensitivity:&#x27;base&#x27;});
+ const sorted=(entries,stats,order)=&gt;entries.sort((a,b)=&gt;(order===&#x27;alpha&#x27;?0:(stats.get(b[0])?.[order]??0)-(stats.get(a[0])?.[order]??0))||compare(a[1],b[1]));
+ function note(stats,key,m){const old=stats.get(key)??{recent:0,volume:0};stats.set(key,{recent:Math.max(old.recent,Date.parse(m.createdAt)||0),volume:old.volume+1});}
+ function orderLabel(button,label,order){button.lastElementChild.textContent=orderNames[order];button.setAttribute(&#x27;aria-label&#x27;,label+&#x27; order: &#x27;+orderNames[order]);button.title=&#x27;Sort by &#x27;+orderNames[orderKeys[(orderKeys.indexOf(order)+1)%3]];}
  const saved=root.stewardPreferences?.read(&#x27;swarmFiltersV2&#x27;);
- if(saved){projectFilter.value=saved.project||&#x27;&#x27;;stateFilter.value=[&#x27;pending&#x27;,&#x27;unknown&#x27;,&#x27;waiting&#x27;,&#x27;responded&#x27;,&#x27;discussion&#x27;,&#x27;finished&#x27;,&#x27;all&#x27;].includes(saved.state)?saved.state:&#x27;all&#x27;;ageFilter.value=[&#x27;0&#x27;,&#x27;1&#x27;,&#x27;7&#x27;,&#x27;14&#x27;,&#x27;30&#x27;].includes(saved.age)?saved.age:&#x27;14&#x27;;search.value=saved.search||&#x27;&#x27;;}
- function save(){root.stewardPreferences?.write(&#x27;swarmFiltersV2&#x27;,{project:projectFilter.value,thread:threadFilter.value,state:stateFilter.value,age:ageFilter.value,search:search.value});}
- function options(select,values,first,savedValue){const selected=savedValue??select.value;select.replaceChildren(new Option(first,&#x27;&#x27;),...values.map(([value,text])=&gt;new Option(text,value)));if(values.some(([v])=&gt;v===selected))select.value=selected;}
+ if(saved){projectOrder=orderKeys.includes(saved.projectOrder)?saved.projectOrder:&#x27;recent&#x27;;threadOrder=orderKeys.includes(saved.threadOrder)?saved.threadOrder:&#x27;recent&#x27;;projectFilter.value=saved.project||&#x27;&#x27;;stateFilter.value=[&#x27;pending&#x27;,&#x27;unknown&#x27;,&#x27;waiting&#x27;,&#x27;responded&#x27;,&#x27;discussion&#x27;,&#x27;finished&#x27;,&#x27;all&#x27;].includes(saved.state)?saved.state:&#x27;all&#x27;;ageFilter.value=[&#x27;0&#x27;,&#x27;1&#x27;,&#x27;7&#x27;,&#x27;14&#x27;,&#x27;30&#x27;].includes(saved.age)?saved.age:&#x27;14&#x27;;search.value=saved.search||&#x27;&#x27;;}
+ function save(){root.stewardPreferences?.write(&#x27;swarmFiltersV2&#x27;,{projectOrder,threadOrder,project:projectFilter.value,thread:threadFilter.value,state:stateFilter.value,age:ageFilter.value,search:search.value});}
+ function options(select,values,first,savedValue){const selected=savedValue??select.value,next=[[&#x27;&#x27;,first],...values],same=select.options.length===next.length&amp;&amp;next.every(([v,t],i)=&gt;select.options[i].value===v&amp;&amp;select.options[i].text===t);if(!same&amp;&amp;document.activeElement!==select)select.replaceChildren(...next.map(([value,text])=&gt;new Option(text,value)));if(values.some(([v])=&gt;v===selected))select.value=selected;}
  function openMessage(message,button){
   const content=document.createElement(&#x27;div&#x27;);content.className=&#x27;swarm-message-content&#x27;;
   const add=m=&gt;{const article=document.createElement(&#x27;article&#x27;),heading=document.createElement(&#x27;h3&#x27;);heading.textContent=m.subject;const info=document.createElement(&#x27;p&#x27;);info.className=&#x27;text-small text-muted&#x27;;info.textContent=label(endpoint(m,&#x27;from&#x27;))+&#x27; → &#x27;+label(endpoint(m,&#x27;to&#x27;))+&#x27; · &#x27;+(states[m.state]??m.state)+&#x27; · &#x27;+(Number.isFinite(Date.parse(m.createdAt))?dateParts(m.createdAt).join(&#x27; &#x27;):&#x27;Date unknown&#x27;);const body=document.createElement(&#x27;div&#x27;);body.className=&#x27;swarm-message-body&#x27;;body.textContent=m.body||&#x27;Message text is not available.&#x27;;article.append(heading,info,body);if(m.responseEvidence===&#x27;later-reverse-message&#x27;){const note=document.createElement(&#x27;p&#x27;);note.className=&#x27;text-small text-muted&#x27;;note.textContent=&#x27;A later message went back to the sender; no explicit reply link was recorded.&#x27;;article.append(note);}
@@ -5352,11 +5361,14 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   const items=snapshot.items,pending=items.filter(m=&gt;!m.responded&amp;&amp;!m.resolved&amp;&amp;m.state!==&#x27;handled&#x27;),waiting=items.filter(m=&gt;!m.resolved&amp;&amp;m.state!==&#x27;handled&#x27;&amp;&amp;(m.state===&#x27;waiting-on-human&#x27;||m.to===&#x27;human&#x27;&amp;&amp;!m.responded));
   const sourceList=section.querySelector(&#x27;#swarm-sources&#x27;);sourceList.replaceChildren();for(const source of snapshot.sources??[]){const li=document.createElement(&#x27;li&#x27;);li.textContent=source.label+(Number.isFinite(source.count)?&#x27; · &#x27;+source.count+&#x27; messages&#x27;:&#x27;&#x27;)+([&#x27;unavailable&#x27;,&#x27;partial&#x27;,&#x27;experimental&#x27;].includes(source.status)?&#x27; · &#x27;+source.status:&#x27;&#x27;);sourceList.append(li);}section.querySelector(&#x27;#swarm-sources-section&#x27;).hidden=!(snapshot.sources?.length);
   summary.textContent=items.length+&#x27; messages&#x27;+(waiting.length?&#x27; · &#x27;+waiting.length+&#x27; waiting for you&#x27;:&#x27;&#x27;);
+  const projectStats=new Map();for(const m of items)for(const name of new Set([...(m.projects??[]),endpoint(m,&#x27;from&#x27;).project,endpoint(m,&#x27;to&#x27;).project].filter(Boolean)))note(projectStats,name,m);
   const projects=[...new Set(items.flatMap(m=&gt;[...(m.projects??[]),endpoint(m,&#x27;from&#x27;).project,endpoint(m,&#x27;to&#x27;).project]).filter(Boolean))].sort();
-  options(projectFilter,[...projects.map(p=&gt;[p,p]),...(items.some(m=&gt;!endpoint(m,&#x27;from&#x27;).project||!endpoint(m,&#x27;to&#x27;).project)?[[&#x27;__unknown&#x27;,&#x27;Project not recorded&#x27;]]:[])],&#x27;All projects&#x27;,restore?saved?.project:projectFilter.value);
+  options(projectFilter,[...sorted(projects.map(p=&gt;[p,p]),projectStats,projectOrder),...(items.some(m=&gt;!endpoint(m,&#x27;from&#x27;).project||!endpoint(m,&#x27;to&#x27;).project)?[[&#x27;__unknown&#x27;,&#x27;Project not recorded&#x27;]]:[])],&#x27;All projects&#x27;,restore?saved?.project:projectFilter.value);
   const inProject=m=&gt;!projectFilter.value||projectFilter.value===&#x27;__unknown&#x27;&amp;&amp;(!endpoint(m,&#x27;from&#x27;).project||!endpoint(m,&#x27;to&#x27;).project)||[...(m.projects??[]),endpoint(m,&#x27;from&#x27;).project,endpoint(m,&#x27;to&#x27;).project].includes(projectFilter.value);
   const peers=new Map();for(const m of items.filter(inProject)){if(m.conversationId)peers.set(m.conversationId,m.conversationLabel);for(const side of [&#x27;from&#x27;,&#x27;to&#x27;]){const p=endpoint(m,side);if(p.thread&amp;&amp;p.id!==m.conversationId)peers.set(p.id,[p.project,p.thread].filter(Boolean).join(&#x27; · &#x27;));}}
-  options(threadFilter,[...peers].sort((a,b)=&gt;a[1].localeCompare(b[1])),&#x27;All threads&#x27;,restore?saved?.thread:threadFilter.value);
+  const threadStats=new Map();for(const m of items.filter(inProject))for(const id of new Set([m.conversationId,endpoint(m,&#x27;from&#x27;).id,endpoint(m,&#x27;to&#x27;).id].filter(id=&gt;peers.has(id))))note(threadStats,id,m);
+  orderLabel(projectOrderButton,&#x27;Project&#x27;,projectOrder);orderLabel(threadOrderButton,&#x27;Thread&#x27;,threadOrder);
+  options(threadFilter,sorted([...peers],threadStats,threadOrder),&#x27;All threads&#x27;,restore?saved?.thread:threadFilter.value);
   restore=false;
   const cutoff=Number(ageFilter.value)?Date.now()-Number(ageFilter.value)*86400000:-Infinity,term=search.value.trim().toLowerCase();
   const filtered=items.filter(m=&gt;{
@@ -5373,7 +5385,9 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   if(filtered.length&gt;200)status.textContent+=&#x27; · Showing newest 200&#x27;;
   for(const claim of snapshot.claims??[]){const li=document.createElement(&#x27;li&#x27;);li.textContent=claim.name+&#x27; · &#x27;+claim.agent+&#x27; / &#x27;+claim.session+(claim.expired?&#x27; · expired&#x27;:&#x27;&#x27;);claims.append(li);}section.querySelector(&#x27;#swarm-claims-section&#x27;).hidden=!(snapshot.claims??[]).length;
  }
- for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener(&#x27;change&#x27;,()=&gt;{save();render();});search.addEventListener(&#x27;input&#x27;,()=&gt;{save();render();});
+ projectOrderButton.addEventListener(&#x27;click&#x27;,()=&gt;{projectOrder=orderKeys[(orderKeys.indexOf(projectOrder)+1)%3];save();render();});
+ threadOrderButton.addEventListener(&#x27;click&#x27;,()=&gt;{threadOrder=orderKeys[(orderKeys.indexOf(threadOrder)+1)%3];save();render();});
+ for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener(&#x27;change&#x27;,()=&gt;{save();render();});search.addEventListener(&#x27;input&#x27;,()=&gt;{save();render();});for(const control of [projectFilter,threadFilter])control.addEventListener(&#x27;blur&#x27;,()=&gt;render());
  window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;render(event.detail.swarm));
  window.addEventListener(&#x27;steward:swarm-focus&#x27;,event=&gt;{stateFilter.value=event.detail.waiting?&#x27;waiting&#x27;:&#x27;all&#x27;;ageFilter.value=event.detail.waiting?&#x27;0&#x27;:&#x27;14&#x27;;projectFilter.value=&#x27;&#x27;;threadFilter.value=&#x27;&#x27;;search.value=&#x27;&#x27;;save();render();const message=snapshot?.items.find(m=&gt;m.id===event.detail.messageId);if(message)openMessage(message,rows.querySelector(&#x27;button&#x27;));});
 })();
@@ -5447,6 +5461,20 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
 #steward-refill-pattern &gt; [role=tabpanel] &gt; .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
+/* Keep native selectors stable and give their arrow a consistent inset. */
+#steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {
+ box-sizing:border-box;appearance:none;cursor:pointer;min-height:42px;
+ padding:8px 36px 8px 12px!important;
+ background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 16 16&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23888888&#x27; stroke-width=&#x27;1.7&#x27;%3E%3Cpath d=&#x27;m3 6 5 5 5-5&#x27;/%3E%3C/svg%3E&quot;);
+ background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px;
+}
+#steward-refill-pattern .swarm-filters :is(select,input) {box-sizing:border-box;}
+#steward-refill-pattern .swarm-filters label {min-width:140px;}
+#steward-refill-pattern select:focus-visible,.steward-settings-dialog select:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+#steward-refill-pattern .swarm-filters .swarm-filter {display:grid;gap:4px;font-size:13px;min-width:140px;flex:1;}
+#steward-refill-pattern .swarm-order {display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:22px;}
+#steward-refill-pattern .swarm-order span {color:var(--muted-foreground);font-size:11px;}
+#steward-refill-pattern .swarm-order:hover {text-decoration:underline;text-underline-offset:3px;}
 
 &lt;/style&gt;
 &lt;script id=&quot;steward-navigation-runtime&quot;&gt;

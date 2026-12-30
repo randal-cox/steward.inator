@@ -130,8 +130,8 @@
     <div class="steward-page-heading" role="heading" aria-level="2">The Swarm<span class="steward-summary-metrics tabular-nums"></span></div>
     <div class="steward-disclosure-content">
       <div class="swarm-filters">
-        <label>Project<select id="swarm-project-filter"><option value="">All projects</option></select></label>
-        <label>Thread<select id="swarm-thread-filter"><option value="">All threads</option></select></label>
+        <div class="swarm-filter"><button id="swarm-project-order" type="button" class="swarm-order">Project <span>Recent</span></button><select id="swarm-project-filter" aria-label="Project"><option value="">All projects</option></select></div>
+        <div class="swarm-filter"><button id="swarm-thread-order" type="button" class="swarm-order">Thread <span>Recent</span></button><select id="swarm-thread-filter" aria-label="Thread"><option value="">All threads</option></select></div>
         <label>Show<select id="swarm-state-filter"><option value="pending">Needs reply</option><option value="unknown">Status unknown</option><option value="waiting">Waiting for you</option><option value="responded">Replied</option><option value="discussion">Discussions</option><option value="finished">Handled or closed</option><option value="all" selected>All messages</option></select></label>
         <label>Age<select id="swarm-age-filter"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="0">Any time</option></select></label>
         <label class="swarm-search">Search<input id="swarm-search" type="search" placeholder="Subject or text"></label>
@@ -3031,7 +3031,8 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 (() => {
  const root=document.querySelector('#steward-refill-pattern');
  const section=root.querySelector('#refill-token-section'),select=root.querySelector('#refill-token-period'),body=root.querySelector('#refill-token-rows'),status=root.querySelector('#refill-token-status');
- const historySection=root.querySelector('#project-cost-section');
+ const historySection=root.querySelector('#project-cost-section'),historyChart=root.querySelector('#refill-cost-history');
+ const fitHistory=()=>{historyChart.style.width='100%';if(costGraph&&historyChart.clientWidth>0&&historyChart.clientHeight>0){costGraph.resize(historyChart.clientWidth,historyChart.clientHeight);historyChart.style.width='100%';}};
  let serial=0,selected='',loaded=false,ready=false,pending=null,finish=null,revealReport=false;
  const number=n=>new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(n);
  const date=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -3039,7 +3040,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
  const palette=['#55aaff','#d899ff','#39be83','#ef9a55','#ed6f9a','#999999'];
  const projectName=name=>name;
  function drawHistory(){
-  if(!timeline.length||typeof Dygraph==='undefined')return;
+  if(!timeline.length||typeof Dygraph==='undefined'||!historyChart.clientWidth||!historyChart.clientHeight)return;
   const windowRange=root.stewardDateWindow??[-Infinity,Infinity];
   const points=[...timeline].sort((a,b)=>a.since.localeCompare(b.since)).map(p=>{
    const costs={};if(p.costs)for(const [name,value] of Object.entries(p.costs)){const label=projectName(name);costs[label]=(costs[label]??0)+value;}
@@ -3073,11 +3074,14 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
    },
   };
   if(costGraph)costGraph.updateOptions({...options,file:rows});
-  else costGraph=new Dygraph(root.querySelector('#refill-cost-history'),rows,options);
+  else costGraph=new Dygraph(historyChart,rows,options);
+  fitHistory();
   const index=points.findIndex(p=>p.since===selected);if(index>=0)costGraph.setSelection(index);
  }
  root.addEventListener('steward-date-window',drawHistory);
- new ResizeObserver(()=>costGraph?.resize()).observe(root.querySelector('#refill-cost-history'));
+ new ResizeObserver(()=>{if(!historyChart.clientWidth)return;if(!costGraph)drawHistory();else fitHistory();}).observe(historyChart.parentElement);
+ window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(!costGraph)drawHistory();else fitHistory();}));
+ historySection.addEventListener('toggle',()=>{if(historySection.open)requestAnimationFrame(drawHistory);});
  function request(){
   finish?.(false);ready=false;pending=new Promise(resolve=>{finish=resolve;});
   const requestId=++serial;status.textContent='Reading usage…';
@@ -3407,11 +3411,16 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
  const peerCell=p=>{const td=stacked(p.project||p.label||'Not recorded',p.thread||'', 'swarm-peer');if(['codex','claude'].includes(p.provider)){td.dataset.provider=p.provider;td.title=[p.provider==='codex'?'Codex':'Claude',p.project,p.thread].filter(Boolean).join(' · ');}return td;};
  const endpoint=(m,side)=>m[side+'Endpoint']??{id:m[side]};
  const label=p=>p.label||[p.project,p.thread].filter(Boolean).join(' · ')||p.id;
- let snapshot=null,surface,restore=true;
+ let snapshot=null,surface,restore=true,projectOrder='recent',threadOrder='recent';
+ const orderNames={recent:'Recent',volume:'Volume',alpha:'A–Z'},orderKeys=Object.keys(orderNames),projectOrderButton=section.querySelector('#swarm-project-order'),threadOrderButton=section.querySelector('#swarm-thread-order');
+ const compare=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+ const sorted=(entries,stats,order)=>entries.sort((a,b)=>(order==='alpha'?0:(stats.get(b[0])?.[order]??0)-(stats.get(a[0])?.[order]??0))||compare(a[1],b[1]));
+ function note(stats,key,m){const old=stats.get(key)??{recent:0,volume:0};stats.set(key,{recent:Math.max(old.recent,Date.parse(m.createdAt)||0),volume:old.volume+1});}
+ function orderLabel(button,label,order){button.lastElementChild.textContent=orderNames[order];button.setAttribute('aria-label',label+' order: '+orderNames[order]);button.title='Sort by '+orderNames[orderKeys[(orderKeys.indexOf(order)+1)%3]];}
  const saved=root.stewardPreferences?.read('swarmFiltersV2');
- if(saved){projectFilter.value=saved.project||'';stateFilter.value=['pending','unknown','waiting','responded','discussion','finished','all'].includes(saved.state)?saved.state:'all';ageFilter.value=['0','1','7','14','30'].includes(saved.age)?saved.age:'14';search.value=saved.search||'';}
- function save(){root.stewardPreferences?.write('swarmFiltersV2',{project:projectFilter.value,thread:threadFilter.value,state:stateFilter.value,age:ageFilter.value,search:search.value});}
- function options(select,values,first,savedValue){const selected=savedValue??select.value;select.replaceChildren(new Option(first,''),...values.map(([value,text])=>new Option(text,value)));if(values.some(([v])=>v===selected))select.value=selected;}
+ if(saved){projectOrder=orderKeys.includes(saved.projectOrder)?saved.projectOrder:'recent';threadOrder=orderKeys.includes(saved.threadOrder)?saved.threadOrder:'recent';projectFilter.value=saved.project||'';stateFilter.value=['pending','unknown','waiting','responded','discussion','finished','all'].includes(saved.state)?saved.state:'all';ageFilter.value=['0','1','7','14','30'].includes(saved.age)?saved.age:'14';search.value=saved.search||'';}
+ function save(){root.stewardPreferences?.write('swarmFiltersV2',{projectOrder,threadOrder,project:projectFilter.value,thread:threadFilter.value,state:stateFilter.value,age:ageFilter.value,search:search.value});}
+ function options(select,values,first,savedValue){const selected=savedValue??select.value,next=[['',first],...values],same=select.options.length===next.length&&next.every(([v,t],i)=>select.options[i].value===v&&select.options[i].text===t);if(!same&&document.activeElement!==select)select.replaceChildren(...next.map(([value,text])=>new Option(text,value)));if(values.some(([v])=>v===selected))select.value=selected;}
  function openMessage(message,button){
   const content=document.createElement('div');content.className='swarm-message-content';
   const add=m=>{const article=document.createElement('article'),heading=document.createElement('h3');heading.textContent=m.subject;const info=document.createElement('p');info.className='text-small text-muted';info.textContent=label(endpoint(m,'from'))+' → '+label(endpoint(m,'to'))+' · '+(states[m.state]??m.state)+' · '+(Number.isFinite(Date.parse(m.createdAt))?dateParts(m.createdAt).join(' '):'Date unknown');const body=document.createElement('div');body.className='swarm-message-body';body.textContent=m.body||'Message text is not available.';article.append(heading,info,body);if(m.responseEvidence==='later-reverse-message'){const note=document.createElement('p');note.className='text-small text-muted';note.textContent='A later message went back to the sender; no explicit reply link was recorded.';article.append(note);}
@@ -3427,11 +3436,14 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   const items=snapshot.items,pending=items.filter(m=>!m.responded&&!m.resolved&&m.state!=='handled'),waiting=items.filter(m=>!m.resolved&&m.state!=='handled'&&(m.state==='waiting-on-human'||m.to==='human'&&!m.responded));
   const sourceList=section.querySelector('#swarm-sources');sourceList.replaceChildren();for(const source of snapshot.sources??[]){const li=document.createElement('li');li.textContent=source.label+(Number.isFinite(source.count)?' · '+source.count+' messages':'')+(['unavailable','partial','experimental'].includes(source.status)?' · '+source.status:'');sourceList.append(li);}section.querySelector('#swarm-sources-section').hidden=!(snapshot.sources?.length);
   summary.textContent=items.length+' messages'+(waiting.length?' · '+waiting.length+' waiting for you':'');
+  const projectStats=new Map();for(const m of items)for(const name of new Set([...(m.projects??[]),endpoint(m,'from').project,endpoint(m,'to').project].filter(Boolean)))note(projectStats,name,m);
   const projects=[...new Set(items.flatMap(m=>[...(m.projects??[]),endpoint(m,'from').project,endpoint(m,'to').project]).filter(Boolean))].sort();
-  options(projectFilter,[...projects.map(p=>[p,p]),...(items.some(m=>!endpoint(m,'from').project||!endpoint(m,'to').project)?[['__unknown','Project not recorded']]:[])],'All projects',restore?saved?.project:projectFilter.value);
+  options(projectFilter,[...sorted(projects.map(p=>[p,p]),projectStats,projectOrder),...(items.some(m=>!endpoint(m,'from').project||!endpoint(m,'to').project)?[['__unknown','Project not recorded']]:[])],'All projects',restore?saved?.project:projectFilter.value);
   const inProject=m=>!projectFilter.value||projectFilter.value==='__unknown'&&(!endpoint(m,'from').project||!endpoint(m,'to').project)||[...(m.projects??[]),endpoint(m,'from').project,endpoint(m,'to').project].includes(projectFilter.value);
   const peers=new Map();for(const m of items.filter(inProject)){if(m.conversationId)peers.set(m.conversationId,m.conversationLabel);for(const side of ['from','to']){const p=endpoint(m,side);if(p.thread&&p.id!==m.conversationId)peers.set(p.id,[p.project,p.thread].filter(Boolean).join(' · '));}}
-  options(threadFilter,[...peers].sort((a,b)=>a[1].localeCompare(b[1])),'All threads',restore?saved?.thread:threadFilter.value);
+  const threadStats=new Map();for(const m of items.filter(inProject))for(const id of new Set([m.conversationId,endpoint(m,'from').id,endpoint(m,'to').id].filter(id=>peers.has(id))))note(threadStats,id,m);
+  orderLabel(projectOrderButton,'Project',projectOrder);orderLabel(threadOrderButton,'Thread',threadOrder);
+  options(threadFilter,sorted([...peers],threadStats,threadOrder),'All threads',restore?saved?.thread:threadFilter.value);
   restore=false;
   const cutoff=Number(ageFilter.value)?Date.now()-Number(ageFilter.value)*86400000:-Infinity,term=search.value.trim().toLowerCase();
   const filtered=items.filter(m=>{
@@ -3448,7 +3460,9 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   if(filtered.length>200)status.textContent+=' · Showing newest 200';
   for(const claim of snapshot.claims??[]){const li=document.createElement('li');li.textContent=claim.name+' · '+claim.agent+' / '+claim.session+(claim.expired?' · expired':'');claims.append(li);}section.querySelector('#swarm-claims-section').hidden=!(snapshot.claims??[]).length;
  }
- for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener('change',()=>{save();render();});search.addEventListener('input',()=>{save();render();});
+ projectOrderButton.addEventListener('click',()=>{projectOrder=orderKeys[(orderKeys.indexOf(projectOrder)+1)%3];save();render();});
+ threadOrderButton.addEventListener('click',()=>{threadOrder=orderKeys[(orderKeys.indexOf(threadOrder)+1)%3];save();render();});
+ for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener('change',()=>{save();render();});search.addEventListener('input',()=>{save();render();});for(const control of [projectFilter,threadFilter])control.addEventListener('blur',()=>render());
  window.addEventListener('steward:thread-health-result',event=>render(event.detail.swarm));
  window.addEventListener('steward:swarm-focus',event=>{stateFilter.value=event.detail.waiting?'waiting':'all';ageFilter.value=event.detail.waiting?'0':'14';projectFilter.value='';threadFilter.value='';search.value='';save();render();const message=snapshot?.items.find(m=>m.id===event.detail.messageId);if(message)openMessage(message,rows.querySelector('button'));});
 })();
@@ -3522,6 +3536,20 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
 #steward-refill-pattern > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
+/* Keep native selectors stable and give their arrow a consistent inset. */
+#steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {
+ box-sizing:border-box;appearance:none;cursor:pointer;min-height:42px;
+ padding:8px 36px 8px 12px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888888' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px;
+}
+#steward-refill-pattern .swarm-filters :is(select,input) {box-sizing:border-box;}
+#steward-refill-pattern .swarm-filters label {min-width:140px;}
+#steward-refill-pattern select:focus-visible,.steward-settings-dialog select:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+#steward-refill-pattern .swarm-filters .swarm-filter {display:grid;gap:4px;font-size:13px;min-width:140px;flex:1;}
+#steward-refill-pattern .swarm-order {display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:22px;}
+#steward-refill-pattern .swarm-order span {color:var(--muted-foreground);font-size:11px;}
+#steward-refill-pattern .swarm-order:hover {text-decoration:underline;text-underline-offset:3px;}
 
 </style>
 <script id="steward-navigation-runtime">

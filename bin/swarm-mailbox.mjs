@@ -86,7 +86,7 @@ export function createMailbox(directory,{now=()=>new Date()}={}){
    const threadId=thread||parent?.thread||parent?.id||id;
    const same=m=>m.from===from&&m.to===to&&m.subject===subject&&(m.in_reply_to??'')===in_reply_to&&(m.thread??m.id)===threadId&&m.body===body.trim()&&Object.entries(metadata).every(([k,v])=>m[k]===v)&&['from','to'].every(prefix=>['project','thread','provider','label'].every(key=>(m[prefix+'_'+key]||'')===(metadata[prefix+'_'+key]||'')));
    const old=existing.items.find(m=>m.id===id);if(old){need(same(old),'This ID already holds a different message.');return {id,added:false};}
-   const path=at('messages',id+'.md'),text=`---\nid: ${id}\nfrom: ${from}\nto: ${to}\ncreated_at: ${iso()}\nkind: ${parent?'reply':'message'}\nin_reply_to: ${in_reply_to}\nthread: ${threadId}\n${Object.entries(metadata).map(([k,v])=>k+': '+v+'\n').join('')}subject: ${subject}\n---\n\n${body.trim()}\n`;
+   const path=at('messages',id+'.md'),text=`---\nprotocol_version: 1\nid: ${id}\nfrom: ${from}\nto: ${to}\ncreated_at: ${iso()}\nkind: ${parent?'reply':'message'}\nin_reply_to: ${in_reply_to}\nthread: ${threadId}\n${Object.entries(metadata).map(([k,v])=>k+': '+v+'\n').join('')}subject: ${subject}\n---\n\n${body.trim()}\n`;
    const added=await publish(path,text);
    if(!added){const info=await lstat(path);need(same(parseMessage(await readSmall(path),id+'.md',info.mtime.toISOString())),'This ID already holds a different message.');}
    return {id,added};

@@ -181,6 +181,10 @@ show the source as unavailable. Bounded reads mark incomplete results as partial
 Native Codex collection is experimental and limited to retained local histories.
 
 The session-start listing excludes imports unless `--include-history` is given.
+Legacy imports can be retired by moving their files into `archive/` and removing
+their entries from `sources.json`. The active mailbox reads only `messages/`;
+new messages carry `protocol_version: 1`. Archived originals remain unchanged.
+
 Imports are immutable Markdown copies in the same `messages/` folder, with source
 IDs and links. A changed source produces another version; the dashboard selects
 the latest. Original files and remote conversations remain unchanged. Imported

@@ -9,11 +9,16 @@
  const peerCell=p=>{const td=stacked(p.project||p.label||'Not recorded',p.thread||'', 'swarm-peer');if(['codex','claude'].includes(p.provider)){td.dataset.provider=p.provider;td.title=[p.provider==='codex'?'Codex':'Claude',p.project,p.thread].filter(Boolean).join(' · ');}return td;};
  const endpoint=(m,side)=>m[side+'Endpoint']??{id:m[side]};
  const label=p=>p.label||[p.project,p.thread].filter(Boolean).join(' · ')||p.id;
- let snapshot=null,surface,restore=true;
+ let snapshot=null,surface,restore=true,projectOrder='recent',threadOrder='recent';
+ const orderNames={recent:'Recent',volume:'Volume',alpha:'A–Z'},orderKeys=Object.keys(orderNames),projectOrderButton=section.querySelector('#swarm-project-order'),threadOrderButton=section.querySelector('#swarm-thread-order');
+ const compare=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+ const sorted=(entries,stats,order)=>entries.sort((a,b)=>(order==='alpha'?0:(stats.get(b[0])?.[order]??0)-(stats.get(a[0])?.[order]??0))||compare(a[1],b[1]));
+ function note(stats,key,m){const old=stats.get(key)??{recent:0,volume:0};stats.set(key,{recent:Math.max(old.recent,Date.parse(m.createdAt)||0),volume:old.volume+1});}
+ function orderLabel(button,label,order){button.lastElementChild.textContent=orderNames[order];button.setAttribute('aria-label',label+' order: '+orderNames[order]);button.title='Sort by '+orderNames[orderKeys[(orderKeys.indexOf(order)+1)%3]];}
  const saved=root.stewardPreferences?.read('swarmFiltersV2');
- if(saved){projectFilter.value=saved.project||'';stateFilter.value=['pending','unknown','waiting','responded','discussion','finished','all'].includes(saved.state)?saved.state:'all';ageFilter.value=['0','1','7','14','30'].includes(saved.age)?saved.age:'14';search.value=saved.search||'';}
- function save(){root.stewardPreferences?.write('swarmFiltersV2',{project:projectFilter.value,thread:threadFilter.value,state:stateFilter.value,age:ageFilter.value,search:search.value});}
- function options(select,values,first,savedValue){const selected=savedValue??select.value;select.replaceChildren(new Option(first,''),...values.map(([value,text])=>new Option(text,value)));if(values.some(([v])=>v===selected))select.value=selected;}
+ if(saved){projectOrder=orderKeys.includes(saved.projectOrder)?saved.projectOrder:'recent';threadOrder=orderKeys.includes(saved.threadOrder)?saved.threadOrder:'recent';projectFilter.value=saved.project||'';stateFilter.value=['pending','unknown','waiting','responded','discussion','finished','all'].includes(saved.state)?saved.state:'all';ageFilter.value=['0','1','7','14','30'].includes(saved.age)?saved.age:'14';search.value=saved.search||'';}
+ function save(){root.stewardPreferences?.write('swarmFiltersV2',{projectOrder,threadOrder,project:projectFilter.value,thread:threadFilter.value,state:stateFilter.value,age:ageFilter.value,search:search.value});}
+ function options(select,values,first,savedValue){const selected=savedValue??select.value,next=[['',first],...values],same=select.options.length===next.length&&next.every(([v,t],i)=>select.options[i].value===v&&select.options[i].text===t);if(!same&&document.activeElement!==select)select.replaceChildren(...next.map(([value,text])=>new Option(text,value)));if(values.some(([v])=>v===selected))select.value=selected;}
  function openMessage(message,button){
   const content=document.createElement('div');content.className='swarm-message-content';
   const add=m=>{const article=document.createElement('article'),heading=document.createElement('h3');heading.textContent=m.subject;const info=document.createElement('p');info.className='text-small text-muted';info.textContent=label(endpoint(m,'from'))+' → '+label(endpoint(m,'to'))+' · '+(states[m.state]??m.state)+' · '+(Number.isFinite(Date.parse(m.createdAt))?dateParts(m.createdAt).join(' '):'Date unknown');const body=document.createElement('div');body.className='swarm-message-body';body.textContent=m.body||'Message text is not available.';article.append(heading,info,body);if(m.responseEvidence==='later-reverse-message'){const note=document.createElement('p');note.className='text-small text-muted';note.textContent='A later message went back to the sender; no explicit reply link was recorded.';article.append(note);}
@@ -29,11 +34,14 @@
   const items=snapshot.items,pending=items.filter(m=>!m.responded&&!m.resolved&&m.state!=='handled'),waiting=items.filter(m=>!m.resolved&&m.state!=='handled'&&(m.state==='waiting-on-human'||m.to==='human'&&!m.responded));
   const sourceList=section.querySelector('#swarm-sources');sourceList.replaceChildren();for(const source of snapshot.sources??[]){const li=document.createElement('li');li.textContent=source.label+(Number.isFinite(source.count)?' · '+source.count+' messages':'')+(['unavailable','partial','experimental'].includes(source.status)?' · '+source.status:'');sourceList.append(li);}section.querySelector('#swarm-sources-section').hidden=!(snapshot.sources?.length);
   summary.textContent=items.length+' messages'+(waiting.length?' · '+waiting.length+' waiting for you':'');
+  const projectStats=new Map();for(const m of items)for(const name of new Set([...(m.projects??[]),endpoint(m,'from').project,endpoint(m,'to').project].filter(Boolean)))note(projectStats,name,m);
   const projects=[...new Set(items.flatMap(m=>[...(m.projects??[]),endpoint(m,'from').project,endpoint(m,'to').project]).filter(Boolean))].sort();
-  options(projectFilter,[...projects.map(p=>[p,p]),...(items.some(m=>!endpoint(m,'from').project||!endpoint(m,'to').project)?[['__unknown','Project not recorded']]:[])],'All projects',restore?saved?.project:projectFilter.value);
+  options(projectFilter,[...sorted(projects.map(p=>[p,p]),projectStats,projectOrder),...(items.some(m=>!endpoint(m,'from').project||!endpoint(m,'to').project)?[['__unknown','Project not recorded']]:[])],'All projects',restore?saved?.project:projectFilter.value);
   const inProject=m=>!projectFilter.value||projectFilter.value==='__unknown'&&(!endpoint(m,'from').project||!endpoint(m,'to').project)||[...(m.projects??[]),endpoint(m,'from').project,endpoint(m,'to').project].includes(projectFilter.value);
   const peers=new Map();for(const m of items.filter(inProject)){if(m.conversationId)peers.set(m.conversationId,m.conversationLabel);for(const side of ['from','to']){const p=endpoint(m,side);if(p.thread&&p.id!==m.conversationId)peers.set(p.id,[p.project,p.thread].filter(Boolean).join(' · '));}}
-  options(threadFilter,[...peers].sort((a,b)=>a[1].localeCompare(b[1])),'All threads',restore?saved?.thread:threadFilter.value);
+  const threadStats=new Map();for(const m of items.filter(inProject))for(const id of new Set([m.conversationId,endpoint(m,'from').id,endpoint(m,'to').id].filter(id=>peers.has(id))))note(threadStats,id,m);
+  orderLabel(projectOrderButton,'Project',projectOrder);orderLabel(threadOrderButton,'Thread',threadOrder);
+  options(threadFilter,sorted([...peers],threadStats,threadOrder),'All threads',restore?saved?.thread:threadFilter.value);
   restore=false;
   const cutoff=Number(ageFilter.value)?Date.now()-Number(ageFilter.value)*86400000:-Infinity,term=search.value.trim().toLowerCase();
   const filtered=items.filter(m=>{
@@ -50,7 +58,9 @@
   if(filtered.length>200)status.textContent+=' · Showing newest 200';
   for(const claim of snapshot.claims??[]){const li=document.createElement('li');li.textContent=claim.name+' · '+claim.agent+' / '+claim.session+(claim.expired?' · expired':'');claims.append(li);}section.querySelector('#swarm-claims-section').hidden=!(snapshot.claims??[]).length;
  }
- for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener('change',()=>{save();render();});search.addEventListener('input',()=>{save();render();});
+ projectOrderButton.addEventListener('click',()=>{projectOrder=orderKeys[(orderKeys.indexOf(projectOrder)+1)%3];save();render();});
+ threadOrderButton.addEventListener('click',()=>{threadOrder=orderKeys[(orderKeys.indexOf(threadOrder)+1)%3];save();render();});
+ for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener('change',()=>{save();render();});search.addEventListener('input',()=>{save();render();});for(const control of [projectFilter,threadFilter])control.addEventListener('blur',()=>render());
  window.addEventListener('steward:thread-health-result',event=>render(event.detail.swarm));
  window.addEventListener('steward:swarm-focus',event=>{stateFilter.value=event.detail.waiting?'waiting':'all';ageFilter.value=event.detail.waiting?'0':'14';projectFilter.value='';threadFilter.value='';search.value='';save();render();const message=snapshot?.items.find(m=>m.id===event.detail.messageId);if(message)openMessage(message,rows.querySelector('button'));});
 })();
