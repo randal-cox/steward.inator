@@ -2347,7 +2347,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     d.regime === "user" ? d.hours : null,
     null
   ]);
-  if(!intervalRows.length)intervalRows.push([new Date(),null,null,null,null]);
+  if(!intervalRows.length)intervalRows.push([new Date(),null,null,null,null,null]);
   const intervalMin = Date.now() - 90*86400000;
   const grantDates = [];
   const grantRows = grantDates.map((date, index) => [
@@ -2567,7 +2567,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const { state, events } = event.detail.refills;
     const usage = state.included_usage;
     if(!usage.cycle_began_at)return;
-    let current = allowanceSlots.find(slot => slot.at === intervals.at(-1).at) || allowanceSlots.find(slot => slot.kind === "current");
+    let current = allowanceSlots.find(slot => slot.at === intervals.at(-1)?.at) || allowanceSlots.find(slot => slot.kind === "current");
     const confirmed = events.filter(e => e.status?.startsWith("confirmed") && ["early-refill", "early-refill-confirmation", "scheduled-refill", "user-requested-reset"].includes(e.event_type))
       .sort((a,b) => a.occurred_at.localeCompare(b.occurred_at));
     if(!current){const first=confirmed[0];current={at:first?.occurred_at??usage.cycle_began_at,used:null,kind:"current",issuedKind:first?.event_type==="user-requested-reset"?"user":first?.event_type==="scheduled-refill"?"weekly":"early"};allowanceSlots.push(current);}
@@ -2579,11 +2579,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       else if (e.occurred_at > previous.at) intervals.push({ at: e.occurred_at, hours: (Date.parse(e.occurred_at) - Date.parse(previous.at))/3600000, regime });
       if (Number.isFinite(e.interrupted_used_percent)) {
         current.used = e.interrupted_used_percent;
-        current.kind = e.interrupted_used_percent_is_lower_bound ? "reconstructed" : (intervals.find(item => item.at === current.at)?.regime ?? "reconstructed");
+        current.kind = e.interrupted_used_percent_is_lower_bound ? "reconstructed" : (current.issuedKind ?? intervals.find(item => item.at === current.at)?.regime ?? "reconstructed");
       }
       const existingIndex = allowanceSlots.findIndex(item => item.at === e.occurred_at);
       if (existingIndex >= 0) allowanceSlots.splice(existingIndex, 1);
-      current = { at: e.occurred_at, used: null, kind: "current" };
+      current = { at: e.occurred_at, used: null, kind: "current", issuedKind: regime };
       allowanceSlots.push(current);
     }
     const pendingAt = usage.cycle_status?.startsWith("apparent") ? usage.pending_cycle_began_at : null;
@@ -2607,11 +2607,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       const ended = confirmed.find(item => item.occurred_at === allowanceSlots[index + 1].at);
       if (!ended || !Number.isFinite(ended.interrupted_used_percent)) continue;
       allowanceSlots[index].used = ended.interrupted_used_percent;
-      if (ended.interrupted_used_percent_is_lower_bound) allowanceSlots[index].kind = "reconstructed";
+      allowanceSlots[index].kind = ended.interrupted_used_percent_is_lower_bound ? "reconstructed" : (allowanceSlots[index].issuedKind ?? intervals.find(item => item.at === allowanceSlots[index].at)?.regime ?? "reconstructed");
     }
     const rows = intervals.map(d => [parse(d.at), d.hours, ...["early","weekly","user"].map(kind => d.regime === kind ? d.hours : null), null]);
     const lastAccepted = intervals.at(-1);
-    if (pendingAt && Date.parse(pendingAt) > Date.parse(lastAccepted.at)) {
+    if (pendingAt && lastAccepted && Date.parse(pendingAt) > Date.parse(lastAccepted.at)) {
       const hours = (Date.parse(pendingAt) - Date.parse(lastAccepted.at)) / 3600000;
       rows.push([parse(pendingAt), hours, null, null, null, hours]);
     }
@@ -2620,7 +2620,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const grantData = grants.map((at,i) => [parse(at), i ? (Date.parse(at)-Date.parse(grants[i-1]))/3600000 : null]);
     updatingWindow = true;
     try {
-      deltaGraph.updateOptions({ file: rows });
+      deltaGraph.updateOptions({ file: rows.length ? rows : [[new Date(),null,null,null,null,null]] });
       efficiencyGraph.updateOptions({ file: slots });
       bankedGraph.updateOptions({ file: grantData.length?grantData:[[new Date(),null]] });
     } finally { updatingWindow = false; }
