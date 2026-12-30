@@ -3,8 +3,8 @@
 After each successful scheduled observation, Steward reassesses plan fit and
 atomically replaces `state/plan-fit.json` (write a temporary file, then rename).
 This is derived judgment, not a raw observation. Never rewrite ledger history.
-The dashboard reads this file; refreshing it does not run another account check
-or invent a new plan recommendation.
+The dashboard reads this file. Manual Refresh checks the account, but does not
+invent a new plan recommendation. The scheduled agent updates this judgment.
 
 Consider the current cycle with roughly half the judgment emphasis, and recent
 same-tier history over 28 days with the other half. These are judgment weights,

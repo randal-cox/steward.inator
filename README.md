@@ -54,9 +54,11 @@ Do not copy synthetic demo readings into a real account ledger. Do not serve the
 | UX | Global range, persistent disclosures, movable/resizable settings, contrasting status badges and PDF export |
 | Evidence | Append-only readings/events/policies; replaceable state with exact evidence IDs |
 
-**Refresh reloads evidence; it does not ask an agent to judge plan fit or read a provider account.** A monitor performs those separate steps. Unknown readings remain unknown.
+**Refresh checks the live Codex balance and reloads evidence.** Plan-fit judgment remains a separate scheduled agent assessment. See [Live refresh](docs/live-refresh.md) for account-reader setup and behavior.
 
 ## Claude readiness
+
+For combined or separate activity charts, see [Running Codex and Claude together](docs/RUNNING-BOTH.md). The activity connection is optional and does not activate account monitoring.
 
 The calculations, evidence model, UX lessons and policies can be reused. A small [status-line normalizer](adapters/claude-statusline.mjs) is included as tested reference code. It is **not** a completed Claude dashboard adapter and installs no hooks. Claude web, Claude Code, API billing and subscription allowance must be treated as distinct sources and coverage domains. The porting plan calls out the missing work explicitly.
 

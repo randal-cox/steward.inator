@@ -33,7 +33,7 @@
    const card=root.querySelector('#'+id),heading=card?.querySelector('h2');attention(heading,card&&['review','consider-upgrade','consider-downgrade','unavailable'].includes(card.dataset.verdict));
    badge(heading,{'good-fit':'good',review:'caution','consider-upgrade':'danger','consider-downgrade':'caution',unavailable:'caution'}[card?.dataset.verdict]);
   }
-  for(const el of [root.querySelector('#refill-pace-card h2'),root.querySelector('.refill-availability')]){
+  for(const el of [root.querySelector('#refill-pace-card h2'),root.querySelector('#run-out-card h2'),root.querySelector('.refill-availability')]){
    const state=el?.closest('[data-availability]')?.dataset.availability;
    attention(el,['critical','limited','excess','unavailable','reset-due'].includes(state),state==='excess'?'week':'fail');
    badge(el,availabilityTone[state]);

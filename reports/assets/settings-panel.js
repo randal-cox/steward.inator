@@ -113,6 +113,11 @@
     onClose:()=>{if(record){fill(record.value);transaction?.begin();}announceDialog(false);}
   }});
   surface.backdrop.classList.add("steward-settings-backdrop");
+  // A moved dialog must remain reachable after narrowing the window or rotating a phone.
+  window.addEventListener("resize",()=>{
+    surface.dialog.style.removeProperty("--inator-dialog-x");
+    surface.dialog.style.removeProperty("--inator-dialog-y");
+  });
   const close=document.createElement("button");close.type="button";close.className="btn steward-dialog-close";close.setAttribute("aria-label","Close settings");close.dataset.dialogClose="";close.textContent="×";surface.heading.append(close);
   footer.remove();content.remove();
   const toggle = root.commons.createToolButton({label:"Settings",icon:root.commons.createInatorIcon("parameters"),onClick:()=>{

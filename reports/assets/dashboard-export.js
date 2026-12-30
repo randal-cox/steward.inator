@@ -9,9 +9,13 @@
     if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
     root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
     const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
+    const originalWidth=root.style.width,originalMaxWidth=root.style.maxWidth;
     try {
       await root.prepareRefillTokens?.();
       for(const {el} of details)el.open=true;
+      // Capture full tables even when the report is opened on a phone.
+      root.style.width=Math.max(960,Math.ceil(root.getBoundingClientRect().width))+'px';
+      root.style.maxWidth='none';
       await frame();await frame();await new Promise(resolve=>setTimeout(resolve,150));
       const clone=root.cloneNode(true);
       for(const el of clone.querySelectorAll('script,.inator-dialog-backdrop,.steward-fix-panel,.range-popover'))el.remove();
@@ -33,6 +37,7 @@
       status.textContent='Exporting PDF…';
     }catch(error){status.textContent='Could not capture the dashboard. Try again.';button.disabled=false;}
     finally {
+      root.style.width=originalWidth;root.style.maxWidth=originalMaxWidth;
       for(const {el,open} of details)el.open=open;
       await frame();await frame();root.exporting=false;
     }

@@ -15,7 +15,8 @@ export function refillPeriods(events,state,now=new Date().toISOString()){
  const ordered=[...starts.values()].filter(p=>p.since<=current&&p.since<now).sort((a,b)=>a.since.localeCompare(b.since));
  return ordered.map((p,i)=>{
   const currentPeriod=p.since===current,next=ordered[i+1]?.endedPrevious;
-  const percent=currentPeriod?state.included_usage.used_percent:next?.interrupted_used_percent;
+  const pending=state.included_usage.cycle_status?.startsWith('apparent');
+  const percent=currentPeriod?(pending?null:state.included_usage.used_percent):next?.interrupted_used_percent;
   const efficiency={percent:Number.isFinite(percent)?percent:null,lowerBound:!currentPeriod&&next?.interrupted_used_percent_is_lower_bound===true,current:currentPeriod,asOf:currentPeriod?state.updated_at:ordered[i+1]?.since,evidenceId:currentPeriod?state.derived_from?.[0]:next?.id};
   const {endedPrevious,...period}=p;
   return {...period,until:ordered[i+1]?.since??now,current:currentPeriod,efficiency};

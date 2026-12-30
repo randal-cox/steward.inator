@@ -1,3 +1,5 @@
+import {activitySnapshot,combineActivity} from './provider-activity.mjs';
+import {allowanceForecast} from './allowance-forecast.mjs';
 // Deterministic synthetic activity relative to a supplied clock. No account reads.
 import {DEFAULT_SETTINGS} from './steward-settings.mjs';
 export function demoData(now=new Date()){
@@ -18,5 +20,8 @@ export function demoData(now=new Date()){
  for(const r of reports){const total=r.rows.reduce((n,p)=>n+p.estimate.credits,0);r.rows.forEach(p=>p.estimatedShare=p.estimate.credits/total);}
  const timeline=periods.map((p,i)=>({...p,through:reports[i].until,costs:Object.fromEntries(reports[i].rows.map(r=>[r.name,r.estimate.credits]))}));
  const snapshot={refreshedAt:at,settings,timeZone:'UTC',threads:projects.map((project,i)=>({id:['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'][i],project,title:'thread '+(i+1),number:i+1,context:{used:[85000,72000,32000][i],limit:100000}})),refills:{state,events,assessment,pace:{status:'unavailable'},planFit:{status:'current',assessment:fit}},engagement,conversation};
+ const other={...engagement,data:Object.fromEntries(Object.entries(engagement.data).map(([d,minutes])=>[d,minutes.filter((_,i)=>i%2===0).map(n=>Math.min(1439,n+60))]))};
+ snapshot.activityHours=combineActivity(activitySnapshot({provider:'codex',timeZone:'UTC',engagement}),activitySnapshot({provider:'claude',timeZone:'UTC',engagement:other}),now);
+ snapshot.refills.forecast=allowanceForecast({readings:[{at:iso(-1),usedPercent:50},{at,usedPercent:72}],cycleBeganAt:iso(-3),resetsAt:iso(4),now});
  return {snapshot,configuration:{...settings,sections:[{id:'threads',name:'Projects',projectIds:projects.map((_,i)=>'demo-project-'+i)}],projects:projects.map((name,i)=>({id:'demo-project-'+i,name,roots:[]})),timeZone:'UTC',capabilities:{directMessaging:false,compact:false,codexTheme:false}},tokens:since=>{const period=periods.find(p=>p.since===since)||periods[0],index=periods.indexOf(period);return {periods,period,report:reports[index],timeline};}};
 }

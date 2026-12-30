@@ -3,17 +3,23 @@
   <path d="M20 12V9a4 4 0 0 1 8 0v3M17 14h14l4 6H13l4-6ZM15 20l-2 20h22l-2-20M11 43h26M17 40v3m14-3v3"/>
   <path d="M24 24c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="var(--steward-glow,#dcb45b)" stroke="var(--steward-glow,#dcb45b)"/>
   <path d="M7 20H3m42 0h-4M9 12 6 9m33 3 3-3" opacity=".55"/>
-</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><h2>Refresh reloads</h2><ul><li>Chat context usage, activity and conversation volume</li><li>Saved account data and analysis</li><li>Refill pace calculated from saved readings</li></ul><h2>Needs a monitoring check</h2><p>New account readings require a configured collector.</p><h2>Needs Steward analysis</h2><ul><li>Overall plan-fit recommendation</li><li>Interpretation of resets and anomalies</li></ul></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><p>Checks your balance and refreshes charts. Plan advice needs Steward review.</p></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
   <details data-steward-section="refills">
     <summary><span>Refills</span><span class="steward-summary-metrics tabular-nums">Awaiting account data</span></summary>
     <div class="steward-disclosure-content">
+    <details data-steward-section="refill-outlook" open>
+    <summary>Refill outlook</summary>
+    <div class="steward-disclosure-content">
     <div class="refill-status-cards">
-    <article id="monitoring-card" class="monitoring-card" aria-labelledby="monitoring-title"><h2 id="monitoring-title">Latest check</h2><p>Loading saved assessment…</p></article>
+    <article id="monitoring-card" class="monitoring-card" aria-labelledby="monitoring-title"><h2 id="monitoring-title">Latest check</h2><p>Loading…</p></article>
     <article id="refill-pace-card" class="monitoring-card" aria-labelledby="refill-pace-title"></article>
+    <article id="run-out-card" class="monitoring-card" aria-labelledby="run-out-title" hidden></article>
     </div>
+    </div>
+    </details>
 
   <hr class="refill-charts-divider">
-  <p class="text-small text-muted">Drag to zoom · Shift-drag to pan · Double-click to reset</p>
+  <p class="text-small text-muted chart-mouse-help">Drag to zoom · Shift-drag to pan · Double-click to reset</p>
 
     <div class="viz-row refill-legend" aria-label="Refill legend">
       <span><i class="delta-swatch delta-swatch--early" aria-hidden="true"></i>Early refill</span>
@@ -26,7 +32,7 @@
     <div class="steward-disclosure-content">
 
     <div id="refill-efficiency-readout" class="delta-readout text-small text-muted" aria-live="polite"></div>
-    <p class="text-small text-muted">Hollow markers are last-known or reconstructed readings; final usage may have been higher.</p>
+    <p class="text-small text-muted">Hollow = last known usage</p>
     <div id="refill-efficiency" role="img" aria-label="Time series showing the percentage of each issued allowance that was consumed, including the incomplete current allowance."></div>
     </div>
   </details>
@@ -55,7 +61,7 @@
       <details id="project-cost-section" data-steward-section="project-cost">
         <summary id="refill-cost-history-title">Project cost over time</summary>
         <div class="steward-disclosure-content">
-        <p class="text-small text-muted">Credit equivalent per refill · Top five projects in the selected time range<span id="refill-cost-current-note" hidden> · Current refill incomplete</span></p>
+        <p class="text-small text-muted">Top five projects<span id="refill-cost-current-note" hidden> · Current</span></p>
         <div id="refill-cost-history" role="img" aria-label="Estimated credit equivalent per refill for major projects over time"></div>
         <div id="refill-cost-history-legend" class="text-small tabular-nums"></div>
         <p class="text-small text-muted">Click near a refill date to view its table.</p>
@@ -67,21 +73,21 @@
       <label for="refill-token-period">Refill period</label>
       <select id="refill-token-period" class="form-control"><option value="">Current refill</option></select>
       <p id="refill-token-efficiency" class="tabular-nums" role="status"></p>
-      <p class="text-small text-muted">All local projects · Ranked by estimated standard-rate cost</p>
-      <div class="conversation-table-scroll"><table class="conversation-table" aria-label="Estimated token cost by project"><thead><tr><th scope="col">Rank</th><th scope="col">Project</th><th scope="col">Share of estimated cost</th><th scope="col">Credit equivalent</th><th scope="col">Fresh input</th><th scope="col">Cached input</th><th scope="col">Output</th></tr></thead><tbody id="refill-token-rows"></tbody></table></div>
-      <p id="refill-token-status" class="text-small text-muted" role="status">Open to load usage.</p>
-      <p class="text-small text-muted">Rough cost shares · <a href="https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business" target="_blank" rel="noopener">Standard model rates</a> · Excludes Skydive time and free safety reviews.</p>
+
+      <div class="conversation-table-scroll" tabindex="0" role="region" aria-label="Project costs, scroll horizontally"><table class="conversation-table" aria-label="Estimated token cost by project"><thead><tr><th scope="col">Rank</th><th scope="col">Project</th><th scope="col">Share of estimated cost</th><th scope="col">Credit equivalent</th><th scope="col">Fresh input</th><th scope="col">Cached input</th><th scope="col">Output</th></tr></thead><tbody id="refill-token-rows"></tbody></table></div>
+      <p id="refill-token-status" class="text-small text-muted" role="status"></p>
+      <p class="text-small text-muted"><a href="https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business" target="_blank" rel="noopener">Model rates</a></p>
     </div>
   </details>
       <details data-steward-section="project-totals"><summary>Overall project use</summary><div class="steward-disclosure-content">
       <p class="text-small text-muted">All time · Main threads, including archived</p>
-      <div class="conversation-table-scroll">
+      <div class="conversation-table-scroll" tabindex="0" role="region" aria-label="Project totals, scroll horizontally">
         <table class="conversation-table" aria-label="Conversation volume by project">
           <thead><tr><th scope="col">Rank</th><th scope="col"><button type="button" data-volume-sort="name">Project</button></th><th scope="col"><button type="button" data-volume-sort="myWords">Your words</button></th><th scope="col"><button type="button" data-volume-sort="yourWords">Assistant words</button></th><th scope="col"><button type="button" data-volume-sort="chatCount">Thread count</button></th><th scope="col"><button type="button" data-volume-sort="folderBytes">Folder size</button></th><th scope="col"><button type="button" data-volume-sort="sourceBytes">Source size</button></th><th scope="col"><button type="button" data-volume-sort="activeDays">Active days</button></th></tr></thead>
           <tbody id="conversation-rows"></tbody>
         </table>
       </div>
-      <p class="text-small text-muted">Folder size includes all contents. Source size counts code, docs and configuration, excluding dependencies, generated files, Git history and lockfiles. Active days count local days with your messages.</p>
+
       <p id="project-size-freshness" class="text-small text-muted" role="status"></p>
       <p id="conversation-status" class="text-small text-muted" role="status">Loading conversation volume…</p>
       </div></details>
@@ -92,12 +98,15 @@
     <div class="steward-disclosure-content">
 <section id="inator-rhythm" aria-label="Activity by time of day">
   <details data-steward-section="activity-hours"><summary>Estimated hours per day</summary><div class="steward-disclosure-content">
-    <p class="text-small text-muted">Each 15-minute interval with one of your messages counts as ¼ hour. Today is incomplete. The 14-day average uses completed days. Purple shading marks weekends.</p>
+    <fieldset id="hours-source-switch" hidden><legend>Source</legend><label><input type="radio" name="hours-source" value="codex">Codex</label><label><input type="radio" name="hours-source" value="claude">Claude</label><label><input type="radio" name="hours-source" value="both">Both</label><label><input type="radio" name="hours-source" value="combined" checked>Combined</label></fieldset>
+    <div class="hours-average-controls"><label for="hours-average-window">Average</label><select id="hours-average-window" class="form-select"><option value="14">14 days</option><option value="30">30 days</option><option value="60" selected>60 days</option><option value="custom">Custom</option></select><label class="hours-average-custom" hidden><input id="hours-average-days" class="form-control" type="number" min="2" max="365" step="1" value="60" aria-label="Average days" required>days</label></div>
+    <p id="hours-average-status" class="text-small text-muted" role="status"></p>
+    <p id="rhythm-hours-source" class="text-small text-muted">Codex</p>
     <div id="rhythm-hours-legend" class="text-small tabular-nums"></div>
     <div id="rhythm-hours" style="height:280px;width:100%" role="img" aria-label="Estimated hours per day over time"></div>
   </div></details>
   <details data-steward-section="activity-profile"><summary>Daily activity</summary><div class="steward-disclosure-content">
-  <p class="text-small text-muted">Shading marks family time.</p>
+
   <div id="rhythm-line"></div>
   </div></details>
   <details data-steward-section="activity-day"><summary>Activity by time of day</summary><div class="steward-disclosure-content">
@@ -107,10 +116,12 @@
     <label class="form-label">Ends <input class="form-control" type="time" id="rhythm-end"></label>
   </div>
   <p id="rhythm-summary" aria-live="polite"></p>
+  <div class="rhythm-grid-scroll" tabindex="0" role="region" aria-label="Activity grid, scroll horizontally"><div class="rhythm-grid-inner">
   <div class="rhythm-row text-small text-muted"><span>Date</span><div class="rhythm-axis"><span style="left:0%">12 AM</span><span style="left:12.5%">3 AM</span><span style="left:25%">6 AM</span><span style="left:37.5%">9 AM</span><span style="left:50%">Noon</span><span style="left:62.5%">3 PM</span><span style="left:75%">6 PM</span><span style="left:87.5%">9 PM</span><span style="left:100%">12 AM</span></div><span class="rhythm-tot">Est. hours</span></div>
   <div id="rhythm-grid" role="group" aria-label="Daily message density by time of day"></div>
+  </div></div>
   <div class="viz-row text-small" id="rhythm-scale" aria-label="Messages per bin color scale"></div>
-  <p id="rhythm-note" class="text-small text-muted">Outline marks family time; stripes mark time after today’s snapshot. Purple marks weekends.</p>
+
   </div></details>
 </section>
     </div>
@@ -118,7 +129,7 @@
   <details data-steward-section="threads">
     <summary>Thread health<span class="steward-summary-metrics tabular-nums"><span class="thread-review">No readings</span> · <span class="thread-urgent">No readings</span></span></summary>
     <div class="steward-disclosure-content">
-    <p class="text-small text-muted">Live readings require Steward’s local service. Chat actions require Codex.</p>
+
     <h2>Context window used</h2>
     <div class="viz-row thread-health-filter"><label class="form-label">Minimum context used<select id="thread-health-minimum" class="form-select"><option value="0">All chats</option><option value="25">25%</option><option value="50" selected>50%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option></select></label><span id="thread-filter-status" class="text-small text-muted" role="status"></span></div>
     <div class="viz-row"><span id="thread-refresh-status" role="status" class="text-small text-muted"></span></div>
@@ -131,12 +142,12 @@
         <fieldset><legend>Projects</legend><div class="steward-settings-grid">
           <label class="form-label">Track by<select class="form-select" name="scopeKind"><option value="section">Sidebar sections</option><option value="folders">Folder paths</option></select></label>
           <fieldset id="settings-sections" class="steward-choice-group steward-wide"><legend>Sidebar sections</legend><div id="section-choices" class="steward-choices"></div></fieldset>
-          <label id="settings-folders" class="form-label steward-wide">Folder paths<textarea class="form-control" name="roots" rows="2" placeholder="One absolute path per line"></textarea></label>
+          <label id="settings-folders" class="form-label steward-wide">Folder paths<textarea class="form-control" name="roots" rows="2" placeholder="One folder per line"></textarea></label>
           <fieldset class="steward-choice-group steward-wide"><legend>Other projects</legend><div id="project-choices" class="steward-choices"></div><p id="no-other-projects" class="text-small text-muted" hidden>All projects are already included.</p></fieldset>
         </div></fieldset>
         <fieldset><legend>Project Health</legend><div class="steward-settings-grid">
           <label class="form-label">Show<select class="form-select" name="strategy"><option value="recent">Most recently active chat per project</option><option value="numbered">Highest numbered chat per project</option><option value="newest">Newest chat per project</option><option value="pinned">Pinned chats</option><option value="all">All unarchived chats</option></select></label>
-          <label class="form-label">Numbered chat pattern<input class="form-control" name="nameTemplate" placeholder="thread {n}" maxlength="120"><span class="text-small text-muted">Use {n} for the number. If none match, uses the most recent chat.</span></label>
+          <label class="form-label">Numbered chat pattern<input class="form-control" name="nameTemplate" placeholder="thread {n}" maxlength="120"><span class="text-small text-muted">Use {n} for the number.</span></label>
           <label class="form-label">Review at (% context used)<input class="form-control" name="review" type="number" min="1" max="99"></label>
           <label class="form-label">Urgent at (% context used)<input class="form-control" name="urgent" type="number" min="2" max="100"></label>
         </div></fieldset>
@@ -1796,6 +1807,32 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dygraphs@2.2.1/dist/dygraph.min.css">
 <script src="https://cdn.jsdelivr.net/npm/dygraphs@2.2.1/dist/dygraph.min.js"></script>
+<script id="steward-chart-dates-runtime">
+(() => {
+  const month=at=>{
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:window.stewardTimeZone?.()??'UTC',year:'numeric',month:'2-digit'}).formatToParts(new Date(at));
+    return parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
+  };
+  window.stewardMonthAxis={axisLabelFormatter:month,pixelsPerLabel:85,ticker:(min,max,pixels)=>{
+    const first=month(min),last=month(max),ticks=[{v:min,label:first}];
+    let y=Number(first.slice(0,4)),m=Number(first.slice(5));
+    for(let i=0;i<130;i++){
+      if(++m>12){m=1;y++;}
+      const label=y+'-'+String(m).padStart(2,'0');if(label>last)break;
+      const day=label+'-01',v=document.getElementById('steward-refill-pattern').localMidnight(day);
+      if(v>min&&v<=max)ticks.push({v,label});
+    }
+    if(max<=min||pixels<=0)return ticks.slice(0,1);
+    const gap=(a,b)=>(b.v-a.v)/(max-min)*pixels;
+    // Prefer the calendar boundary when the partial first month crowds it.
+    if(ticks.length>1&&gap(ticks[0],ticks[1])<85)ticks.shift();
+    const spaced=[];
+    for(const tick of ticks)if(!spaced.length||gap(spaced.at(-1),tick)>=85)spaced.push(tick);
+    return spaced;
+  }};
+})();
+
+</script>
 <script>
 (() => {
   const root = document.getElementById("steward-refill-pattern");
@@ -1932,20 +1969,21 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const clock = dashboardStatus.querySelector("time");
     if (!clock) return;
     const minutes = Math.max(0,Math.floor((Date.now()-dashboardUpdatedAt)/60000));
-    clock.textContent = minutes === 0 ? "just now" : minutes < 60 ? minutes + " min ago" : minutes < 1440 ? Math.floor(minutes/60) + " hr ago" : Math.floor(minutes/1440) + " days ago";
+    clock.textContent = minutes < 60 ? minutes + " min" : minutes < 1440 ? Math.floor(minutes/60) + " hr" : Math.floor(minutes/1440) + " d";
   }
   function showDashboardTimestamp(at) {
     dashboardUpdatedAt = Date.parse(at);
     const clock = document.createElement("time");
     clock.dateTime = at;
-    clock.title = new Date(at).toLocaleString();
+    clock.title = "Dashboard refreshed: "+new Date(at).toLocaleString();
     dashboardStatus.replaceChildren(clock);
     updateDashboardAge();
   }
   setInterval(updateDashboardAge, 15000);
   document.addEventListener("visibilitychange", updateDashboardAge);
-  let refreshing = false;
+  let refreshing = false,refreshWatchdog;
   let queuedDashboardRefresh = false;
+  let queuedAccountRefresh = false;
   function showRefreshBusy(busy) {
     root.commons.setToolButtonState(refresh, {label:busy ? "Refreshing…" : "Refresh",status:busy ? "running" : "idle",statusText:"",disabled:busy});
     refresh.querySelector("strong").textContent = busy ? "Refreshing…" : "Refresh";
@@ -1957,19 +1995,24 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   const savedMinimum=root.stewardPreferences.read("healthMinimum");
   if([0,25,50,70,80,90].includes(savedMinimum)) minimumControl.value=String(savedMinimum);
   minimumControl.addEventListener("change",()=>{root.stewardPreferences.write("healthMinimum",Number(minimumControl.value));renderThreads(lastThreads);});
-  function requestRefresh(manual = false, all = false) {
+  function requestRefresh(manual = false, all = false, account = false) {
     if(root.exporting)return;
     if (refreshing) {
-      if (manual && all) {queuedDashboardRefresh = true;showRefreshBusy(true);}
+      if (manual && all) {queuedDashboardRefresh = true;queuedAccountRefresh ||= account;showRefreshBusy(true);}
       return;
     }
     if (!manual && (document.hidden || !healthSection.open || panel.isConnected)) return;
     refreshing = true;
+    clearTimeout(refreshWatchdog);
+    refreshWatchdog=setTimeout(()=>{
+      refreshing=false;queuedDashboardRefresh=false;queuedAccountRefresh=false;showRefreshBusy(false);
+      dashboardStatus.textContent='Refresh timed out. Try again.';
+    },all?60000:15000);
     if (manual && all) showRefreshBusy(true);
     if (!lastRows) list.replaceChildren();
-    window.dispatchEvent(new CustomEvent("steward:refresh-thread-health", { detail: { all } }));
+    window.dispatchEvent(new CustomEvent("steward:refresh-thread-health", { detail: { all, account } }));
   }
-  root.refreshDashboard = () => requestRefresh(true,true);
+  root.refreshDashboard = () => requestRefresh(true,true,true);
   refresh.addEventListener("click", root.refreshDashboard);
   queueMicrotask(() => requestRefresh(true, true));
   healthSection.addEventListener("toggle", () => requestRefresh());
@@ -1977,9 +2020,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   setInterval(() => requestRefresh(), 15000);
   window.addEventListener("steward:thread-health-result", event => {
     refreshing = false;
+    clearTimeout(refreshWatchdog);
     if (queuedDashboardRefresh) {
       queuedDashboardRefresh = false;
-      queueMicrotask(() => requestRefresh(true,true));
+      const account = queuedAccountRefresh;queuedAccountRefresh = false;
+      queueMicrotask(() => requestRefresh(true,true,account));
     } else showRefreshBusy(false);
     const { threads, refreshedAt, error, healthError, all, refillsError, engagementError, conversationError } = event.detail;
     if (event.detail.settings && event.detail.settings.revision < (root.settingsRevision ?? 0)) {
@@ -1988,7 +2033,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       return;
     }
     if (all) {
-      const failure = error || [healthError, refillsError, engagementError, conversationError].filter(Boolean).join(" ");
+      const failure = error || [event.detail.accountError,healthError, refillsError, engagementError, conversationError].filter(Boolean).join(" ");
       if (failure) dashboardStatus.textContent = failure;
       else showDashboardTimestamp(refreshedAt);
     }
@@ -2112,9 +2157,6 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     draw();
   });
   let dateWindow = [-Infinity, Infinity];
-  let hoursGraph=null;
-  const hoursChart=root.querySelector("#rhythm-hours");
-  new ResizeObserver(()=>hoursGraph?.resize()).observe(hoursChart);
   const minutes = value => value ? Number(value.slice(0,2))*60 + Number(value.slice(3)) : null;
   const time = value => String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");
   const lineChart = root.querySelector("#rhythm-line");
@@ -2171,23 +2213,14 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     });
     const firstRecorded = visibleDays.findIndex(day => (data[day]?.length ?? 0) > 0);
     visibleDays = firstRecorded < 0 ? [] : visibleDays.slice(firstRecorded);
-    hoursChart.hidden=!visibleDays.length;
     if (!visibleDays.length) {
-      root.querySelector("#rhythm-hours-legend").textContent="No activity data in this date range.";
       root.querySelector("#rhythm-summary").textContent = "No activity data in this date range.";
       return;
     }
     const totals = Array(1440/size).fill(0);
     let estimatedHours = 0;
     let completeDays = 0;
-    const dailyCounts = new Map(),dailyHours=[];
-    const firstAvailable=Object.keys(data).sort()[0];
-    const completed=sampleDays.filter(day=>day>=firstAvailable&&day<today).sort();
-    const rollingHours=new Map();
-    const completedHours=completed.map(day=>new Set((data[day]??[]).map(value=>Math.floor(value/15))).size/4);
-    for(let i=13;i<completed.length;i++)rollingHours.set(completed[i],completedHours.slice(i-13,i+1).reduce((sum,hours)=>sum+hours,0)/14);
-    if(completed.length>=14)rollingHours.set(today,completedHours.slice(-14).reduce((sum,hours)=>sum+hours,0)/14);
-
+    const dailyCounts = new Map();
     for (const date of [...visibleDays].sort().reverse()) {
       const values = data[date] ?? [];
       messages += values.length;
@@ -2201,7 +2234,6 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       }
       dailyCounts.set(date, counts);
       const hours = new Set(values.map(value=>Math.floor(value/15))).size / 4;
-      dailyHours.push([new Date(root.closest("#steward-refill-pattern").localMidnight(date)),date===today?null:hours,date===today?hours:null,rollingHours.get(date)??null]);
       if (date !== today) {
         counts.forEach((count, index) => totals[index] += count);
         estimatedHours += hours;
@@ -2209,18 +2241,6 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       }
       drawRow(dayLabel(date), counts, hours, false, date === today, date);
     }
-    dailyHours.sort((a,b)=>a[0]-b[0]);
-    const localMidnight=root.closest('#steward-refill-pattern').localMidnight;
-    const weekends=visibleDays.filter(day=>[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())).map(day=>[localMidnight(day),localMidnight(new Date(Date.parse(day+'T12:00:00Z')+86400000).toISOString().slice(0,10))]);
-    const hoursOptions={labels:['Day','Estimated hours','Today so far','14-day average'],colors:['#55aaff','#39be83','#e9b95e'],series:{'14-day average':{drawPoints:false,strokeWidth:3}},ylabel:'Estimated hours',drawPoints:true,pointSize:3,strokeWidth:2,valueRange:[0,null],legend:'always',labelsDiv:root.querySelector('#rhythm-hours-legend'),
-      axes:{x:{valueFormatter:x=>new Date(x).toLocaleDateString()},y:{valueFormatter:y=>y.toFixed(1)+' h'}},
-      underlayCallback:(context,area,graph)=>{
-        context.save();context.fillStyle='#b991e8';context.globalAlpha=.10;
-        for(const [start,end] of weekends){const left=Math.max(area.x,graph.toDomXCoord(start)),right=Math.min(area.x+area.w,graph.toDomXCoord(end));if(right>left)context.fillRect(left,area.y,right-left,area.h);}
-        context.restore();
-      }};
-    if(hoursGraph)hoursGraph.updateOptions({file:dailyHours,...hoursOptions});
-    else hoursGraph=new Dygraph(hoursChart,dailyHours,hoursOptions);
     if (completeDays) {
       const average = totals.map(count => count / completeDays);
       drawRow("Average", average, estimatedHours / completeDays, true);
@@ -2324,7 +2344,8 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     d.hours,
     d.regime === "early" ? d.hours : null,
     d.regime === "weekly" ? d.hours : null,
-    d.regime === "user" ? d.hours : null
+    d.regime === "user" ? d.hours : null,
+    null
   ]);
   if(!intervalRows.length)intervalRows.push([new Date(),null,null,null,null]);
   const intervalMin = Date.now() - 90*86400000;
@@ -2410,7 +2431,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     dblclick: () => setSharedWindow(windowForDays("months3"), null, "months3")
   };
   const deltaGraph = new Dygraph(root.querySelector("#refill-deltas"), intervalRows, {
-    labels: ["Date", "Cadence", "Early refill", "Weekly refill", "User reset"],
+    labels: ["Date", "Cadence", "Early refill", "Weekly refill", "User reset", "Current"],
     labelsUTC: true,
     ylabel: "Elapsed time (hours)",
     xlabel: "Refill date (UTC)",
@@ -2426,7 +2447,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     legendFormatter: data => {
       if (data.x == null) return "";
       const active = data.series.filter(series => series.isVisible && series.y != null && series.label !== "Cadence");
-      const details = active.map(series => `<span style="color:${series.color}">${series.labelHTML}: ${series.yHTML}</span>`).join(" · ");
+      const details = active.map(series => `<span style="color:${series.color}">${series.labelHTML}: ${series.yHTML}${series.label === "Current" ? " · awaiting confirmation" : ""}</span>`).join(" · ");
       return details ? `${data.xHTML} · ${details}` : data.xHTML;
     },
     animatedZooms: false,
@@ -2439,10 +2460,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       "Cadence": { strokeWidth: 1.5, drawPoints: false },
       "Early refill": { strokeWidth: 0, pointSize: 4 },
       "Weekly refill": { strokeWidth: 0, pointSize: 5 },
-      "User reset": { strokeWidth: 0, pointSize: 6 }
+      "User reset": { strokeWidth: 0, pointSize: 6 },
+      "Current": { strokeWidth: 0, pointSize: 6 }
     },
     axes: {
-      x: { pixelsPerLabel: 85 },
+      x: { ...window.stewardRefillAxis },
       y: {
         ticker: () => [0, 25, 50, 75, 100, 125, 150, 175].map(value => ({ v: value, label: `${value}h` })),
         axisLabelFormatter: value => `${value}h`,
@@ -2514,7 +2536,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       "Current": { strokeWidth: 0, pointSize: 6 }
     },
     axes: {
-      x: { pixelsPerLabel: 85 },
+      x: { ...window.stewardRefillAxis },
       y: {
         ticker: () => [0, 20, 40, 60, 80, 100].map(value => ({ v: value, label: `${value}%` })),
         axisLabelFormatter: value => `${value}%`,
@@ -2536,7 +2558,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     interactionModel: sharedInteraction,
     drawCallback: syncDateWindow,
     axes: {
-      x: { pixelsPerLabel: 85 },
+      x: { ...window.stewardRefillAxis },
       y: { valueFormatter: value => `${value.toFixed(1)} hours` }
     }
   });
@@ -2545,7 +2567,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const { state, events } = event.detail.refills;
     const usage = state.included_usage;
     if(!usage.cycle_began_at)return;
-    let current = allowanceSlots.find(slot => slot.kind === "current");
+    let current = allowanceSlots.find(slot => slot.at === intervals.at(-1).at) || allowanceSlots.find(slot => slot.kind === "current");
     const confirmed = events.filter(e => e.status?.startsWith("confirmed") && ["early-refill", "early-refill-confirmation", "scheduled-refill", "user-requested-reset"].includes(e.event_type))
       .sort((a,b) => a.occurred_at.localeCompare(b.occurred_at));
     if(!current){const first=confirmed[0];current={at:first?.occurred_at??usage.cycle_began_at,used:null,kind:"current",issuedKind:first?.event_type==="user-requested-reset"?"user":first?.event_type==="scheduled-refill"?"weekly":"early"};allowanceSlots.push(current);}
@@ -2559,11 +2581,26 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
         current.used = e.interrupted_used_percent;
         current.kind = e.interrupted_used_percent_is_lower_bound ? "reconstructed" : (intervals.find(item => item.at === current.at)?.regime ?? "reconstructed");
       }
+      const existingIndex = allowanceSlots.findIndex(item => item.at === e.occurred_at);
+      if (existingIndex >= 0) allowanceSlots.splice(existingIndex, 1);
       current = { at: e.occurred_at, used: null, kind: "current" };
       allowanceSlots.push(current);
     }
-    let slot = allowanceSlots.find(item => item.at === usage.cycle_began_at);
-    if (!slot) { slot = { at: usage.cycle_began_at }; allowanceSlots.push(slot); }
+    const pendingAt = usage.cycle_status?.startsWith("apparent") ? usage.pending_cycle_began_at : null;
+    const displayAt = pendingAt || usage.cycle_began_at;
+    if (pendingAt) {
+      const pendingEvent = events.find(e => e.status === "apparent" && e.occurred_at === pendingAt);
+      const previousSlot = allowanceSlots.find(item => item.at === usage.cycle_began_at);
+      if (previousSlot && Number.isFinite(pendingEvent?.interrupted_used_percent)) {
+        previousSlot.used = pendingEvent.interrupted_used_percent;
+        previousSlot.kind = "reconstructed";
+      }
+      // Provisional points are rebuilt each refresh, never added to accepted intervals.
+      const pendingIndex = allowanceSlots.findIndex(item => item.at === pendingAt);
+      if (pendingIndex >= 0) allowanceSlots.splice(pendingIndex, 1);
+    }
+    let slot = allowanceSlots.find(item => item.at === displayAt);
+    if (!slot) { slot = { at: displayAt }; allowanceSlots.push(slot); }
     slot.used = usage.used_percent;
     slot.kind = "current";
     for (let index = 0; index + 1 < allowanceSlots.length; index++) {
@@ -2572,7 +2609,12 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       allowanceSlots[index].used = ended.interrupted_used_percent;
       if (ended.interrupted_used_percent_is_lower_bound) allowanceSlots[index].kind = "reconstructed";
     }
-    const rows = intervals.map(d => [parse(d.at), d.hours, ...["early","weekly","user"].map(kind => d.regime === kind ? d.hours : null)]);
+    const rows = intervals.map(d => [parse(d.at), d.hours, ...["early","weekly","user"].map(kind => d.regime === kind ? d.hours : null), null]);
+    const lastAccepted = intervals.at(-1);
+    if (pendingAt && Date.parse(pendingAt) > Date.parse(lastAccepted.at)) {
+      const hours = (Date.parse(pendingAt) - Date.parse(lastAccepted.at)) / 3600000;
+      rows.push([parse(pendingAt), hours, null, null, null, hours]);
+    }
     const slots = allowanceRows();
     const grants = [...new Set([...grantDates, ...events.filter(e => e.event_type === "banked-reset-grant" && e.status === "confirmed").map(e => e.occurred_at)])].sort();
     const grantData = grants.map((at,i) => [parse(at), i ? (Date.parse(at)-Date.parse(grants[i-1]))/3600000 : null]);
@@ -2640,19 +2682,17 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const saved=snapshot.planFit, fit=saved?.assessment;
     const current=saved?.status==='current' && fit && Date.now()-Date.parse(fit.based_on_observation_at)<=86400000;
     card.dataset.verdict=current?fit.verdict:'unavailable';
-    const heading=document.createElement('h2');heading.id='monitoring-title';heading.textContent=current?fit.headline:'Plan assessment awaiting update';
-    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=current?fit.summary:'The next monitoring check will reassess your plan.';
+    const heading=document.createElement('h2');heading.id='monitoring-title';heading.textContent=current?fit.headline:'Plan assessment needs updating';
+    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=current?fit.summary:'';
     const details=document.createElement('details');details.className='monitoring-details';details.open=open;
     const trigger=document.createElement('summary');trigger.textContent='Details';details.append(trigger);
     if(fit) {
-      if(!current){const stale=document.createElement('p');stale.textContent='Last saved assessment (no longer current).';details.append(stale);}
+      if(!current){const stale=document.createElement('p');stale.textContent='Previous assessment';details.append(stale);}
       const advice=document.createElement('p');advice.textContent=fit.recommendation;details.append(advice);
-      for(const reason of fit.rationale){const p=document.createElement('p');p.textContent=reason;details.append(p);}
-      const confidence=document.createElement('p');confidence.className='text-small text-muted';confidence.textContent='Confidence: '+fit.confidence+'.';details.append(confidence);
-      const time=document.createElement('time');time.dateTime=fit.based_on_observation_at;time.className='text-small text-muted';time.textContent='Based on the '+new Date(fit.based_on_observation_at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.()})+' check.';details.append(time);
-      if(!current){const stale=document.createElement('p');stale.textContent='A new account check and assessment are needed.';details.append(stale);}
-    } else {const p=document.createElement('p');p.textContent='No current plan assessment is available.';details.append(p);}
-    card.replaceChildren(heading,summary,details);
+      const time=document.createElement('time');time.dateTime=fit.based_on_observation_at;time.className='text-small text-muted';time.textContent='Assessed '+new Date(fit.based_on_observation_at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.()});details.append(time);
+
+    }
+    card.replaceChildren(heading);if(current)card.append(summary);if(fit)card.append(details);
   }
   function renderPace() {
     const card=document.getElementById('refill-pace-card'),p=snapshot.pace;
@@ -2660,11 +2700,12 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const current=p && p.status!=='unavailable' && Date.now()-Date.parse(p.observedAt)<=86400000 && Date.now()<Date.parse(p.resetsAt);
     const state=snapshot.state,a=availability(state?.included_usage,state?.updated_at);
     const valid=Number.isFinite(a.percent);
+    const pending=state?.included_usage?.cycle_status?.startsWith('apparent');
     card.dataset.availability=a.status;delete card.dataset.verdict;
-    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':a.status==='reset-due'?'Refill due':'Availability awaiting update';
-    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':'A new account check is needed.';
+    const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':pending?'Refill detected':a.status==='reset-due'?'Refill due':'Availability awaiting update';
+    const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':pending?'Awaiting refill confirmation':'';
     const section=document.getElementById('steward-refill-pattern').querySelector('details[data-steward-section="refills"] > summary .steward-summary-metrics');
-    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':heading.textContent;
+    const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':pending?state.included_usage.remaining_percent+'% left · Refill detected':heading.textContent;
     section.replaceChildren(indicator,document.createTextNode(' · '+(state?.banked_resets?.available_count??snapshot.assessment?.bankedResets??'—')+' banked resets'));
     const countdown=document.createElement('p');countdown.className='text-small text-muted';
     const left=Date.parse(state?.included_usage?.resets_at)-Date.now();
@@ -2673,22 +2714,38 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const details=document.createElement('details');details.className='monitoring-details';details.open=open;
     const trigger=document.createElement('summary');trigger.textContent='Details';details.append(trigger);
     if(valid){
-      const explanation=document.createElement('p');explanation.textContent='100% matches the cycle’s average daily allowance. Below 50% is severely constrained; 80–125% is balanced; above 200% leaves more than twice the cycle’s daily average.';details.append(explanation);
-      const basis=document.createElement('p');basis.className='text-small text-muted';basis.textContent='Uses the last checked balance and time remaining now; it updates each minute. It does not assume you work every day or that an early refill will arrive.';details.append(basis);
+      const explanation=document.createElement('p');explanation.textContent='100% = normal daily allowance.';details.append(explanation);
     }
     if(current) {
-      const cycle=document.createElement('p');cycle.textContent='At the balance check, whole-cycle pace was '+(p.usedPercent/p.cycleHours).toFixed(2)+' percentage points per wall-clock hour over '+p.cycleHours.toFixed(1)+' hours. At that rate, '+(p.projectedPercent<=100?'about '+Math.round(100-p.projectedPercent)+'% would remain at refill.':'the allowance would be exhausted before refill.');details.append(cycle);
-
-      if(p.recentProjectedPercent!==null){const interval=document.createElement('p');interval.className=p.recentProjectedPercent>100?'refill-pace-caution':'';interval.textContent='Recent interval ('+p.intervalHours.toFixed(1)+' hours): '+p.burnPoints+' percentage points used. If that rate continued, about '+Math.round(p.recentProjectedPercent)+'% of the allowance would be needed by refill.';details.append(interval);}
-      const caveat=document.createElement('p');caveat.className='text-small text-muted';caveat.textContent='These are wall-clock projections, not active-work rates. Usage may change.';details.append(caveat);
-      const time=document.createElement('time');time.dateTime=p.observedAt;time.className='text-small text-muted';time.textContent='Based on the '+new Date(p.observedAt).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.()})+' check.';details.append(time);
+      const cycle=document.createElement('p');cycle.textContent='Cycle pace: '+(p.usedPercent/p.cycleHours).toFixed(2)+'%/hour · '+Math.round(p.projectedPercent)+'% projected at refill';details.append(cycle);
+      if(p.burnPoints!==null){const interval=document.createElement('p');interval.textContent='Last '+p.intervalHours.toFixed(1)+' hours: '+p.burnPoints+'% used';details.append(interval);}
     }
     card.replaceChildren(heading,summary,countdown);
 
     if(valid||current)card.append(details);
-    if(valid){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
+    if(Number.isFinite(Date.parse(state?.updated_at))){const age=document.createElement('p');age.className='text-small text-muted';const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(state.updated_at))/60000));age.textContent='Balance checked '+(minutes<1?'just now':minutes<60?minutes+' min ago':Math.floor(minutes/60)+'h ago');card.append(age);}
   }
-  function renderAll(){render();renderPace();}
+  function renderForecast(){
+    const card=document.getElementById('run-out-card');if(!card)return;
+    const p=snapshot.forecast;
+    card.hidden=!p||snapshot.state?.included_usage?.cycle_status?.startsWith('apparent');if(card.hidden)return;
+    const open=card.querySelector('details')?.open??false;
+    const current=p.status!=='unavailable'&&Date.now()-Date.parse(p.observedAt)<=86400000&&Date.now()<Date.parse(p.resetsAt);
+    card.dataset.availability=!current?'unavailable':p.status==='lasts'?'balanced':'critical';
+    const heading=document.createElement('h2');heading.id='run-out-title';heading.textContent='Estimated run-out';
+    const summary=document.createElement('p');summary.className='monitoring-summary';
+    const when=at=>new Date(at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.(),weekday:'short',hour:'numeric',minute:'2-digit'});
+    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
+    card.replaceChildren(heading,summary);
+    if(current&&Number.isFinite(p.intervalHours)){
+      const detail=document.createElement('details');detail.className='monitoring-details';detail.open=open;
+      const trigger=document.createElement('summary');trigger.textContent='Details';detail.append(trigger);
+      const basis=document.createElement('p');basis.className='text-small text-muted';basis.textContent=p.burnPoints+'% used in '+p.intervalHours.toFixed(1)+'h';card.append(basis);
+      if(p.recent){const recent=document.createElement('p');recent.textContent='Last '+p.recent.intervalHours.toFixed(1)+' hours: '+(p.recent.runsOutAt?'runs out '+when(p.recent.runsOutAt):'lasts until refill');detail.append(recent);}
+      card.append(detail);
+    }
+  }
+  function renderAll(){render();renderPace();renderForecast();}
   renderAll();
   window.addEventListener('steward:thread-health-result',event=>{if(event.detail.refills){snapshot=event.detail.refills;renderAll();}});
   setInterval(renderAll,60000);
@@ -2811,6 +2868,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     onClose:()=>{if(record){fill(record.value);transaction?.begin();}announceDialog(false);}
   }});
   surface.backdrop.classList.add("steward-settings-backdrop");
+  // A moved dialog must remain reachable after narrowing the window or rotating a phone.
+  window.addEventListener("resize",()=>{
+    surface.dialog.style.removeProperty("--inator-dialog-x");
+    surface.dialog.style.removeProperty("--inator-dialog-y");
+  });
   const close=document.createElement("button");close.type="button";close.className="btn steward-dialog-close";close.setAttribute("aria-label","Close settings");close.dataset.dialogClose="";close.textContent="×";surface.heading.append(close);
   footer.remove();content.remove();
   const toggle = root.commons.createToolButton({label:"Settings",icon:root.commons.createInatorIcon("parameters"),onClick:()=>{
@@ -2883,7 +2945,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const minutes=oldest===null?null:Math.max(0,Math.floor((Date.now()-oldest)/60000));
     const stale=minutes!==null&&(minutes>=15||projects.some(p=>p.folderStatus==='stale'||p.sourceStatus==='stale'));
     const label=root.querySelector('#project-size-freshness');
-    label.textContent=minutes===null?(projects.some(p=>p.sizeUpdating)?'Measuring sizes…':''):'Sizes checked '+(minutes<1?'just now':minutes+' min ago')+(projects.some(p=>p.sizeUpdating)?' · Updating…':stale?' · Stale · Refresh to recheck':'');
+    label.textContent=projects.some(p=>p.sizeUpdating)?'Measuring sizes…':stale?'Sizes stale · Refresh':'';
     label.style.color=stale?'var(--orange)':'';
   }
   setInterval(updateSizeAge,60000);
@@ -2902,9 +2964,13 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
     root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
     const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
+    const originalWidth=root.style.width,originalMaxWidth=root.style.maxWidth;
     try {
       await root.prepareRefillTokens?.();
       for(const {el} of details)el.open=true;
+      // Capture full tables even when the report is opened on a phone.
+      root.style.width=Math.max(960,Math.ceil(root.getBoundingClientRect().width))+'px';
+      root.style.maxWidth='none';
       await frame();await frame();await new Promise(resolve=>setTimeout(resolve,150));
       const clone=root.cloneNode(true);
       for(const el of clone.querySelectorAll('script,.inator-dialog-backdrop,.steward-fix-panel,.range-popover'))el.remove();
@@ -2926,6 +2992,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
       status.textContent='Exporting PDF…';
     }catch(error){status.textContent='Could not capture the dashboard. Try again.';button.disabled=false;}
     finally {
+      root.style.width=originalWidth;root.style.maxWidth=originalMaxWidth;
       for(const {el,open} of details)el.open=open;
       await frame();await frame();root.exporting=false;
     }
@@ -2966,7 +3033,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   const rows=points.map(p=>[new Date(p.at),...names.map(name=>p.costs?p.costs[name]??0:null),p.costs?Object.entries(p.costs).filter(([name])=>!names.includes(name)).reduce((n,[,v])=>n+v,0):null]);
   const options={labels,colors:palette.slice(0,names.length).concat('#999999'),ylabel:'Credit equivalent',xlabel:'Refill end / current snapshot',dateWindow:windowRange.every(Number.isFinite)?windowRange:null,valueRange:[0,null],drawPoints:true,pointSize:3,strokeWidth:2,connectSeparatedPoints:false,legend:'always',labelsSeparateLines:false,
    labelsDiv:root.querySelector('#refill-cost-history-legend'),
-   axes:{y:{axisLabelFormatter:number,valueFormatter:n=>number(n)+' credits'},x:{valueFormatter:n=>new Date(n).toLocaleString()}},
+   axes:{y:{axisLabelFormatter:number,valueFormatter:n=>number(n)+' credits'},x:{...window.stewardMonthAxis,valueFormatter:n=>new Date(n).toLocaleString()}},
    legendFormatter:data=>{
     const container=document.createElement('div');container.style.display='contents';
     const hovered=points.find(p=>p.at===data.x);
@@ -3023,7 +3090,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   const c=report.coverage;
   const gaps=c.missing+c.unreadable+c.invalidLines+c.missingBaseline;
   const unknown=report.rows.reduce((n,r)=>n+r.estimate.unpricedTokens,0);
-  status.textContent=`Through ${new Date(report.until).toLocaleString()}${gaps?' · Incomplete local records':''}${unknown?' · '+number(unknown)+' tokens have no published rate':''}${report.rows.length?'':' · No local usage recorded'}`;
+  status.textContent=[gaps?'Some usage records are missing':'',unknown?'Some models have no listed rate':'',report.rows.length?'':'No recorded usage'].filter(Boolean).join(' · ');
  });
 })();
 
@@ -3069,7 +3136,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
    const card=root.querySelector('#'+id),heading=card?.querySelector('h2');attention(heading,card&&['review','consider-upgrade','consider-downgrade','unavailable'].includes(card.dataset.verdict));
    badge(heading,{'good-fit':'good',review:'caution','consider-upgrade':'danger','consider-downgrade':'caution',unavailable:'caution'}[card?.dataset.verdict]);
   }
-  for(const el of [root.querySelector('#refill-pace-card h2'),root.querySelector('.refill-availability')]){
+  for(const el of [root.querySelector('#refill-pace-card h2'),root.querySelector('#run-out-card h2'),root.querySelector('.refill-availability')]){
    const state=el?.closest('[data-availability]')?.dataset.availability;
    attention(el,['critical','limited','excess','unavailable','reset-due'].includes(state),state==='excess'?'week':'fail');
    badge(el,availabilityTone[state]);
@@ -3097,3 +3164,205 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 <style>#steward-refill-pattern .steward-section-icon,#steward-refill-pattern .steward-attention-icon{display:inline-block;width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-right:.4em}#steward-refill-pattern .steward-section-icon{opacity:.6}#steward-refill-pattern .steward-attention-icon{opacity:.95}</style>
 
 <style>#steward-refill-pattern .steward-project-icon{display:inline-block;width:1.2em;height:1.2em;object-fit:contain;margin-right:.4em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#steward-refill-pattern svg.steward-project-icon{opacity:.5}</style>
+
+<style id="steward-responsive-style">
+/* Keep the lantern and tool labels visible without letting the masthead own the page. */
+#steward-refill-pattern {min-width:0;max-width:100%;}
+#steward-refill-pattern .steward-header {
+  grid-template-columns:minmax(0,1fr) auto auto;gap:12px;
+  padding:8px 0;align-items:start;
+}
+#steward-refill-pattern .steward-brand {font-size:2rem;min-height:64px;gap:10px;justify-self:start;}
+#steward-refill-pattern .steward-brand svg {width:52px;height:52px;}
+#steward-refill-pattern .steward-brand-copy {gap:6px;line-height:1.1;overflow-wrap:anywhere;}
+#steward-refill-pattern .steward-brand-subtitle {font-size:12px;line-height:1.35;}
+#steward-refill-pattern .steward-horizon {grid-column:auto;grid-row:auto;justify-self:start;min-width:88px;}
+#steward-refill-pattern #time-range-toggle {min-height:64px;padding:7px 10px;gap:5px;}
+#steward-refill-pattern #time-range-toggle > span {font-size:13px;}
+#steward-refill-pattern #time-range-toggle strong {font-size:15px;}
+#steward-refill-pattern .steward-tools {grid-column:auto;grid-row:auto;justify-self:end;gap:0;min-width:0;}
+#steward-refill-pattern .steward-tools .inator-tool-button {
+  min-width:76px;min-height:64px;width:auto;padding:7px 10px;
+  grid-template-rows:24px auto;gap:4px;
+}
+#steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:13px;line-height:1.2;}
+#steward-refill-pattern .steward-tools .inator-tool-button__status[hidden] {display:none;}
+#steward-refill-pattern .steward-tools .inator-tool-button__icon svg {width:22px;height:22px;}
+#steward-refill-pattern .steward-refresh {gap:3px;}
+#steward-refill-pattern #dashboard-refresh-status {font-size:12px;line-height:1.3;max-width:112px;}
+#steward-refill-pattern #dashboard-refresh-status:empty {display:none;}
+#steward-refill-pattern #dashboard-refresh-status:has(time) {
+  position:absolute;top:-4px;right:2px;font-size:10px;line-height:1.2;
+  padding:2px 4px;border-radius:4px;white-space:nowrap;max-width:none;
+}
+#steward-refill-pattern #dashboard-refresh-status:has(time) .steward-attention-icon {display:none;}
+#steward-refill-pattern #pdf-export-status:empty {display:none;}
+#steward-refill-pattern .range-popover {box-sizing:border-box;}
+#steward-refill-pattern .range-popover .btn {min-height:44px;}
+#steward-refill-pattern .range-popover input {min-height:44px;min-width:0;}
+#steward-refill-pattern .refresh-help {max-height:min(480px,60dvh);}
+
+/* Let content reflow, and give data that needs two axes its own scroll region. */
+#steward-refill-pattern details[data-steward-section],
+#steward-refill-pattern .steward-disclosure-content,
+#steward-refill-pattern .viz-row > *,
+#steward-refill-pattern .monitoring-card {min-width:0;}
+#steward-refill-pattern .steward-disclosure-content {overflow-wrap:anywhere;}
+#steward-refill-pattern .viz-row {flex-wrap:wrap;}
+#steward-refill-pattern .viz-row .form-label {max-width:100%;}
+#steward-refill-pattern .viz-row .form-control,
+#steward-refill-pattern .viz-row .form-select,
+#steward-refill-pattern #refill-token-period {max-width:100%;box-sizing:border-box;}
+#steward-refill-pattern .conversation-table-scroll,
+#steward-refill-pattern .rhythm-grid-scroll {min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+#steward-refill-pattern .conversation-table {width:max-content;min-width:100%;}
+#steward-refill-pattern .conversation-table th {max-width:10rem;}
+#steward-refill-pattern .rhythm-grid-inner {min-width:640px;}
+#steward-refill-pattern .thread-health-bars {grid-template-columns:minmax(0,max-content) minmax(0,1fr);}
+#steward-refill-pattern .thread-identity {min-width:0;flex-wrap:wrap;}
+#steward-refill-pattern .thread-identity .steward-fix {white-space:normal;overflow-wrap:anywhere;text-align:left;}
+#steward-refill-pattern .thread-health-row > div {min-width:0;}
+#steward-refill-pattern .steward-fix-panel {margin-left:0;}
+#steward-refill-pattern .steward-fix-panel .btn {white-space:normal;min-height:44px;}
+#steward-refill-pattern #refill-cost-history-legend {overflow-wrap:anywhere;}
+#steward-refill-pattern .dygraph-axis-label-x {white-space:nowrap;}
+#steward-refill-pattern #hours-source-switch {border:0;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px 16px;}
+#steward-refill-pattern #hours-source-switch[hidden] {display:none;}
+#steward-refill-pattern #hours-source-switch legend {float:left;margin-right:12px;color:var(--muted-foreground);}
+#steward-refill-pattern #hours-source-switch label {display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;}
+#steward-refill-pattern #hours-source-switch input {accent-color:var(--blue);width:16px;height:16px;}
+#steward-refill-pattern .hours-average-controls {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;}
+#steward-refill-pattern .hours-average-controls select {width:auto;min-height:44px;}
+#steward-refill-pattern .hours-average-custom {display:flex;align-items:center;gap:6px;}
+#steward-refill-pattern .hours-average-custom[hidden] {display:none;}
+#steward-refill-pattern #hours-average-days {width:76px;min-height:44px;}
+#steward-refill-pattern #hours-average-status:empty {display:none;}
+.inator-dialog.steward-settings-dialog.is-resizable {max-height:calc(100dvh - 44px);min-height:min(430px,calc(100dvh - 44px));}
+
+@media(max-width:900px) {
+  #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;}
+  #steward-refill-pattern .steward-brand {grid-column:1/-1;min-height:52px;font-size:1.8rem;}
+  #steward-refill-pattern .steward-brand svg {width:44px;height:44px;}
+  #steward-refill-pattern .steward-horizon {grid-column:1;grid-row:2;}
+  #steward-refill-pattern .steward-tools {grid-column:2;grid-row:2;justify-self:end;}
+  #steward-refill-pattern .range-popover {left:0;transform:none;}
+  #steward-refill-pattern .steward-summary-metrics {float:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0 1.6rem;}
+}
+@media(max-width:600px) {
+  #steward-refill-pattern .steward-header {gap:4px 6px;}
+  #steward-refill-pattern .steward-brand {font-size:1.65rem;}
+  #steward-refill-pattern .steward-brand-subtitle {font-size:12px;}
+  #steward-refill-pattern .steward-tools .inator-tool-button {min-width:64px;padding-inline:7px;}
+  #steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:12px;}
+  #steward-refill-pattern .steward-horizon {min-width:76px;}
+  #steward-refill-pattern #time-range-toggle {padding-inline:4px;}
+  #steward-refill-pattern details[data-steward-section] > summary {padding:12px 10px;line-height:1.45;overflow-wrap:anywhere;}
+  #steward-refill-pattern .steward-disclosure-content {padding:12px 10px;}
+  #steward-refill-pattern .thread-health-bars {grid-template-columns:minmax(0,1fr);}
+  #steward-refill-pattern .thread-health-row {padding:12px 0;border-bottom:1px solid var(--border);}
+  #steward-refill-pattern .thread-health-filter label {flex-wrap:wrap;}
+  #steward-refill-pattern .refill-legend {gap:8px 16px;}
+  #steward-refill-pattern .refill-status-cards {grid-template-columns:minmax(0,1fr);}
+  #steward-refill-pattern .monitoring-card {padding:12px;}
+  #steward-refill-pattern .conversation-table th,
+  #steward-refill-pattern .conversation-table td {padding:8px;}
+  #steward-refill-pattern .viz-row :is(select,input,button) {min-height:44px;}
+  .inator-dialog-backdrop.steward-settings-backdrop {padding:8px;}
+  .inator-dialog.steward-settings-dialog.is-resizable {
+    width:calc(100vw - 16px);max-width:calc(100vw - 16px);min-width:0;
+    height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);min-height:min(430px,calc(100dvh - 16px));
+  }
+  .inator-dialog.steward-settings-dialog .inator-dialog__heading {padding:16px 56px 16px 16px;min-height:56px;}
+  .inator-dialog.steward-settings-dialog .inator-dialog__body {padding:12px;}
+  .inator-dialog.steward-settings-dialog #steward-settings-form > fieldset {padding:12px;}
+  .inator-dialog.steward-settings-dialog .steward-settings-grid,
+  .inator-dialog.steward-settings-dialog .steward-choices {grid-template-columns:minmax(0,1fr);}
+  .inator-dialog.steward-settings-dialog :is(input:not([type=checkbox]),select,button) {min-height:44px;}
+  .inator-dialog.steward-settings-dialog .steward-choice {min-height:44px;overflow-wrap:anywhere;}
+  .inator-dialog.steward-settings-dialog .inator-dialog__footer {padding:10px 12px;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #steward-refill-pattern .steward-header {position:relative;}
+}
+@media(hover:none) and (pointer:coarse) {
+  #steward-refill-pattern .chart-mouse-help {display:none;}
+}
+@media print {
+  #steward-refill-pattern .steward-header {position:static;}
+  #steward-refill-pattern .conversation-table-scroll,
+  #steward-refill-pattern .rhythm-grid-scroll {overflow:visible;max-width:none;}
+}
+
+</style>
+
+<script id="steward-hours-runtime">
+(() => {
+  const root=document.getElementById('steward-refill-pattern'),chart=root.querySelector('#rhythm-hours'),legend=root.querySelector('#rhythm-hours-legend'),source=root.querySelector('#rhythm-hours-source');
+  const switcher=root.querySelector('#hours-source-switch'),radios=[...switcher.querySelectorAll('input')];
+  const averageWindow=root.querySelector('#hours-average-window'),customDays=root.querySelector('#hours-average-days'),averageStatus=root.querySelector('#hours-average-status');
+  const savedDays=root.stewardPreferences?.read('hoursAverageDays');
+  let averageDays=Number.isInteger(savedDays)&&savedDays>=2&&savedDays<=365?savedDays:60;
+  let snapshot=null,range=[-Infinity,Infinity],graph,selected=root.stewardPreferences?.read('hoursSource')??'combined';
+  const label=p=>({codex:'Codex',claude:'Claude',combined:'Combined hours'}[p]??p);
+  const shift=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+  const size=minutes=>new Set(minutes.map(m=>Math.floor(m/15))).size/4;
+  function showAverageControl(){
+    averageWindow.value=[14,30,60].includes(averageDays)?String(averageDays):'custom';
+    customDays.value=averageDays;customDays.closest('label').hidden=averageWindow.value!=='custom';
+  }
+  showAverageControl();
+  averageWindow.addEventListener('change',()=>{
+    customDays.closest('label').hidden=averageWindow.value!=='custom';
+    if(averageWindow.value==='custom'){customDays.focus();return;}
+    averageDays=Number(averageWindow.value);customDays.value=averageDays;
+    root.stewardPreferences?.write('hoursAverageDays',averageDays);draw();
+  });
+  customDays.addEventListener('change',()=>{
+    if(!customDays.reportValidity())return;
+    averageDays=Number(customDays.value);root.stewardPreferences?.write('hoursAverageDays',averageDays);draw();
+  });
+  for(const radio of radios)radio.addEventListener('change',()=>{if(radio.checked){selected=radio.value;root.stewardPreferences?.write('hoursSource',selected);draw();}});
+  function draw(){
+    if(!snapshot?.engagement)return;
+    const own=snapshot.engagement,peer=snapshot.activityHours,provider=snapshot.provider??'codex',paired=Boolean(peer?.daily&&peer.providers?.length===2);
+    switcher.hidden=!paired;
+    const choice=paired&&['codex','claude','both','combined'].includes(selected)?selected:provider;
+    for(const radio of radios)radio.checked=radio.value===choice;
+    const totalView=choice==='both'||choice==='combined';
+    const affected=paired?(peer.incompleteProviders??(peer.incomplete?[peer.providers[1]]:[])).filter(p=>totalView||choice===p):[];
+    const stale=paired&&peer.stale&&(totalView||choice===peer.providers[1]);
+    source.textContent=paired?(stale?label(peer.providers[1])+' sync needed':affected.length?affected.map(label).join(' + ')+' history incomplete':''):peer?.status==='unavailable'?label(peer.provider)+' unavailable':'';
+    source.hidden=!source.textContent;
+    const metrics=choice==='both'?['codex','claude','combined']:[choice],days=Object.keys(own.data).sort();
+    const daily=Object.fromEntries(metrics.map(metric=>[metric,Object.fromEntries(days.map(day=>{
+      if(!paired)return [day,size(own.data[day])];
+      const reading=peer.daily[day];
+      const hours=metric==='combined'?(reading?.combined??reading?.own??size(own.data[day])):metric===peer.providers[0]?reading?.own:reading?.other;
+      return [day,hours??null];
+    }))]));
+    let visible=days.filter(day=>{const at=root.localMidnight(day);return at>=range[0]&&at<range[1];});
+    const first=visible.findIndex(day=>metrics.some(m=>(daily[m][day]??0)>0));visible=first<0?[]:visible.slice(first);
+    chart.hidden=!visible.length;
+    if(!visible.length){legend.textContent='No activity in this range.';averageStatus.textContent='';return;}
+    const average=(metric,day)=>{
+      const end=day===own.today?shift(day,-1):day,values=Array.from({length:averageDays},(_,i)=>daily[metric][shift(end,-i)]);
+      return values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0)/averageDays:null;
+    };
+    const averageLabel=averageDays+'-day average';
+    const names=['Day',...metrics.flatMap(m=>[label(m),metrics.length===1?averageLabel:label(m)+' · '+averageLabel])];
+    const rows=visible.map(day=>[new Date(root.localMidnight(day)),...metrics.flatMap(m=>[daily[m][day],average(m,day)])]);
+    averageStatus.textContent=rows.some(row=>row.some((value,i)=>i>0&&i%2===0&&Number.isFinite(value)))?'':'Not enough history for a '+averageDays+'-day average.';
+    const colors={codex:'#55aaff',claude:'#d899ff',combined:'#39be83'},series={};
+    for(let i=2;i<names.length;i+=2)series[names[i]]={drawPoints:false,strokeWidth:2.5,strokePattern:[6,4]};
+    const localMidnight=root.localMidnight,weekends=visible.filter(day=>[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay())).map(day=>[localMidnight(day),localMidnight(shift(day,1))]);
+    const options={labels:names,colors:metrics.flatMap(m=>[colors[m],colors[m]]),series,ylabel:'Estimated hours',drawPoints:true,pointSize:3,strokeWidth:1.5,valueRange:[0,null],legend:'always',labelsDiv:legend,connectSeparatedPoints:false,
+      axes:{x:{...window.stewardMonthAxis,valueFormatter:x=>new Date(x).toLocaleDateString()},y:{valueFormatter:y=>y.toFixed(1)+' h'}},
+      underlayCallback:(context,area,g)=>{context.save();context.fillStyle='#b991e8';context.globalAlpha=.10;for(const [a,b] of weekends){const left=Math.max(area.x,g.toDomXCoord(a)),right=Math.min(area.x+area.w,g.toDomXCoord(b));if(right>left)context.fillRect(left,area.y,right-left,area.h);}context.restore();}};
+    if(graph)graph.updateOptions({file:rows,...options});else graph=new Dygraph(chart,rows,options);
+  }
+  window.addEventListener('steward:thread-health-result',event=>{if(event.detail.engagement){snapshot=event.detail;draw();}});
+  root.addEventListener('steward-date-window',event=>{range=event.detail;draw();});
+  new ResizeObserver(()=>graph?.resize()).observe(chart);
+})();
+
+</script>

@@ -45,3 +45,9 @@ test('precomputation scans all missing periods once; cached selections never sca
   assert.equal(current.timeline.length,2);assert.deepEqual(current.timeline[0].costs,{});assert.equal(current.timeline[1].through,current.periods[1].until);
  }finally{await rm(base,{recursive:true,force:true});}
 });
+
+test('pending refill balance is not attributed to the prior accepted period',()=>{
+ const state={included_usage:{cycle_began_at:'2026-12-01T00:00:00Z',cycle_status:'apparent-refill',used_percent:1},updated_at:'2026-12-02T12:00:00Z',derived_from:['pending']};
+ const periods=refillPeriods([],state,'2026-12-02T12:00:00Z');
+ assert.equal(periods[0].efficiency.percent,null);
+});

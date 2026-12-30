@@ -11,7 +11,15 @@
 This milestone shares the existing reference. It does not claim a completed
 Claude dashboard integration, a universal installer or phone-ready layouts.
 
-## 0.2.0 — Shared Steward
+## 0.2.0 — Stand Together
+
+The shared dashboard now includes split-screen and phone layouts, optional
+Codex/Claude activity pairing, separate and combined hours views, shared run-out
+forecasts, compact chart dates, and a reader-copy cleanup. Missing Claude days
+contribute zero only in the combined chart; raw source gaps remain intact.
+
+The UI and activity bridge are implemented. Review and integration of the full
+Claude account/token adapters remain a separate workstream in this milestone.
 
 One repository, shared evidence/calculations/views, and explicit provider adapters.
 The starting workstreams are smaller screens and Claude integration recommendations.

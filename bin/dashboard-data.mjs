@@ -3,6 +3,7 @@ import { readFile, access, stat } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { createHash } from "node:crypto";
 import { createZstdDecompress } from "node:zlib";
+import {codexForecast} from './allowance-forecast.mjs';
 
 export const zone = "America/Chicago";
 const calendars = new Map();
@@ -35,7 +36,7 @@ export async function readRefills(base = new URL("../", import.meta.url)) {
     readFile(new URL("state/plan-fit.json", base), "utf8").then(JSON.parse).catch(()=>null),
   ]);
   const history=observations.split("\n").filter(x=>x.trim()).map(JSON.parse);
-  return { state, events: ledger.split("\n").filter(x => x.trim()).map(JSON.parse), assessment: monitoringAssessment(state,history), pace:refillPace(state,history), planFit: planFitStatus(planFit,state) };
+  return { state, events: ledger.split("\n").filter(x => x.trim()).map(JSON.parse), assessment: monitoringAssessment(state,history), pace:refillPace(state,history), forecast:codexForecast(state,history), planFit: planFitStatus(planFit,state) };
 }
 
 export function refillPace(state,observations,now=Date.now()) {

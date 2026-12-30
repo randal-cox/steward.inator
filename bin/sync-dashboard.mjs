@@ -41,8 +41,14 @@ const tokenRuntime=await readFile(resolve(base,'reports/assets/refill-tokens.js'
 fragment=fragment.replace(/<script id="steward-refill-tokens-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-refill-tokens-runtime">\n${tokenRuntime}\n</script>`);
 const sectionIcons=await readFile(resolve(base,'reports/assets/section-icons.js'),'utf8');
 fragment=fragment.replace(/<script id="steward-section-icons-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-section-icons-runtime">\n${sectionIcons}\n</script>`);
+const responsiveStyle=await readFile(resolve(base,'reports/assets/responsive.css'),'utf8');
+fragment=fragment.replace(/<style id="steward-responsive-style">[\s\S]*?<\/style>/,()=>`<style id="steward-responsive-style">\n${responsiveStyle}\n</style>`);
+const hoursRuntime=await readFile(resolve(base,'reports/assets/engagement-hours.js'),'utf8');
+fragment=fragment.replace(/<script id="steward-hours-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-hours-runtime">\n${hoursRuntime}\n</script>`);
+const datesRuntime=await readFile(resolve(base,'reports/assets/chart-dates.js'),'utf8');
+fragment=fragment.replace(/<script id="steward-chart-dates-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-chart-dates-runtime">\n${datesRuntime}\n</script>`);
 const refillSnapshot = await readRefills().catch(()=>({assessment:null,planFit:{status:"unavailable",assessment:null},pace:{status:"unavailable"},state:{updated_at:null,included_usage:{},banked_resets:{available_count:null}}}));
-const monitoring = (await readFile(resolve(base,"reports/assets/monitoring-card.js"),"utf8")).replace("REFILL_AVAILABILITY_FUNCTION",()=>refillAvailability.toString()).replace("INITIAL_MONITORING_ASSESSMENT",JSON.stringify({assessment:refillSnapshot.assessment,planFit:refillSnapshot.planFit,pace:refillSnapshot.pace,state:{updated_at:refillSnapshot.state.updated_at,included_usage:refillSnapshot.state.included_usage,banked_resets:refillSnapshot.state.banked_resets}}).replaceAll("<","\\u003c"));
+const monitoring = (await readFile(resolve(base,"reports/assets/monitoring-card.js"),"utf8")).replace("REFILL_AVAILABILITY_FUNCTION",()=>refillAvailability.toString()).replace("INITIAL_MONITORING_ASSESSMENT",JSON.stringify({assessment:refillSnapshot.assessment,planFit:refillSnapshot.planFit,pace:refillSnapshot.pace,forecast:refillSnapshot.forecast,state:{updated_at:refillSnapshot.state.updated_at,included_usage:refillSnapshot.state.included_usage,banked_resets:refillSnapshot.state.banked_resets}}).replaceAll("<","\\u003c"));
 fragment = fragment.replace(/<script id="steward-monitoring-runtime">[\s\S]*?<\/script>/, `<script id="steward-monitoring-runtime">\n${monitoring}\n</script>`);
 const mark = await readFile(resolve(base, "reports/assets/steward.svg"), "utf8");
 fragment = fragment.replace(/<!-- steward-mark -->[\s\S]*?<!-- \/steward-mark -->/, `<!-- steward-mark -->${mark.trim()}<!-- /steward-mark -->`);
