@@ -1,6 +1,6 @@
 {
   "name": "steward.inator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Local evidence, usage economics, project activity and deliberate AI work",
@@ -14,6 +14,7 @@
     "init-local": "node bin/init-local.mjs",
     "test": "node --test bin/*.test.mjs adapters/*.test.mjs",
     "check:release": "node bin/check-public-release.mjs",
-    "mailbox": "node bin/list-mailbox.mjs"
+    "mailbox": "node bin/list-mailbox.mjs",
+    "swarm": "node bin/swarm.mjs"
   }
 }

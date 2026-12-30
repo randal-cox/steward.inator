@@ -47,6 +47,8 @@ const hoursRuntime=await readFile(resolve(base,'reports/assets/engagement-hours.
 fragment=fragment.replace(/<script id="steward-hours-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-hours-runtime">\n${hoursRuntime}\n</script>`);
 const datesRuntime=await readFile(resolve(base,'reports/assets/chart-dates.js'),'utf8');
 fragment=fragment.replace(/<script id="steward-chart-dates-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-chart-dates-runtime">\n${datesRuntime}\n</script>`);
+const swarmRuntime=await readFile(resolve(base,'reports/assets/swarm-panel.js'),'utf8');
+fragment=fragment.replace(/<script id="steward-swarm-runtime">[\s\S]*?<\/script>/,()=>`<script id="steward-swarm-runtime">\n${swarmRuntime}\n</script>`);
 const refillSnapshot = await readRefills().catch(()=>({assessment:null,planFit:{status:"unavailable",assessment:null},pace:{status:"unavailable"},state:{updated_at:null,included_usage:{},banked_resets:{available_count:null}}}));
 const monitoring = (await readFile(resolve(base,"reports/assets/monitoring-card.js"),"utf8")).replace("REFILL_AVAILABILITY_FUNCTION",()=>refillAvailability.toString()).replace("INITIAL_MONITORING_ASSESSMENT",JSON.stringify({assessment:refillSnapshot.assessment,planFit:refillSnapshot.planFit,pace:refillSnapshot.pace,forecast:refillSnapshot.forecast,state:{updated_at:refillSnapshot.state.updated_at,included_usage:refillSnapshot.state.included_usage,banked_resets:refillSnapshot.state.banked_resets}}).replaceAll("<","\\u003c"));
 fragment = fragment.replace(/<script id="steward-monitoring-runtime">[\s\S]*?<\/script>/, `<script id="steward-monitoring-runtime">\n${monitoring}\n</script>`);

@@ -1,3 +1,4 @@
+import {createMailbox} from '../bin/swarm-mailbox.mjs';
 // Runs the Claude dashboard on invented data, so the page can be checked without
 // any account, conversation or saved reading:  node adapters/claude-demo.mjs
 // Everything lives in a temporary folder that is removed on exit.
@@ -35,7 +36,10 @@ export async function writeDemo(dir,now=new Date()){
  // Codex has older history and a day Claude does not.
  const bins={};for(let d=70;d>=0;d--)bins[at(d*day).slice(0,10)]=d%7>4?[]:[600,615,630,840,855].slice(0,2+d%4);
  await createActivityExchange({directory:activityDirectory,provider:'codex',now:()=>now})({today:at(0).slice(0,10),observedAt:at(hour),data:bins},Intl.DateTimeFormat().resolvedOptions().timeZone);
- return {base,root,activityDirectory};
+ const mailboxDirectory=join(base,'llm-mailbox'),mail=createMailbox(mailboxDirectory,{now:()=>now});
+ await mail.send({id:'demo-review',from:'planner',to:'reviewer',subject:'Review the chart',body:'Invented coordination message.'});
+ await mail.receipt('reviewer','demo-review','waiting-on-human');
+ return {base,root,activityDirectory,mailboxDirectory};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

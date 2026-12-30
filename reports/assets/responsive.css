@@ -130,3 +130,5 @@
   #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(3),
   #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(7) {display:none;}
 }
+
+#steward-refill-pattern .swarm-waiting {color:var(--foreground);background:color-mix(in srgb,var(--orange) 16%,transparent);}

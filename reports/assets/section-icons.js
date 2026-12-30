@@ -1,6 +1,6 @@
 (() => {
  const root=document.querySelector('#steward-refill-pattern');
- const sections={refills:'restore',threads:'inspect',conversation:'projects',engagement:'timing',efficiency:'reports',cadence:'week',grants:'new','project-cost':'outcomes','project-totals':'projects','activity-hours':'reports','activity-profile':'timing','activity-day':'workspace'};
+ const sections={swarm:'workspace',refills:'restore',threads:'inspect',conversation:'projects',engagement:'timing',efficiency:'reports',cadence:'week',grants:'new','project-cost':'outcomes','project-totals':'projects','activity-hours':'reports','activity-profile':'timing','activity-day':'workspace'};
  function icon(name,className){const svg=root.commons.createInatorIcon(name);svg.classList.add(className);return svg;}
  function attention(el,wanted,name='fail'){
   if(!el)return;

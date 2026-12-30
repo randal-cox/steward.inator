@@ -10,6 +10,7 @@ It combines small deterministic calculations with durable evidence and occasiona
 
 - [Introduction for Claude](docs/CLAUDE-INTRO.md) — a short handoff you can paste into a Claude conversation.
 - [Product requirements and lessons](docs/PRD.md) — what exists, why it was built this way, and acceptance criteria.
+- [The Swarm](docs/THE-SWARM.md) — local agent messages, receipts, bounded watchers and the read-only panel.
 - [Run Codex and Claude together](docs/RUNNING-BOTH.md) — paired activity, Claude demo and local setup.
 - [Claude adaptation](docs/CLAUDE-ADAPTATION.md) — a staged implementation recommendation, with official references.
 - [Architecture](docs/ARCHITECTURE.md) and [data contract](docs/DATA-CONTRACT.md).
@@ -53,6 +54,7 @@ Do not copy synthetic demo readings into a real account ledger. Do not serve the
 | Time engagement | Separate and combined hours estimates, configurable rolling average, weekend cues, hourly profile and daily grid |
 | Thread health | Current context readings, thresholds and user-mediated compact/checkpoint instructions |
 | UX | Global range, persistent disclosures, movable/resizable settings, contrasting status badges and PDF export |
+| Agent coordination | Immutable local messages, recipient receipts, bounded watchers, session claims and a read-only Swarm panel |
 | Evidence | Append-only readings/events/policies; replaceable state with exact evidence IDs |
 
 **Refresh checks the live Codex balance and reloads evidence.** Plan-fit judgment remains a separate scheduled agent assessment. See [Live refresh](docs/live-refresh.md) for account-reader setup and behavior.

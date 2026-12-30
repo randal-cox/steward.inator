@@ -2051,6 +2051,14 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;/section&gt;
     &lt;/div&gt;
   &lt;/details&gt;
+  &lt;details data-steward-section=&quot;swarm&quot;&gt;
+    &lt;summary&gt;The Swarm&lt;span class=&quot;steward-summary-metrics tabular-nums&quot;&gt;&lt;/span&gt;&lt;/summary&gt;
+    &lt;div class=&quot;steward-disclosure-content&quot;&gt;
+      &lt;p id=&quot;swarm-status&quot; class=&quot;text-small text-muted&quot; role=&quot;status&quot;&gt;Loading messages…&lt;/p&gt;
+      &lt;div class=&quot;conversation-table-scroll&quot; tabindex=&quot;0&quot; role=&quot;region&quot; aria-label=&quot;Pending messages, scroll horizontally&quot; hidden&gt;&lt;table class=&quot;conversation-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;From&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;To&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Subject&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Status&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Age&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;swarm-rows&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+      &lt;details id=&quot;swarm-claims-section&quot; hidden&gt;&lt;summary&gt;Claims&lt;/summary&gt;&lt;ul id=&quot;swarm-claims&quot;&gt;&lt;/ul&gt;&lt;/details&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
   &lt;details data-steward-section=&quot;threads&quot;&gt;
     &lt;summary&gt;Thread health&lt;span class=&quot;steward-summary-metrics tabular-nums&quot;&gt;&lt;span class=&quot;thread-review&quot;&gt;No readings&lt;/span&gt; · &lt;span class=&quot;thread-urgent&quot;&gt;No readings&lt;/span&gt;&lt;/span&gt;&lt;/summary&gt;
     &lt;div class=&quot;steward-disclosure-content&quot;&gt;
@@ -5029,7 +5037,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
 &lt;script id=&quot;steward-section-icons-runtime&quot;&gt;
 (() =&gt; {
  const root=document.querySelector(&#x27;#steward-refill-pattern&#x27;);
- const sections={refills:&#x27;restore&#x27;,threads:&#x27;inspect&#x27;,conversation:&#x27;projects&#x27;,engagement:&#x27;timing&#x27;,efficiency:&#x27;reports&#x27;,cadence:&#x27;week&#x27;,grants:&#x27;new&#x27;,&#x27;project-cost&#x27;:&#x27;outcomes&#x27;,&#x27;project-totals&#x27;:&#x27;projects&#x27;,&#x27;activity-hours&#x27;:&#x27;reports&#x27;,&#x27;activity-profile&#x27;:&#x27;timing&#x27;,&#x27;activity-day&#x27;:&#x27;workspace&#x27;};
+ const sections={swarm:&#x27;workspace&#x27;,refills:&#x27;restore&#x27;,threads:&#x27;inspect&#x27;,conversation:&#x27;projects&#x27;,engagement:&#x27;timing&#x27;,efficiency:&#x27;reports&#x27;,cadence:&#x27;week&#x27;,grants:&#x27;new&#x27;,&#x27;project-cost&#x27;:&#x27;outcomes&#x27;,&#x27;project-totals&#x27;:&#x27;projects&#x27;,&#x27;activity-hours&#x27;:&#x27;reports&#x27;,&#x27;activity-profile&#x27;:&#x27;timing&#x27;,&#x27;activity-day&#x27;:&#x27;workspace&#x27;};
  function icon(name,className){const svg=root.commons.createInatorIcon(name);svg.classList.add(className);return svg;}
  function attention(el,wanted,name=&#x27;fail&#x27;){
   if(!el)return;
@@ -5225,6 +5233,8 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(7) {display:none;}
 }
 
+#steward-refill-pattern .swarm-waiting {color:var(--foreground);background:color-mix(in srgb,var(--orange) 16%,transparent);}
+
 &lt;/style&gt;
 
 &lt;script id=&quot;steward-hours-runtime&quot;&gt;
@@ -5295,6 +5305,35 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;{if(event.detail.engagement){snapshot=event.detail;draw();}});
   root.addEventListener(&#x27;steward-date-window&#x27;,event=&gt;{range=event.detail;draw();});
   new ResizeObserver(()=&gt;graph?.resize()).observe(chart);
+})();
+
+&lt;/script&gt;
+
+&lt;script id=&quot;steward-swarm-runtime&quot;&gt;
+(() =&gt; {
+ const root=document.getElementById(&#x27;steward-refill-pattern&#x27;),section=root.querySelector(&#x27;[data-steward-section=&quot;swarm&quot;]&#x27;);
+ const summary=section.querySelector(&#x27;.steward-summary-metrics&#x27;),status=section.querySelector(&#x27;#swarm-status&#x27;),rows=section.querySelector(&#x27;#swarm-rows&#x27;),table=section.querySelector(&#x27;.conversation-table-scroll&#x27;);
+ const states={stored:&#x27;Unread&#x27;,read:&#x27;Read&#x27;,handled:&#x27;Handled&#x27;,&#x27;waiting-on-human&#x27;:&#x27;Waiting for you&#x27;,&#x27;rate-limited&#x27;:&#x27;Rate limited&#x27;};
+ const cell=(value,className)=&gt;{const td=document.createElement(&#x27;td&#x27;);td.textContent=value;if(className)td.className=className;return td;};
+ const age=value=&gt;{const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(value))/60000));return !Number.isFinite(minutes)?&#x27;—&#x27;:minutes&lt;1?&#x27;now&#x27;:minutes&lt;60?minutes+&#x27; min&#x27;:minutes&lt;1440?Math.floor(minutes/60)+&#x27; h&#x27;:Math.floor(minutes/1440)+&#x27; d&#x27;;};
+ function render(snapshot){
+  if(!snapshot)return;
+  rows.replaceChildren();const claims=section.querySelector(&#x27;#swarm-claims&#x27;);claims.replaceChildren();section.querySelector(&#x27;#swarm-claims-section&#x27;).hidden=true;
+  if(snapshot.status!==&#x27;ready&#x27;){
+   summary.textContent=&#x27;&#x27;;table.hidden=true;status.textContent=snapshot.status===&#x27;unavailable&#x27;?&#x27;Could not read the mailbox.&#x27;:&#x27;No mailbox connected.&#x27;;return;
+  }
+  const pending=snapshot.items.filter(m=&gt;m.state!==&#x27;handled&#x27;),waiting=pending.filter(m=&gt;m.state===&#x27;waiting-on-human&#x27;);
+  summary.textContent=pending.length+&#x27; unhandled&#x27;+(waiting.length?&#x27; · &#x27;+waiting.length+&#x27; waiting for you&#x27;:&#x27;&#x27;);
+  status.textContent=[snapshot.paused?&#x27;Notifications paused&#x27;:null,pending.length?null:&#x27;No pending messages.&#x27;,snapshot.issues.length?snapshot.issues.length+&#x27; unreadable &#x27;+(snapshot.issues.length===1?&#x27;file&#x27;:&#x27;files&#x27;):null].filter(Boolean).join(&#x27; · &#x27;);
+  table.hidden=!pending.length;
+  const ordered=[...pending].sort((a,b)=&gt;(b.state===&#x27;waiting-on-human&#x27;)-(a.state===&#x27;waiting-on-human&#x27;)||a.createdAt.localeCompare(b.createdAt));
+  for(const item of ordered){
+   const row=document.createElement(&#x27;tr&#x27;);row.append(cell(item.from),cell(item.to),cell(item.subject),cell(states[item.state]??item.state,item.state===&#x27;waiting-on-human&#x27;||item.state===&#x27;rate-limited&#x27;?&#x27;swarm-waiting&#x27;:&#x27;&#x27;),cell(age(item.createdAt)));rows.append(row);
+  }
+  for(const claim of snapshot.claims){const line=document.createElement(&#x27;li&#x27;);line.textContent=claim.name+&#x27; · &#x27;+claim.agent+&#x27; / &#x27;+claim.session+(claim.expired?&#x27; · expired&#x27;:&#x27;&#x27;);claims.append(line);}
+  section.querySelector(&#x27;#swarm-claims-section&#x27;).hidden=!snapshot.claims.length;
+ }
+ window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;render(event.detail.swarm));
 })();
 
 &lt;/script&gt;

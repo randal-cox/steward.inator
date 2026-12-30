@@ -1,3 +1,4 @@
+import {readSwarmSnapshot} from '../bin/swarm-snapshot.mjs';
 // Serves Claude evidence in the existing Steward dashboard, on its own port.
 // Loopback only. It reads no account, sends no messages and installs nothing.
 import {createServer} from 'node:http';
@@ -59,7 +60,7 @@ export function claudePage(html,origin){
  return page.replace(belowMasthead,()=>escaped(line)+belowMasthead);
 }
 
-export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date(),activityDirectory=process.env.STEWARD_ACTIVITY_DIR||join(base,'state/provider-activity')}={}){
+export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date(),activityDirectory=process.env.STEWARD_ACTIVITY_DIR||join(base,'state/provider-activity'),mailboxDirectory=process.env.STEWARD_MAILBOX_DIR||join(base,'llm-mailbox')}={}){
  const host='127.0.0.1',paths=storePaths(base);
  await mkdir(paths.state,{recursive:true});
  const archive=createClaudeArchive(paths.archive,root?{root}:{}),reports=()=>readCloudReports(paths.data),refresh=async()=>withCloudReports(await archive({now:now()}),await reports()),settings=createSettingsStore(join(paths.state,'settings.json'),structuredClone(DEFAULT_SETTINGS));
@@ -110,6 +111,7 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
    if(url.pathname==='/dashboard'||url.pathname==='/thread-health'){
     const records=await refresh(),known=await evidence(),cloud=await reports(),snapshot=claudeDashboard(records,known,await settings.read(),now()),inventory=claudeInventory(records);
     await metrics(snapshot.conversation,[],inventory);
+    snapshot.swarm=await readSwarmSnapshot(mailboxDirectory);
     snapshot.activityHours=await exchangeClaudeActivity(exchange,snapshot,{cloud:cloud.length>0}).catch(error=>{console.error('Activity exchange failed:',error.message);return {status:'unavailable',provider:'codex'};});
     // Only a Claude session can read the balance, so this server never claims to.
     const accountCheck={supported:false,requested:url.searchParams.get('account')==='1',balanceObservedAt:snapshot.refills.state.updated_at};

@@ -1,3 +1,4 @@
+import {readSwarmSnapshot} from './swarm-snapshot.mjs';
 import {readCodexAccount} from './codex-account-reader.mjs';
 import {saveAccountReading} from './save-account-reading.mjs';
 import {readProjectIcons} from './project-icons.mjs';
@@ -39,6 +40,7 @@ async function configuration() {
   const inventory = await readCodexInventory(codexDir);
   return {...record,sections:inventory.sections.map(({id,name,items}) => ({id,name,projectIds:items.filter(k=>k.startsWith("codex:project:")).map(k=>k.slice(14))})),projects:inventory.projects.map(p=>({...p,roots:inventory.roots.filter(r=>r.project_id===p.id).map(r=>r.path)})),timeZone:resolvedTimeZone(record.value),capabilities:{codexTheme:false,directMessaging:false,compact:false}};
 }
+const mailboxDirectory=process.env.STEWARD_MAILBOX_DIR||join(base,'llm-mailbox');
 const report = new URL("../reports/refill-pattern.html", import.meta.url);
 const host = "127.0.0.1";
 const port = 8767;
@@ -86,6 +88,7 @@ async function collectDashboard(checkAccount = false) {
       }
     }catch{result.activityHours={status:'unavailable',provider:'claude'};}
   }
+  result.swarm=await readSwarmSnapshot(mailboxDirectory);
   return result;
 }
 

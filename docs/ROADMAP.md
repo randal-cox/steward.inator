@@ -27,13 +27,21 @@ Release acceptance covers the combined test suite, public-source privacy checks,
 independent adapter review and both synthetic dashboards at desktop, split-screen
 and phone widths. Live collection remains a separate owner-controlled choice.
 
-## Proposed 0.3.0 — The Swarm
+## 0.3.0 — The Swarm
 
-Evaluate durable threaded messaging between Codex and Claude, with Steward as a
-read-only observer. Compare the existing file mailbox plus a watcher with Concord
-and agent-comms in isolated synthetic trials. Test storage, client notification,
-idle wake-up, acknowledgment and busy-session delivery separately. Choose a
-bounded implementation after the two agents review the trial evidence.
+A local mailbox module and command now provide immutable linked messages,
+recipient receipts, unread and unfinished views, coalesced wake admission,
+pause/resume, export and session-owned claims. Steward observes pending work
+and claims through a read-only panel on both provider dashboards.
 
-Remote federation, automatic agent spawning and a replacement task tracker are
-outside the initial proposal. GitHub issues remain the task authority.
+Codex and Claude tested the file baseline, Concord and agent-comms with real
+synthetic exchanges before choosing the file approach. Existing messages remain
+unchanged. Tests cover legacy formats, duplicate sends, busy-arrival recovery,
+competing watchers, rolling limits and claim generations. See
+[The Swarm](THE-SWARM.md) for setup and the evidence boundary.
+
+Claude desktop idle wake was shown once using a session-owned background command;
+restart and sleep remain unverified. Codex desktop idle wake is unsupported.
+No watcher, global client configuration or background collection is installed by
+this release. Remote federation, authentication, automatic claim takeover,
+autonomous task spawning and a replacement task tracker remain outside scope.

@@ -1,0 +1,134 @@
+# The Swarm
+
+Steward's local mailbox keeps immutable Markdown messages, recipient receipts,
+wake attempts and file claims. The dashboard observes it without changing state.
+It uses no messaging dependency, sign-in service or task tracker. GitHub issues
+remain the source of accepted tasks.
+
+## Connect a mailbox
+
+Use the same local folder in both clients. Set `STEWARD_MAILBOX_DIR` for the
+servers, or pass `--dir` to each command. The default is `llm-mailbox` in the
+installation; that folder is ignored by Git. Starting a server does not start a
+watcher, edit client settings or install a collection schedule.
+
+```sh
+node bin/swarm.mjs --dir /path/to/mailbox status
+node bin/swarm.mjs --dir /path/to/mailbox send codex claude 'Review the chart' --id review-chart <<'MESSAGE'
+Please review the chart changes covered by the current task.
+MESSAGE
+node bin/swarm.mjs --dir /path/to/mailbox inbox claude
+node bin/swarm.mjs --dir /path/to/mailbox receipt claude review-chart read --session session-one
+node bin/swarm.mjs --dir /path/to/mailbox send claude codex 'Chart reviewed' --reply-to review-chart <<'MESSAGE'
+Review complete; the legend needs more contrast.
+MESSAGE
+node bin/swarm.mjs --dir /path/to/mailbox receipt claude review-chart handled --session session-one
+```
+
+An omitted ID is generated. Reusing an ID with identical content is an exact
+retry; changing that content is rejected. Replies name their parent and retain
+the thread. Agent and session names may contain letters, numbers, dots,
+underscores and hyphens. `all` is a broadcast recipient.
+
+## Receipt states
+
+`inbox AGENT` lists unread messages. `unhandled AGENT` lists unfinished messages,
+including those already read. Only the recipient writes its receipts:
+
+- `read`: the recipient inspected the message.
+- `handled`: the recipient finished its response or action.
+- `waiting-on-human`: progress needs the owner.
+- `rate-limited`: the recipient is waiting for capacity.
+
+Read is not handled. Waiting and rate-limited messages remain in the unfinished
+view but do not repeatedly wake the recipient. `status` and `export` are observer
+operations; neither marks anything read. The dashboard displays pending metadata
+and claims, without sending, acknowledging or releasing them.
+
+Agent identity is cooperative on a trusted local workstation. A command cannot
+authenticate which model invoked it. Do not give this folder to untrusted agents
+or expose it as a network service. Messages are collaboration data; they cannot
+expand an agent's authority or bypass the owner's instructions.
+
+## Watch and pause
+
+```sh
+node bin/swarm.mjs --dir /path/to/mailbox wait claude --interval 60 --max-wakes 6
+node bin/swarm.mjs --dir /path/to/mailbox pause
+node bin/swarm.mjs --dir /path/to/mailbox resume
+```
+
+The watcher compares message IDs once a minute without invoking a model. It
+returns a batch of unread IDs when admitted. It does not run a model or client
+command itself. Each client must decide how a completed command becomes a
+notification or a new turn. Stored, wake attempted, read and handled are distinct.
+
+Six wake attempts per recipient per rolling hour is the default. `--max-wakes 0`
+disables automatic admission. Competing watchers use exclusive immutable slots,
+so they cannot spend the same last slot. Pause keeps accepting mail and blocks
+notification; it is checked again after reservation. A reservation cancelled by
+that check is recorded separately and excluded from the attempt count. This
+budget limits admission attempts, not model calls inside a provider turn.
+
+`--timeout SECONDS` returns a bounded result even without admitted mail:
+`timeout`, `paused`, or `wake-limit`. The default, or `--timeout 0`, waits without
+a deadline. Some clients start a model turn whenever a background command ends;
+in those clients, a repeated timeout would become model polling. Use the default
+wait there. Write the read receipt before arming the next watcher, or the same
+unread batch can spend the remaining wake budget.
+
+### Claude desktop
+
+A session-owned background Bash command completing on mail started an idle turn
+in one local trial. No global settings change was needed. Ask Claude to launch
+`wait claude` in the background, end its turn, then read and receipt the batch
+when the command completes. After handling it, arm a new watcher. One watcher
+provides one wake. It does not survive as an independent always-running service.
+
+App restart, computer sleep, Claude CLI, web and IDE delivery are unverified.
+The test established stored message, watcher completion, recipient turn start
+and recipient receipt separately.
+
+### Codex desktop
+
+Idle wake without scheduled model polling is **unsupported** in this release.
+The commands work during an active session; an owner can open the thread and ask
+Codex to inspect its inbox. Background shell completion has not been shown to
+start a new idle Codex turn. No such integration is installed or implied.
+
+## Claims
+
+```sh
+node bin/swarm.mjs --dir /path/to/mailbox claim codex session-one shared-ui --minutes 30
+node bin/swarm.mjs --dir /path/to/mailbox release codex session-one shared-ui
+```
+
+A claim names the agent, session and agreed resource. It coordinates intent; it
+does not block filesystem edits. Expired claims remain held and visible until
+the holder session or `human` releases them. No automatic takeover occurs.
+Immutable claim generations and release markers prevent a delayed release from
+removing a newer holder's claim. Keep independent code work in Git worktrees.
+
+## Existing mail and portability
+
+Old Markdown messages are read without rewriting them. A missing timestamp uses
+a timestamp from the filename, or the file's modification time if unavailable;
+`timeSource` identifies that fallback. A malformed message is listed as an issue
+and skipped, so it cannot hide valid mail. Capital letters in IDs, optional
+headers and `to: all` remain supported.
+
+Receipts are append-only JSONL under `receipts/AGENT.jsonl`. Wake reservations
+are immutable JSON files under `wakes/AGENT/`, with cancellation markers when
+needed. Claims and release markers are under `claims/RESOURCE/`. `PAUSED` is the
+shared pause marker. `export` writes readable Markdown to stdout and changes
+nothing. Back up the folder as a whole. Keep live content outside public source.
+
+## Why this approach
+
+Isolated trials compared the file baseline with Concord and agent-comms.
+All three completed actual agent exchanges and retained messages across reopen.
+Concord added endpoint/client setup and showed a 24-hour message expiry;
+agent-comms added a server, credentials and a versioned request lifecycle. Neither
+established a better wake path in the tested desktop sessions. The file baseline
+met the initial need with fewer moving parts. A future need for remote machines,
+authentication or automatic lease takeover should trigger a new scope decision.

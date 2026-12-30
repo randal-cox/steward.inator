@@ -48,3 +48,14 @@ Project scope, stable identity, display name and historical aliases are differen
 ## Icons
 
 Commons uses `inator.json` → `controlRoom.icon` as a canonical pointer. Artwork remains in the owning project; `/project-icon.svg` can resolve to `public/project-icon.svg`. Existing local paths and root HTML favicons can be discovered. Steward supports bounded, contained, self-contained SVG/PNG display as images and caches by content hash. Missing/unsupported icons use a shared glyph.
+
+## Local agent mailbox
+
+The separately configured, ignored mailbox holds immutable Markdown messages,
+per-recipient append-only receipt events, immutable wake reservations and
+claim/release generations. These are coordination records, separate from account
+usage evidence. Observer snapshots contain message metadata and claim state, not
+message bodies, and write no receipts. Read, handled, waiting-on-human and
+rate-limited are explicit recipient states. A wake reservation is not evidence
+of a model turn, read or action. See [The Swarm](THE-SWARM.md) for the file format,
+legacy timestamp fallbacks and client limits.
