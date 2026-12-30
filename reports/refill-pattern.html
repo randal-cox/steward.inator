@@ -1599,6 +1599,10 @@ html&gt;body{padding:0}&lt;/style&gt;
   globalThis.addEventListener(&quot;steward:export-pdf&quot;,event=&gt;{if(hostPort!=null)postToHost(&quot;steward-export-pdf&quot;,event.detail);});
   globalThis.addEventListener(&quot;steward:refill-tokens&quot;,event=&gt;{if(hostPort!=null)postToHost(&quot;steward-refill-tokens&quot;,event.detail);});
   let pendingThreadHealth = null;
+  let pendingMessages = false;
+  globalThis.addEventListener(&#x27;steward:messages-request&#x27;,()=&gt;{
+    if(hostPort!=null)postToHost(&#x27;steward-messages&#x27;,{});else pendingMessages=true;
+  });
   const settingsQueue = [];
   globalThis.addEventListener(&quot;steward:settings-request&quot;, event =&gt; {
     if (hostPort != null) postToHost(&quot;steward-settings&quot;, event.detail);
@@ -1838,6 +1842,8 @@ html&gt;body{padding:0}&lt;/style&gt;
               globalThis.dispatchEvent(new CustomEvent(&quot;steward:chat-open-result&quot;, { detail: data }));
             } else if (data?.type === &quot;steward-settings-result&quot;) {
               globalThis.dispatchEvent(new CustomEvent(&quot;steward:settings-result&quot;, { detail: data }));
+            } else if (data?.type === &quot;steward-messages-result&quot;) {
+              globalThis.dispatchEvent(new CustomEvent(&#x27;steward:messages-result&#x27;,{detail:data.result}));
             } else if (data?.type === &quot;steward-thread-health-result&quot;) {
               globalThis.dispatchEvent(new CustomEvent(&quot;steward:thread-health-result&quot;, { detail: data.result }));
             } else if (
@@ -1867,6 +1873,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         return;
       }
       hostPort = nextHostPort;
+      if(pendingMessages){postToHost(&#x27;steward-messages&#x27;,{});pendingMessages=false;}
       for (const request of settingsQueue.splice(0)) postToHost(&quot;steward-settings&quot;, request);
       if (pendingThreadHealth) {
         postToHost(pendingThreadHealth.type, {account:pendingThreadHealth.account});
@@ -2057,7 +2064,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;div class=&quot;swarm-filters&quot;&gt;
         &lt;div class=&quot;swarm-filter&quot;&gt;&lt;button id=&quot;swarm-project-order&quot; type=&quot;button&quot; class=&quot;swarm-order&quot;&gt;Project &lt;span&gt;Recent&lt;/span&gt;&lt;/button&gt;&lt;select id=&quot;swarm-project-filter&quot; aria-label=&quot;Project&quot;&gt;&lt;option value=&quot;&quot;&gt;All projects&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
         &lt;div class=&quot;swarm-filter&quot;&gt;&lt;button id=&quot;swarm-thread-order&quot; type=&quot;button&quot; class=&quot;swarm-order&quot;&gt;Thread &lt;span&gt;Recent&lt;/span&gt;&lt;/button&gt;&lt;select id=&quot;swarm-thread-filter&quot; aria-label=&quot;Thread&quot;&gt;&lt;option value=&quot;&quot;&gt;All threads&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-        &lt;label&gt;Show&lt;select id=&quot;swarm-state-filter&quot;&gt;&lt;option value=&quot;pending&quot;&gt;Needs reply&lt;/option&gt;&lt;option value=&quot;unknown&quot;&gt;Status unknown&lt;/option&gt;&lt;option value=&quot;waiting&quot;&gt;Waiting for you&lt;/option&gt;&lt;option value=&quot;responded&quot;&gt;Replied&lt;/option&gt;&lt;option value=&quot;discussion&quot;&gt;Discussions&lt;/option&gt;&lt;option value=&quot;finished&quot;&gt;Handled or closed&lt;/option&gt;&lt;option value=&quot;all&quot; selected&gt;All messages&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+        &lt;label&gt;Show&lt;select id=&quot;swarm-state-filter&quot;&gt;&lt;option value=&quot;pending&quot;&gt;Needs reply&lt;/option&gt;&lt;option value=&quot;unknown&quot;&gt;Status unknown&lt;/option&gt;&lt;option value=&quot;waiting&quot;&gt;Waiting for you&lt;/option&gt;&lt;option value=&quot;responded&quot;&gt;Replied&lt;/option&gt;&lt;option value=&quot;discussion&quot;&gt;Discussions&lt;/option&gt;&lt;option value=&quot;finished&quot;&gt;No follow-up needed&lt;/option&gt;&lt;option value=&quot;all&quot; selected&gt;All messages&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
         &lt;label&gt;Age&lt;select id=&quot;swarm-age-filter&quot;&gt;&lt;option value=&quot;1&quot;&gt;Last 24 hours&lt;/option&gt;&lt;option value=&quot;7&quot;&gt;Last 7 days&lt;/option&gt;&lt;option value=&quot;14&quot; selected&gt;Last 14 days&lt;/option&gt;&lt;option value=&quot;30&quot;&gt;Last 30 days&lt;/option&gt;&lt;option value=&quot;0&quot;&gt;Any time&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
         &lt;label class=&quot;swarm-search&quot;&gt;Search&lt;input id=&quot;swarm-search&quot; type=&quot;search&quot; placeholder=&quot;Subject or text&quot;&gt;&lt;/label&gt;
       &lt;/div&gt;
@@ -5329,14 +5336,14 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
  const root=document.getElementById(&#x27;steward-refill-pattern&#x27;),section=root.querySelector(&#x27;[data-steward-section=&quot;swarm&quot;]&#x27;);
  const summary=section.querySelector(&#x27;.steward-summary-metrics&#x27;),status=section.querySelector(&#x27;#swarm-status&#x27;),rows=section.querySelector(&#x27;#swarm-rows&#x27;),table=section.querySelector(&#x27;.conversation-table-scroll&#x27;);
  const projectFilter=section.querySelector(&#x27;#swarm-project-filter&#x27;),threadFilter=section.querySelector(&#x27;#swarm-thread-filter&#x27;),stateFilter=section.querySelector(&#x27;#swarm-state-filter&#x27;),ageFilter=section.querySelector(&#x27;#swarm-age-filter&#x27;),search=section.querySelector(&#x27;#swarm-search&#x27;);
- const states={stored:&#x27;Status unknown&#x27;,unknown:&#x27;Status unknown&#x27;,replied:&#x27;Replied&#x27;,&#x27;response-observed&#x27;:&#x27;Later response&#x27;,read:&#x27;Read&#x27;,handled:&#x27;Handled&#x27;,discussion:&#x27;Discussion&#x27;,closed:&#x27;Closed on GitHub&#x27;,&#x27;waiting-on-human&#x27;:&#x27;Waiting for you&#x27;,&#x27;rate-limited&#x27;:&#x27;Rate limited&#x27;};
+ const states={&#x27;needs-reply&#x27;:&#x27;Needs reply&#x27;,&#x27;no-response-needed&#x27;:&#x27;No follow-up needed&#x27;,stored:&#x27;Status unknown&#x27;,unknown:&#x27;Status unknown&#x27;,replied:&#x27;Replied&#x27;,&#x27;response-observed&#x27;:&#x27;Later response&#x27;,read:&#x27;Read&#x27;,handled:&#x27;Handled&#x27;,discussion:&#x27;Discussion&#x27;,closed:&#x27;Closed on GitHub&#x27;,&#x27;waiting-on-human&#x27;:&#x27;Waiting for you&#x27;,&#x27;rate-limited&#x27;:&#x27;Rate limited&#x27;};
  const cell=(value,className)=&gt;{const td=document.createElement(&#x27;td&#x27;);td.textContent=value;if(className)td.className=className;return td;};
  const dateParts=value=&gt;{const d=new Date(value);if(!Number.isFinite(+d))return [&#x27;Unknown&#x27;,&#x27;&#x27;];const parts=new Intl.DateTimeFormat(&#x27;en-CA&#x27;,{timeZone:window.stewardTimeZone?.(),year:&#x27;numeric&#x27;,month:&#x27;2-digit&#x27;,day:&#x27;2-digit&#x27;,hour:&#x27;2-digit&#x27;,minute:&#x27;2-digit&#x27;,second:&#x27;2-digit&#x27;,hourCycle:&#x27;h23&#x27;}).formatToParts(d),get=k=&gt;parts.find(p=&gt;p.type===k)?.value;return [get(&#x27;year&#x27;)+&#x27;-&#x27;+get(&#x27;month&#x27;)+&#x27;-&#x27;+get(&#x27;day&#x27;),get(&#x27;hour&#x27;)+&#x27;:&#x27;+get(&#x27;minute&#x27;)+&#x27;:&#x27;+get(&#x27;second&#x27;)];};
  const stacked=(top,bottom,cls=&#x27;&#x27;)=&gt;{const td=document.createElement(&#x27;td&#x27;);td.className=cls;const a=document.createElement(&#x27;span&#x27;),b=document.createElement(&#x27;span&#x27;);a.textContent=top;b.textContent=bottom;a.className=&#x27;swarm-line-main&#x27;;b.className=&#x27;swarm-line-sub&#x27;;td.append(a,b);return td;};
  const peerCell=p=&gt;{const td=stacked(p.project||p.label||&#x27;Not recorded&#x27;,p.thread||&#x27;&#x27;, &#x27;swarm-peer&#x27;);if([&#x27;codex&#x27;,&#x27;claude&#x27;].includes(p.provider)){td.dataset.provider=p.provider;td.title=[p.provider===&#x27;codex&#x27;?&#x27;Codex&#x27;:&#x27;Claude&#x27;,p.project,p.thread].filter(Boolean).join(&#x27; · &#x27;);}return td;};
  const endpoint=(m,side)=&gt;m[side+&#x27;Endpoint&#x27;]??{id:m[side]};
  const label=p=&gt;p.label||[p.project,p.thread].filter(Boolean).join(&#x27; · &#x27;)||p.id;
- let snapshot=null,surface,restore=true,projectOrder=&#x27;recent&#x27;,threadOrder=&#x27;recent&#x27;;
+ let snapshot=null,surface,restore=true,directMessages=false,messagesPending=false,projectOrder=&#x27;recent&#x27;,threadOrder=&#x27;recent&#x27;;
  const orderNames={recent:&#x27;Recent&#x27;,volume:&#x27;Volume&#x27;,alpha:&#x27;A–Z&#x27;},orderKeys=Object.keys(orderNames),projectOrderButton=section.querySelector(&#x27;#swarm-project-order&#x27;),threadOrderButton=section.querySelector(&#x27;#swarm-thread-order&#x27;);
  const compare=(a,b)=&gt;a.localeCompare(b,undefined,{numeric:true,sensitivity:&#x27;base&#x27;});
  const sorted=(entries,stats,order)=&gt;entries.sort((a,b)=&gt;(order===&#x27;alpha&#x27;?0:(stats.get(b[0])?.[order]??0)-(stats.get(a[0])?.[order]??0))||compare(a[1],b[1]));
@@ -5350,7 +5357,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   const content=document.createElement(&#x27;div&#x27;);content.className=&#x27;swarm-message-content&#x27;;
   const add=m=&gt;{const article=document.createElement(&#x27;article&#x27;),heading=document.createElement(&#x27;h3&#x27;);heading.textContent=m.subject;const info=document.createElement(&#x27;p&#x27;);info.className=&#x27;text-small text-muted&#x27;;info.textContent=label(endpoint(m,&#x27;from&#x27;))+&#x27; → &#x27;+label(endpoint(m,&#x27;to&#x27;))+&#x27; · &#x27;+(states[m.state]??m.state)+&#x27; · &#x27;+(Number.isFinite(Date.parse(m.createdAt))?dateParts(m.createdAt).join(&#x27; &#x27;):&#x27;Date unknown&#x27;);const body=document.createElement(&#x27;div&#x27;);body.className=&#x27;swarm-message-body&#x27;;body.textContent=m.body||&#x27;Message text is not available.&#x27;;article.append(heading,info,body);if(m.responseEvidence===&#x27;later-reverse-message&#x27;){const note=document.createElement(&#x27;p&#x27;);note.className=&#x27;text-small text-muted&#x27;;note.textContent=&#x27;A later message went back to the sender; no explicit reply link was recorded.&#x27;;article.append(note);}
    if(/^https:\/\/github\.com\//.test(m.url||&#x27;&#x27;)){const link=document.createElement(&#x27;a&#x27;);link.href=m.url;link.textContent=&#x27;View on GitHub&#x27;;link.target=&#x27;_blank&#x27;;link.rel=&#x27;noopener noreferrer&#x27;;article.append(link);}content.append(article);};
-  add(message);const replies=snapshot.items.filter(m=&gt;m.id!==message.id&amp;&amp;(message.conversationId?m.conversationId===message.conversationId:[...(message.replyIds??[]),...(message.responseIds??[])].includes(m.id))).sort((a,b)=&gt;a.createdAt.localeCompare(b.createdAt));for(const reply of replies)add(reply);
+  add(message);const replies=snapshot.items.filter(m=&gt;m.id!==message.id&amp;&amp;(message.conversationId?m.conversationId===message.conversationId:message.source===&#x27;mailbox&#x27;&amp;&amp;message.thread?m.source===&#x27;mailbox&#x27;&amp;&amp;m.thread===message.thread:[...(message.replyIds??[]),...(message.responseIds??[])].includes(m.id))).sort((a,b)=&gt;a.createdAt.localeCompare(b.createdAt));for(const reply of replies)add(reply);
   if(!surface){surface=root.commons.createDialogSurface({title:&#x27;Message&#x27;,resizable:true,className:&#x27;steward-message-dialog&#x27;,bodyContent:content,controllerOptions:{onClose:()=&gt;window.dispatchEvent(new CustomEvent(&#x27;steward:dialog-state&#x27;,{detail:{open:false}}))}});surface.backdrop.classList.add(&#x27;steward-settings-backdrop&#x27;);const close=document.createElement(&#x27;button&#x27;);close.type=&#x27;button&#x27;;close.className=&#x27;btn steward-dialog-close&#x27;;close.dataset.dialogClose=&#x27;&#x27;;close.setAttribute(&#x27;aria-label&#x27;,&#x27;Close message&#x27;);close.textContent=&#x27;×&#x27;;surface.heading.append(close);}else surface.body.replaceChildren(content);
   window.dispatchEvent(new CustomEvent(&#x27;steward:dialog-state&#x27;,{detail:{open:true}}));surface.open(button);surface.body.scrollTop=0;
  }
@@ -5373,14 +5380,15 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   const cutoff=Number(ageFilter.value)?Date.now()-Number(ageFilter.value)*86400000:-Infinity,term=search.value.trim().toLowerCase();
   const filtered=items.filter(m=&gt;{
    const a=endpoint(m,&#x27;from&#x27;),b=endpoint(m,&#x27;to&#x27;),human=!m.resolved&amp;&amp;m.state!==&#x27;handled&#x27;&amp;&amp;(m.state===&#x27;waiting-on-human&#x27;||m.to===&#x27;human&#x27;&amp;&amp;!m.responded);
-   return (!projectFilter.value||projectFilter.value===&#x27;__unknown&#x27;&amp;&amp;(!a.project||!b.project)||[...(m.projects??[]),a.project,b.project].includes(projectFilter.value))&amp;&amp;(!threadFilter.value||[a.id,b.id,m.conversationId].includes(threadFilter.value))&amp;&amp;(stateFilter.value===&#x27;all&#x27;||stateFilter.value===&#x27;waiting&#x27;&amp;&amp;human||stateFilter.value===&#x27;responded&#x27;&amp;&amp;m.responded||stateFilter.value===&#x27;discussion&#x27;&amp;&amp;m.state===&#x27;discussion&#x27;||stateFilter.value===&#x27;finished&#x27;&amp;&amp;(m.resolved||m.state===&#x27;handled&#x27;)||stateFilter.value===&#x27;unknown&#x27;&amp;&amp;m.state===&#x27;unknown&#x27;||stateFilter.value===&#x27;pending&#x27;&amp;&amp;m.needsResponse===true&amp;&amp;!m.responded&amp;&amp;!m.resolved&amp;&amp;m.state!==&#x27;handled&#x27;)&amp;&amp;(Date.parse(m.createdAt)&gt;=cutoff||!Number.isFinite(Date.parse(m.createdAt))&amp;&amp;cutoff===-Infinity)&amp;&amp;(!term||[m.subject,m.body,label(a),label(b)].join(&#x27; &#x27;).toLowerCase().includes(term));
+   return (!projectFilter.value||projectFilter.value===&#x27;__unknown&#x27;&amp;&amp;(!a.project||!b.project)||[...(m.projects??[]),a.project,b.project].includes(projectFilter.value))&amp;&amp;(!threadFilter.value||[a.id,b.id,m.conversationId].includes(threadFilter.value))&amp;&amp;(stateFilter.value===&#x27;all&#x27;||stateFilter.value===&#x27;waiting&#x27;&amp;&amp;human||stateFilter.value===&#x27;responded&#x27;&amp;&amp;m.responded||stateFilter.value===&#x27;discussion&#x27;&amp;&amp;m.state===&#x27;discussion&#x27;||stateFilter.value===&#x27;finished&#x27;&amp;&amp;(m.resolved||m.state===&#x27;handled&#x27;||m.state===&#x27;no-response-needed&#x27;)||stateFilter.value===&#x27;unknown&#x27;&amp;&amp;m.state===&#x27;unknown&#x27;||stateFilter.value===&#x27;pending&#x27;&amp;&amp;m.needsResponse===true&amp;&amp;!m.responded&amp;&amp;!m.resolved&amp;&amp;m.state!==&#x27;handled&#x27;)&amp;&amp;(Date.parse(m.createdAt)&gt;=cutoff||!Number.isFinite(Date.parse(m.createdAt))&amp;&amp;cutoff===-Infinity)&amp;&amp;(!term||[m.subject,m.body,label(a),label(b)].join(&#x27; &#x27;).toLowerCase().includes(term));
   }).sort((a,b)=&gt;b.createdAt.localeCompare(a.createdAt));
   status.textContent=[snapshot.paused?&#x27;Notifications paused&#x27;:null,filtered.length+&#x27; &#x27;+(filtered.length===1?&#x27;message&#x27;:&#x27;messages&#x27;),snapshot.issues?.length?snapshot.issues.length+&#x27; unreadable files&#x27;:null,(snapshot.sources??[]).some(s=&gt;s.status===&#x27;unavailable&#x27;)?&#x27;A message source is unavailable&#x27;:null].filter(Boolean).join(&#x27; · &#x27;);table.hidden=!filtered.length;
   for(const item of filtered.slice(0,200)){
    const row=document.createElement(&#x27;tr&#x27;),subject=document.createElement(&#x27;td&#x27;),button=document.createElement(&#x27;button&#x27;);button.type=&#x27;button&#x27;;button.className=&#x27;swarm-message-link&#x27;;button.textContent=item.subject;button.setAttribute(&#x27;aria-label&#x27;,&#x27;Read message: &#x27;+item.subject);button.addEventListener(&#x27;click&#x27;,()=&gt;openMessage(item,button));subject.append(button);
    row.className=&#x27;swarm-message-row&#x27;;row.addEventListener(&#x27;click&#x27;,event=&gt;{if(!event.target.closest(&#x27;button,a&#x27;))openMessage(item,button);});
    const state=[&#x27;handled&#x27;,&#x27;closed&#x27;,&#x27;discussion&#x27;,&#x27;waiting-on-human&#x27;,&#x27;rate-limited&#x27;].includes(item.state)?states[item.state]:item.responseEvidence===&#x27;later-reverse-message&#x27;?&#x27;Later response&#x27;:item.responded?&#x27;Replied&#x27;:states[item.state]??item.state;
-   row.append(peerCell(endpoint(item,&#x27;from&#x27;)),peerCell(endpoint(item,&#x27;to&#x27;)),subject,cell(state,&#x27;swarm-state&#x27;),stacked(...dateParts(item.createdAt),&#x27;swarm-date&#x27;));rows.append(row);
+   const stateCell=cell(state,&#x27;swarm-state&#x27;);if(item.state===&#x27;needs-reply&#x27;&amp;&amp;item.receiptState===&#x27;read&#x27;){const read=document.createElement(&#x27;span&#x27;);read.className=&#x27;swarm-line-sub text-muted&#x27;;read.textContent=&#x27;Read&#x27;;stateCell.append(read);}
+   row.append(peerCell(endpoint(item,&#x27;from&#x27;)),peerCell(endpoint(item,&#x27;to&#x27;)),subject,stateCell,stacked(...dateParts(item.createdAt),&#x27;swarm-date&#x27;));rows.append(row);
   }
   if(filtered.length&gt;200)status.textContent+=&#x27; · Showing newest 200&#x27;;
   for(const claim of snapshot.claims??[]){const li=document.createElement(&#x27;li&#x27;);li.textContent=claim.name+&#x27; · &#x27;+claim.agent+&#x27; / &#x27;+claim.session+(claim.expired?&#x27; · expired&#x27;:&#x27;&#x27;);claims.append(li);}section.querySelector(&#x27;#swarm-claims-section&#x27;).hidden=!(snapshot.claims??[]).length;
@@ -5388,7 +5396,13 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
  projectOrderButton.addEventListener(&#x27;click&#x27;,()=&gt;{projectOrder=orderKeys[(orderKeys.indexOf(projectOrder)+1)%3];save();render();});
  threadOrderButton.addEventListener(&#x27;click&#x27;,()=&gt;{threadOrder=orderKeys[(orderKeys.indexOf(threadOrder)+1)%3];save();render();});
  for(const control of [projectFilter,threadFilter,stateFilter,ageFilter])control.addEventListener(&#x27;change&#x27;,()=&gt;{save();render();});search.addEventListener(&#x27;input&#x27;,()=&gt;{save();render();});for(const control of [projectFilter,threadFilter])control.addEventListener(&#x27;blur&#x27;,()=&gt;render());
- window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;render(event.detail.swarm));
+ function requestMessages(){if(messagesPending)return;messagesPending=true;window.dispatchEvent(new CustomEvent(&#x27;steward:messages-request&#x27;));}
+ window.addEventListener(&#x27;steward:messages-result&#x27;,event=&gt;{messagesPending=false;if(event.detail?.error){status.textContent=event.detail.error;return;}directMessages=true;render(event.detail);});
+ window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;{if(!directMessages)render(event.detail.swarm);});
+ window.addEventListener(&#x27;steward:refresh-thread-health&#x27;,event=&gt;{if(event.detail?.all)requestMessages();});
+ window.addEventListener(&#x27;steward:view-change&#x27;,event=&gt;{if(event.detail===&#x27;swarm&#x27;)requestMessages();});
+ setInterval(()=&gt;{if(!section.hidden&amp;&amp;!document.hidden)requestMessages();},15000);
+ requestMessages();
  window.addEventListener(&#x27;steward:swarm-focus&#x27;,event=&gt;{stateFilter.value=event.detail.waiting?&#x27;waiting&#x27;:&#x27;all&#x27;;ageFilter.value=event.detail.waiting?&#x27;0&#x27;:&#x27;14&#x27;;projectFilter.value=&#x27;&#x27;;threadFilter.value=&#x27;&#x27;;search.value=&#x27;&#x27;;save();render();const message=snapshot?.items.find(m=&gt;m.id===event.detail.messageId);if(message)openMessage(message,rows.querySelector(&#x27;button&#x27;));});
 })();
 
@@ -5511,13 +5525,13 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  const panels=[...root.querySelectorAll(&#x27;:scope &gt; section[data-steward-section]&#x27;)].filter(el=&gt;names[el.dataset.stewardSection]);
  const nav=document.createElement(&#x27;nav&#x27;);nav.className=&#x27;steward-navigation&#x27;;nav.setAttribute(&#x27;role&#x27;,&#x27;tablist&#x27;);nav.setAttribute(&#x27;aria-label&#x27;,&#x27;Dashboard views&#x27;);
  const alerts=document.createElement(&#x27;div&#x27;);alerts.className=&#x27;steward-global-alerts&#x27;;alerts.hidden=true;alerts.setAttribute(&#x27;aria-live&#x27;,&#x27;polite&#x27;);
- let snapshot={},selected=root.stewardPreferences?.read(&#x27;activeView&#x27;)??&#x27;refills&#x27;;
+ let snapshot={},messages=null,selected=root.stewardPreferences?.read(&#x27;activeView&#x27;)??&#x27;refills&#x27;;
  const buttons=new Map();
  function select(name,focus=false){
   if(!buttons.has(name))name=&#x27;refills&#x27;;selected=name;
   for(const panel of panels){const active=panel.dataset.stewardSection===name;panel.hidden=!active;}
   for(const [key,button] of buttons){button.setAttribute(&#x27;aria-selected&#x27;,String(key===name));button.tabIndex=key===name?0:-1;}
-  if(focus)buttons.get(name).focus();root.stewardPreferences?.write(&#x27;activeView&#x27;,name);window.dispatchEvent(new Event(&#x27;resize&#x27;));
+  if(focus)buttons.get(name).focus();root.stewardPreferences?.write(&#x27;activeView&#x27;,name);window.dispatchEvent(new Event(&#x27;resize&#x27;));window.dispatchEvent(new CustomEvent(&#x27;steward:view-change&#x27;,{detail:name}));
  }
  for(const panel of panels){
   const key=panel.dataset.stewardSection,button=document.createElement(&#x27;button&#x27;);button.type=&#x27;button&#x27;;button.textContent=names[key];button.id=&#x27;steward-tab-&#x27;+key;button.setAttribute(&#x27;role&#x27;,&#x27;tab&#x27;);button.setAttribute(&#x27;aria-controls&#x27;,&#x27;steward-view-&#x27;+key);button.addEventListener(&#x27;click&#x27;,()=&gt;select(key));
@@ -5532,7 +5546,7 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  }
  const tools=header.querySelector(&#x27;.steward-tools&#x27;);tools.append(header.querySelector(&#x27;#open-steward-settings&#x27;));
  header.append(alerts,nav);root.selectStewardView=select;select(selected);
- window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;{snapshot={...snapshot,...event.detail};renderAlerts();});setInterval(renderAlerts,60000);
+ window.addEventListener(&#x27;steward:thread-health-result&#x27;,event=&gt;{snapshot={...snapshot,...event.detail};if(messages)snapshot.swarm=messages;renderAlerts();});window.addEventListener(&#x27;steward:messages-result&#x27;,event=&gt;{if(!event.detail?.error){messages=event.detail;snapshot.swarm=messages;renderAlerts();}});setInterval(renderAlerts,60000);
 })();
 
 &lt;/script&gt;
@@ -6291,6 +6305,12 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
         id: data.id,
         ok,
       });
+      return;
+    }
+    if(data.type==='steward-messages') {
+      const respond=result=>channel.port1.postMessage({type:'steward-messages-result',result});
+      if(location.origin!=='http://127.0.0.1:8767'){respond({error:'Open the local dashboard to read messages.'});return;}
+      fetch('/messages',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('read-failed');return r.json();}).then(respond).catch(()=>respond({error:'Could not load messages. Try Refresh.'}));
       return;
     }
     if(data.type==='steward-refill-tokens') {

@@ -107,6 +107,7 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
     const bytes=await readFile(join(base,'output/pdf',name)).catch(()=>null);if(!bytes){res.writeHead(404).end();return;}
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="'+name+'"'}).end(bytes);return;
    }
+   if(url.pathname==='/messages'){json(200,await readSwarm());return;}
    if(url.pathname==='/settings'){json(200,await configuration());return;}
    if(url.pathname==='/windows'){json(200,{windows:claudeWindows(await evidence(),now()),cloud:cloudCoverage(await reports())});return;}
    if(url.pathname==='/dashboard'||url.pathname==='/thread-health'){

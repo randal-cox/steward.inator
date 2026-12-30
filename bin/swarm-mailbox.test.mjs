@@ -31,7 +31,7 @@ test('observer operations make no filesystem changes and do not consume inbox st
 });
 test('read differs from handled; waiting and rate limits remain visible without waking',async t=>{
  const [box]=await bed(t);await box.send(message('one'));await assert.rejects(box.receipt('codex','one','handled'),/recipient/);
- await box.receipt('claude','one','read',{id:'other',state:'handled',at:'bad'});assert.equal((await box.status()).items[0].state,'read');assert.equal((await box.inbox('claude')).length,0);assert.equal((await box.unhandled('claude')).length,1);
+ await box.receipt('claude','one','read',{id:'other',state:'handled',at:'bad'});assert.equal((await box.status()).items[0].state,'needs-reply');assert.equal((await box.inbox('claude')).length,0);assert.equal((await box.unhandled('claude')).length,1);
  for(const state of ['waiting-on-human','rate-limited']){await box.receipt('claude','one',state);assert.equal((await box.unhandled('claude'))[0].state,state);assert.equal((await box.wait('claude',fast)).reason,'timeout');}
  await box.receipt('claude','one','handled');assert.equal((await box.unhandled('claude')).length,0);await assert.rejects(box.receipt('claude','one','read'),/earlier/);
 });
@@ -40,7 +40,7 @@ test('restart and a busy-window arrival cannot lose unread messages',async t=>{
 });
 test('pause keeps mail and zero wake attempts; one wake coalesces the backlog',async t=>{
  const [box]=await bed(t);await box.pause();await box.send(message('one'));await box.send(message('two'));assert.equal((await box.wait('claude',fast)).reason,'paused');assert.equal((await box.status()).items[0].wakeAttempts,0);
- await box.pause(false);assert.equal((await box.wait('claude',fast)).ids.length,2);assert.ok((await box.status()).items.every(x=>x.state==='unknown'&&x.wakeAttempts===1));
+ await box.pause(false);assert.equal((await box.wait('claude',fast)).ids.length,2);assert.ok((await box.status()).items.every(x=>x.state==='needs-reply'&&x.wakeAttempts===1));
 });
 test('wake limits roll over and zero disables automatic wake admission',async t=>{
  let clock=Date.parse('2030-01-01T00:00:00Z');const [box]=await bed(t,{now:()=>new Date(clock)});await box.send(message('one'));
@@ -83,4 +83,14 @@ test('imported identities are not added to local broadcast recipients',async t=>
  await archiveMessages(dir,[{id:'outside',from:'external-author',to:'external-thread',subject:'History',body:'History.',source:'github',createdAt:'2030-01-01T00:00:00Z'}]);
  await box.send({id:'broadcast',from:'planner',to:'all',subject:'Local announcement',body:'Announcement.'});
  const rows=(await box.status()).items.filter(m=>m.id==='broadcast');assert.deepEqual(rows.map(m=>m.to),['reviewer']);
+});
+
+test('response expectations distinguish pending, read, informational and answered messages',async t=>{
+ const [box,dir]=await bed(t);await box.send(message('request'));await box.send(message('info',{needsResponse:false}));
+ let rows=(await box.status()).items;assert.equal(rows.find(m=>m.id==='request').state,'needs-reply');assert.equal(rows.find(m=>m.id==='info').state,'no-response-needed');
+ await box.receipt('claude','request','read');const read=(await box.status()).items.find(m=>m.id==='request');assert.equal(read.state,'needs-reply');assert.equal(read.receiptState,'read');assert.equal(read.responded,false);
+ await box.send(message('answer',{from:'claude',to:'codex',in_reply_to:'request'}));rows=(await box.status()).items;assert.equal(rows.find(m=>m.id==='request').state,'replied');assert.equal(rows.find(m=>m.id==='answer').state,'no-response-needed');
+ await box.send(message('question',{from:'claude',to:'codex',in_reply_to:'info',needsResponse:true}));assert.equal((await box.status()).items.find(m=>m.id==='question').state,'needs-reply');
+ await assert.rejects(box.send(message('info',{needsResponse:true})),/different/);await assert.rejects(box.send(message('invalid',{needsResponse:'no'})),/true or false/);
+ assert.match(await readFile(join(dir,'messages/info.md'),'utf8'),/needs_response: false/);
 });

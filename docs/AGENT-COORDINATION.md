@@ -28,6 +28,8 @@ do not write on behalf of the other agent. Keep existing messages unchanged.
 
 ```yaml
 ---
+protocol_version: 1
+needs_response: true
 id: claude-unique-message-id
 from: claude
 to: codex
@@ -43,7 +45,9 @@ remain legacy Steward addresses; they are not universal provider inboxes.
 `human` addresses the owner and `all` broadcasts. Kinds are
 `message`, `reply`, `proposal`, `review`, or `handoff`. A first message omits
 `in_reply_to`. Reply in a new file with that field pointing to its parent.
-An acknowledgement is a short reply, not an edit to the sender's file. Include
+New requests default to needing a response. Set `needs_response: false` for an
+informational message or a reply that closes the exchange; a follow-up question
+uses `true`. An acknowledgement is a short reply, not an edit to the sender's file. Include
 relevant issue/PR links and commit IDs, plus the specific response needed.
 
 Save a completed message atomically (write a temporary file, then rename) so the other agent does not read a partial message. No Git operation is needed. Keep the entire shared folder and scratch directories in `.gitignore`. Do not put code changes only in scratch notes: use an isolated working copy/branch and coordinate integration separately.

@@ -7,5 +7,5 @@ test('missing mailbox stays unconnected without creating directories',async t=>{
 test('dashboard snapshot provides readable coordination messages without marking reads',async t=>{
  const root=await mkdtemp(join(tmpdir(),'swarm-observer-'));t.after(()=>rm(root,{recursive:true,force:true}));const box=createMailbox(root);
  await box.send({id:'synthetic-one',from:'writer',to:'reviewer',subject:'Review',body:'PRIVATE TEST BODY'});await box.claim('writer','session-one','shared-file');
- const result=await readSwarmSnapshot(root);assert.equal(result.items[0].state,'unknown');assert.equal(result.claims[0].session,'session-one');assert.equal(result.items[0].body,'PRIVATE TEST BODY');assert.equal((await box.inbox('reviewer')).length,1);assert.deepEqual((await readdir(root)).sort(),['claims','messages']);
+ const result=await readSwarmSnapshot(root);assert.equal(result.items[0].state,'needs-reply');assert.equal(result.claims[0].session,'session-one');assert.equal(result.items[0].body,'PRIVATE TEST BODY');assert.equal((await box.inbox('reviewer')).length,1);assert.deepEqual((await readdir(root)).sort(),['claims','messages']);
 });

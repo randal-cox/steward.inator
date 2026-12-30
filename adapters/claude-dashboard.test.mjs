@@ -81,6 +81,7 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
  const {server,origin,settle}=await createClaudeServer({base,root,mailboxDirectory:join(base,'llm-mailbox'),port:0,now:()=>now});
  try{
   const get=(path,headers={'sec-fetch-site':'same-origin'})=>fetch(origin+path,{headers});
+  const mail=await(await get('/messages')).json();assert.equal(mail.status,'not-connected');assert.deepEqual(mail.items,[]);assert.equal((await get('/messages',{})).status,403);
   const d=await (await get('/dashboard')).json();
   assert.equal(d.refills.state.included_usage.used_percent,40);assert.equal(d.refills.pace.status,'on-pace');
   assert.equal(refillAvailability(d.refills.state.included_usage,d.refills.state.updated_at,+now).remainingPercent,60);

@@ -117,6 +117,7 @@ createServer(async (request, response) => {
     return;
   }
   try {
+    if(request.url==='/messages'&&request.method==='GET'&&request.headers['sec-fetch-site']==='same-origin'){response.setHeader('Content-Type','application/json');response.end(JSON.stringify(await readSwarm()));return;}
     if(request.url?.startsWith('/refill-tokens?') && request.method==='GET' && request.headers['sec-fetch-site']==='same-origin') {
       response.setHeader('Content-Type','application/json');
       try{response.end(JSON.stringify(await readRefillTokens(new URL(request.url,origin).searchParams.get('since')||undefined)));}

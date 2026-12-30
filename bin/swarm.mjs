@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 export async function run(args=process.argv.slice(2)){
- const options={},pos=[],allowed=new Set(['dir','id','reply-to','thread','session','note','interval','timeout','max-wakes','minutes','from-project','from-thread','from-provider','from-label','to-project','to-thread','to-provider','to-label','project','provider','label']);
+ const options={},pos=[],allowed=new Set(['dir','id','reply-to','thread','session','note','interval','timeout','max-wakes','minutes','from-project','from-thread','from-provider','from-label','to-project','to-thread','to-provider','to-label','project','provider','label','response']);
  for(let i=0;i<args.length;i++){
   if(args[i].startsWith('--')){const key=args[i].slice(2);if(!allowed.has(key))throw Error('Unknown option --'+key+'.');if(!args[i+1]||args[i+1].startsWith('--'))throw Error('--'+key+' needs a value.');options[key]=args[++i];}
   else pos.push(args[i]);
@@ -16,7 +16,7 @@ export async function run(args=process.argv.slice(2)){
  switch(command){
   case 'register':return show(await box.registerEndpoint({id:a[0],project:options.project,thread:options.thread,provider:options.provider,label:options.label}));
   case 'endpoints':return show(await box.endpoints());
-  case 'send':return show(await box.send({id:options.id||'mail-'+randomUUID(),from:a[0],to:a[1],subject:a[2],body:await stdin(),in_reply_to:options['reply-to']||'',thread:options.thread||'',fromEndpoint:Object.fromEntries(['project','thread','provider','label'].map(k=>[k,options['from-'+k]])),toEndpoint:Object.fromEntries(['project','thread','provider','label'].map(k=>[k,options['to-'+k]]))}));
+  case 'send':if(options.response&&!['required','none'].includes(options.response))throw Error('Use --response required or --response none.');return show(await box.send({id:options.id||'mail-'+randomUUID(),from:a[0],to:a[1],subject:a[2],body:await stdin(),...(options.response?{needsResponse:options.response==='required'}:{}),in_reply_to:options['reply-to']||'',thread:options.thread||'',fromEndpoint:Object.fromEntries(['project','thread','provider','label'].map(k=>[k,options['from-'+k]])),toEndpoint:Object.fromEntries(['project','thread','provider','label'].map(k=>[k,options['to-'+k]]))}));
   case 'inbox':return show(await box.inbox(a[0]));
   case 'unhandled':return show(await box.unhandled(a[0]));
   case 'receipt':return show(await box.receipt(a[0],a[1],a[2],{session:options.session||'',note:options.note||''}));

@@ -5,13 +5,13 @@
  const panels=[...root.querySelectorAll(':scope > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
  const nav=document.createElement('nav');nav.className='steward-navigation';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Dashboard views');
  const alerts=document.createElement('div');alerts.className='steward-global-alerts';alerts.hidden=true;alerts.setAttribute('aria-live','polite');
- let snapshot={},selected=root.stewardPreferences?.read('activeView')??'refills';
+ let snapshot={},messages=null,selected=root.stewardPreferences?.read('activeView')??'refills';
  const buttons=new Map();
  function select(name,focus=false){
   if(!buttons.has(name))name='refills';selected=name;
   for(const panel of panels){const active=panel.dataset.stewardSection===name;panel.hidden=!active;}
   for(const [key,button] of buttons){button.setAttribute('aria-selected',String(key===name));button.tabIndex=key===name?0:-1;}
-  if(focus)buttons.get(name).focus();root.stewardPreferences?.write('activeView',name);window.dispatchEvent(new Event('resize'));
+  if(focus)buttons.get(name).focus();root.stewardPreferences?.write('activeView',name);window.dispatchEvent(new Event('resize'));window.dispatchEvent(new CustomEvent('steward:view-change',{detail:name}));
  }
  for(const panel of panels){
   const key=panel.dataset.stewardSection,button=document.createElement('button');button.type='button';button.textContent=names[key];button.id='steward-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','steward-view-'+key);button.addEventListener('click',()=>select(key));
@@ -26,5 +26,5 @@
  }
  const tools=header.querySelector('.steward-tools');tools.append(header.querySelector('#open-steward-settings'));
  header.append(alerts,nav);root.selectStewardView=select;select(selected);
- window.addEventListener('steward:thread-health-result',event=>{snapshot={...snapshot,...event.detail};renderAlerts();});setInterval(renderAlerts,60000);
+ window.addEventListener('steward:thread-health-result',event=>{snapshot={...snapshot,...event.detail};if(messages)snapshot.swarm=messages;renderAlerts();});window.addEventListener('steward:messages-result',event=>{if(!event.detail?.error){messages=event.detail;snapshot.swarm=messages;renderAlerts();}});setInterval(renderAlerts,60000);
 })();

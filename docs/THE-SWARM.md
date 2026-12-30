@@ -205,3 +205,24 @@ parent ID. Switch that conversation's new mail to the shared folder explicitly;
 importing history alone does not change the other participants' delivery route.
 Local agents can use the files immediately. Remote/cloud agents need an explicit
 synchronization bridge; this prototype does not activate one.
+
+## Response expectations
+
+New messages require a response by default. Use `--response none` for an update
+that needs no follow-up. Replies default to no further response; pass
+`--response required` when the reply asks another question. The immutable header
+records `needs_response: true` or `false`.
+
+```sh
+node bin/swarm.mjs send atlas-editor atlas-review 'Please review the chart' <<'MESSAGE'
+Can you check the chart labels?
+MESSAGE
+node bin/swarm.mjs send atlas-review atlas-editor 'Chart reviewed' --reply-to MESSAGE_ID --response none <<'MESSAGE'
+The labels look good. No follow-up needed.
+MESSAGE
+```
+
+The intended recipient's linked reply marks the request Replied. It does not
+create a handled receipt. Each reply has its own response expectation, so a
+follow-up question can remain Needs reply after the original request is answered.
+Informational messages remain readable but do not count as unanswered requests.

@@ -16,7 +16,7 @@ export function correlateMessages(messages){
  }
  return messages.map(m=>{
   const replyIds=replies.get(key(m))??[],receiptState=m.receiptState??(['read','handled','waiting-on-human','rate-limited'].includes(m.state)?m.state:null);
-  const state=m.resolved?'closed':['handled','waiting-on-human','rate-limited'].includes(receiptState)?receiptState:replyIds.length?'replied':m.discussionCount>0?'discussion':receiptState??'unknown';
+  const state=m.resolved?'closed':['handled','waiting-on-human','rate-limited'].includes(receiptState)?receiptState:replyIds.length?'replied':m.discussionCount>0?'discussion':m.responseExpectedRecorded?(m.needsResponse?'needs-reply':'no-response-needed'):receiptState??'unknown';
   return {...m,receiptState,state,responded:replyIds.length>0,replyIds};
  });
 }
