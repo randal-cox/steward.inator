@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {claudeForecast,useUpGoal} from './claude-forecast.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {claudeForecast,useUpGoal} from './claude-forecast.mjs';import {weeklyState} from './claude-allowance.mjs';
 const reset='2026-03-08T00:00:00Z',obs=(at,used,resets=reset)=>({id:at,observed_at:at,plan_type:'team',windows:[{window_id:'weekly_all_models',label:'Weekly',duration_minutes:10080,used_percent:used,resets_at:resets}]});
 const goal=(at,recorded='2026-03-01T01:00:00Z')=>({event_type:'use-up-goal',goal_at:at,recorded_at:recorded});
 test('projects the pace since the week began and checks it against a goal',()=>{
@@ -22,4 +22,17 @@ test('a one-percent wobble does not withdraw the estimate',()=>{
 test('a reset starts a new pace and retires the old goal',()=>{
  const seen=[obs('2026-03-02T00:00:00Z',90),obs('2026-03-02T01:00:00Z',2),obs('2026-03-02T05:00:00Z',10)],now='2026-03-02T05:10:00Z';
  assert.equal(claudeForecast(seen,[],now).percentPerHour,2);assert.equal(useUpGoal(seen,[goal('2026-03-03T00:00:00Z')],now),null);
+});
+test('a plan change starts a new baseline without inventing a refill',()=>{
+ const on=(plan,at,used,resets)=>({...obs(at,used,resets),plan_type:plan}),old=[on('pro','2026-03-01T06:00:00Z',10),on('pro','2026-03-01T12:00:00Z',20)],now='2026-03-01T20:10:00Z';
+ // Same reset time and rising use: nothing but the plan shows the change.
+ const one=[...old,on('team','2026-03-01T16:00:00Z',21)];assert.equal(claudeForecast(one,[],'2026-03-01T16:10:00Z').status,'unavailable');
+ const f=claudeForecast([...one,on('team','2026-03-01T20:00:00Z',25)],[],now);assert.deepEqual([f.from,f.burnPoints,f.percentPerHour],['2026-03-01T16:00:00.000Z',4,1]);
+ assert.deepEqual(weeklyState(one,[],new Date(now)).events,[]);
+ // Use can also fall because the new allowance is larger. That is not a refill either.
+ const drop=weeklyState([...old,on('team','2026-03-01T16:00:00Z',5)],[],new Date(now));assert.deepEqual(drop.events,[]);assert.equal(drop.state.included_usage.cycle_status,'confirmed-provider-window');
+ // One reading from each plan confirms nothing.
+ assert.equal(weeklyState([old[0],on('team','2026-03-01T16:00:00Z',21)],[],new Date(now)).state.included_usage.cycle_status,'apparent-provider-window');
+ // A moved reset time is reported as a plan change, not an early refill.
+ assert.deepEqual(weeklyState([...old,on('team','2026-03-01T16:00:00Z',1,'2026-03-08T16:00:00Z')],[],new Date(now)).events.map(e=>e.event_type),['scheduled-refill','plan-change']);
 });

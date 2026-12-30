@@ -38,6 +38,15 @@ test('a later partial report cannot erase history unless it is recorded as a rep
  assert.deepEqual(r.usage.map(u=>[u.date,u.responses]),[['2026-03-01',3],['2026-03-02',9]]);assert.equal(r.human_intervals.length,3);assert.equal(r.first_timestamp,'2026-03-01T10:05:00.000Z');assert.equal(r.human_messages,5);assert.equal(r.derived_from.length,2);
  await recordCloudReport(dir,report({...partial,last_timestamp:'2026-03-02T13:00:00Z'},{replaces:true}));assert.deepEqual((await readCloudReports(dir))[0].usage.map(u=>u.date),['2026-03-02']);
 });
+test('no counter falls when a later report has equal or more responses but lower totals',async t=>{
+ for(const responses of [3,9]){
+  const dir=await mkdtemp(join(tmpdir(),'steward-cloud-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const lower={usage:[day('2026-03-01',{responses,output_tokens:5,cache_read_input_tokens:2000000})]};
+  await recordCloudReport(dir,report());await recordCloudReport(dir,report(lower,{observedAt:'2026-03-02T10:00:00Z'}));
+  const kept=(await readCloudReports(dir))[0].usage[0];assert.deepEqual([kept.responses,kept.output_tokens,kept.input_tokens,kept.cache_read_input_tokens],[responses,1000000,1000000,2000000]);
+  await recordCloudReport(dir,report(lower,{observedAt:'2026-03-02T11:00:00Z',replaces:true}));assert.equal((await readCloudReports(dir))[0].usage[0].output_tokens,5);
+ }
+});
 test('marks a reported day that a refill divides',()=>{
  const c=(...at)=>cloudCoverage([report()],at)[0];assert.deepEqual(c('2026-03-01T20:00:00.000Z','2026-02-22T20:00:00.000Z').uncertainRefillDays,['2026-03-01']);assert.deepEqual(c('2026-03-02T00:00:00.000Z').uncertainRefillDays,[]);
  assert.deepEqual([c().usageGranularity,c().activityGranularity,c().evidenceStatus],['utc-day','15-minutes','reported']);

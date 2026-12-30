@@ -34,25 +34,29 @@ export async function recordObservation(dir,observation){
 }
 
 // Reads one window's history into cycles. A changed reset time or a drop in use
-// starts a cycle; a second consistent reading confirms it.
+// starts a cycle; a second consistent reading confirms it. Percentages from two
+// plans are not comparable, so a plan change starts a new run of readings inside
+// the cycle. It is never a refill by itself, and only one plan's readings confirm.
 export function windowHistory(observations,id,userEvents=[],now=new Date()){
  const readings=observations.flatMap(o=>{const w=o.windows?.find(w=>w.window_id===id);
   return w&&w.used_percent!==null&&w.resets_at&&Date.parse(o.observed_at)<=+new Date(now)+minutes?[{id:o.id,at:Date.parse(o.observed_at),plan:o.plan_type,used:w.used_percent,reset:Date.parse(w.resets_at),label:w.label??id,duration:w.duration_minutes??(id===short?300:/^weekly/.test(id)?10080:null)}]:[];
  }).sort((a,b)=>a.at-b.at);
  const cycles=[];
+ const settled=c=>c.runs.some(run=>run.length>1)||c.kind==='user-requested-reset';
  for(const r of readings){
-  const cycle=cycles.at(-1),last=cycle?.readings.at(-1);
-  if(last&&Math.abs(r.reset-last.reset)<=tolerance&&r.used>=last.used-1){cycle.readings.push(r);continue;}
+  const cycle=cycles.at(-1),last=cycle?.readings.at(-1),planChanged=!!last&&last.plan!==r.plan;
+  if(last&&Math.abs(r.reset-last.reset)<=tolerance&&r.used>=last.used-1&&!planChanged){cycle.readings.push(r);cycle.runs.at(-1).push(r);continue;}
   const scheduled=last&&last.reset<=r.at,redeemed=last&&!scheduled&&userEvents.find(e=>e.event_type==='user-requested-reset'&&Date.parse(e.occurred_at)>=last.at&&Date.parse(e.occurred_at)<=r.at);
-  const kind=!last?'provider-window':scheduled?'scheduled-refill':redeemed?'user-requested-reset':'early-refill';
+  if(planChanged&&!scheduled&&!redeemed&&Math.abs(r.reset-last.reset)<=tolerance){cycle.readings.push(r);cycle.runs.push([r]);continue;}
+  const kind=!last?'provider-window':scheduled?'scheduled-refill':redeemed?'user-requested-reset':planChanged?'plan-change':'early-refill';
   const sameReset=last&&Math.abs(r.reset-last.reset)<=tolerance;
   const occurred=!last?null:scheduled?last.reset:redeemed?Date.parse(redeemed.occurred_at):r.at;
-  cycles.push({kind,occurred,began:sameReset?occurred:r.duration?r.reset-r.duration*minutes:occurred??r.at,previous:last??null,readings:[r]});
+  cycles.push({kind,occurred,began:sameReset?occurred:r.duration?r.reset-r.duration*minutes:occurred??r.at,previous:last??null,readings:[r],runs:[[r]]});
  }
- const events=cycles.filter(c=>c.previous).map(c=>({id:'derived-'+id+'-'+c.readings[0].id,occurred_at:new Date(c.began===c.occurred||c.kind!=='scheduled-refill'?c.occurred:c.began).toISOString(),event_type:c.kind,status:c.readings.length>1||c.kind==='user-requested-reset'?'confirmed':'apparent',
+ const events=cycles.filter(c=>c.previous).map(c=>({id:'derived-'+id+'-'+c.readings[0].id,occurred_at:new Date(c.began===c.occurred||c.kind!=='scheduled-refill'?c.occurred:c.began).toISOString(),event_type:c.kind,status:settled(c)?'confirmed':'apparent',
   interrupted_used_percent:c.previous.used,interrupted_used_percent_is_lower_bound:c.previous.used<100,occurred_at_precision:c.kind==='early-refill'?'between-readings':c.kind==='user-requested-reset'?'user-reported':'provider-reset-time',new_reset_at:new Date(c.readings[0].reset).toISOString(),derived_from:[c.previous.id,c.readings[0].id]}));
  const current=cycles.at(-1);
- return {readings,events,first:cycles[0]??null,current:current?{...current,confirmed:current.readings.length>1||current.kind==='user-requested-reset',last:current.readings.at(-1)}:null};
+ return {readings,events,first:cycles[0]??null,current:current?{...current,readings:current.runs.at(-1),planChanged:current.runs.length>1||current.kind==='plan-change',confirmed:settled(current),last:current.readings.at(-1)}:null};
 }
 
 // Quiet unless this window would stop work before it resets.
@@ -63,7 +67,7 @@ export function wallCheck(history,now=Date.now()){
  if(r.used>=100)return {...base,status:'blocked',wallAt:base.observedAt};
  const span=30*minutes,earlier=c.readings.filter(x=>x.at<r.at),recent=earlier.filter(x=>r.at-x.at<=span*2)[0]??earlier.at(-1);
  // Under five minutes, whole-percent rounding swamps the rate.
- const rates=[r.at-c.began>=15*minutes?r.used/(r.at-c.began):0,recent&&r.at-recent.at>=5*minutes?(r.used-recent.used)/(r.at-recent.at):0];
+ const rates=[!c.planChanged&&r.at-c.began>=15*minutes?r.used/(r.at-c.began):0,recent&&r.at-recent.at>=5*minutes?(r.used-recent.used)/(r.at-recent.at):0];
  const rate=Math.max(...rates),wall=rate>0?r.at+(100-r.used)/rate:Infinity;
  return r.used>=50&&wall<r.reset?{...base,status:'wall-ahead',wallAt:new Date(wall).toISOString()}:{...base,status:'clear'};
 }

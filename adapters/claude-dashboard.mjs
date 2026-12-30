@@ -31,7 +31,7 @@ export function claudeDashboard(records,{observations=[],events=[],planFit=null}
  for(const e of summary.engagement.events){const {day,minute}=localParts(e.at,timeZone);data[day]?.push(minute);}
  for(const day of Object.values(data))day.sort((a,b)=>a-b);
  const allowance=weeklyState(observations,events,now);
- const refills=allowance?{state:allowance.state,events:allowance.events,assessment:monitoringAssessment(allowance.state,allowance.flat),pace:refillPace(allowance.state,allowance.flat,+now),forecast:claudeForecast(observations,events,now),planFit:planFitStatus(planFit,allowance.state,+now)}
+ const refills=allowance?{state:allowance.state,events:allowance.events,assessment:monitoringAssessment(allowance.state,allowance.flat),pace:allowance.history.current.planChanged?{status:'unavailable',resetsAt:allowance.state.included_usage.resets_at}:refillPace(allowance.state,allowance.flat,+now),forecast:claudeForecast(observations,events,now),planFit:planFitStatus(planFit,allowance.state,+now)}
   :{state:{updated_at:null,plan:{type:null},included_usage:{},banked_resets:{available_count:null},derived_from:[]},events:[],assessment:null,pace:{status:'unavailable'},forecast:{status:'unavailable'},planFit:{status:'unavailable',assessment:null}};
  return {provider:'claude',refreshedAt:new Date(now).toISOString(),settings:settingsRecord,timeZone,threads,refills,
   engagement:{data,today,startDay,snapshotMinute,observedAt:new Date(now).toISOString(),unavailableHistories:summary.coverage.unreadable,projects:'Tracked projects',method:summary.engagement.method},

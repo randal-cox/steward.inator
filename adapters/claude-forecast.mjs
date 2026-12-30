@@ -7,8 +7,9 @@ export function claudeForecast(observations,events=[],now=new Date()){
  const c=windowHistory(observations,weekly,events,now).current;if(!c)return {status:'unavailable'};
  // The provider can wobble by one whole percent; the shared rule rejects any drop.
  const readings=[];for(const r of c.readings)if(r.used>=(readings.at(-1)?.usedPercent??0))readings.push({at:new Date(r.at).toISOString(),usedPercent:r.used});
- // A window opens at zero, except when a reset was only noticed at its first reading.
- return allowanceForecast({readings,cycleBeganAt:new Date(c.began).toISOString(),resetsAt:new Date(c.last.reset).toISOString(),baselineKnown:c.began<c.readings[0].at,now,maxAgeHours:6});
+ // A window opens at zero, except when a reset was only noticed at its first reading,
+ // or when the plan changed: the earlier use was measured against another allowance.
+ return allowanceForecast({readings,cycleBeganAt:new Date(c.began).toISOString(),resetsAt:new Date(c.last.reset).toISOString(),baselineKnown:!c.planChanged&&c.began<c.readings[0].at,now,maxAgeHours:6});
 }
 
 // A goal set before a reset was for the allowance that reset replaced.

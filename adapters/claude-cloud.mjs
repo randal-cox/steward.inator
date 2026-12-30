@@ -2,7 +2,7 @@
 // each one totals its own usage and reports counts and times, never message text.
 //
 // Reports are append-only and cumulative. Reports for one chat are merged: each day
-// and model keeps its fullest count, and activity is never dropped, so a later
+// and model keeps the largest value of every counter, and activity is never dropped, so a later
 // partial report cannot erase history. Only a report recorded with --replace, for
 // the same chat, sets the earlier ones aside.
 // Limits that readers must be able to see:
@@ -48,7 +48,7 @@ export async function readCloudReports(dir){
  return [...chats.values()];
 }
 function mergeReports(a,b){
- const usage=new Map();for(const u of [...a.usage,...b.usage]){const key=u.date+' '+u.model,old=usage.get(key);if(!old||u.responses>=old.responses)usage.set(key,u);}
+ const usage=new Map();for(const u of [...a.usage,...b.usage]){const key=u.date+' '+u.model,old=usage.get(key);usage.set(key,old?{...u,...Object.fromEntries(counts.map(k=>[k,Math.max(old[k],u[k])]))}:u);}
  const intervals=[...new Set([...a.human_intervals,...b.human_intervals])].sort(),pick=(x,y,f)=>f(x,y)?x:y;
  return {...b,began_at:b.began_at??a.began_at,first_timestamp:pick(a.first_timestamp,b.first_timestamp,(x,y)=>x<y),last_timestamp:pick(a.last_timestamp,b.last_timestamp,(x,y)=>x>y),
   usage:[...usage.values()].sort((x,y)=>(x.date+x.model).localeCompare(y.date+y.model)),human_intervals:intervals,human_messages:Math.max(a.human_messages,b.human_messages,intervals.length),derived_from:[...a.derived_from,b.id]};
