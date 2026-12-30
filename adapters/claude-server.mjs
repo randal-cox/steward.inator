@@ -49,19 +49,13 @@ export const wording=[
  ['Checks your balance and refreshes charts. Plan advice needs Steward review.','Refreshes activity and charts. Ask Claude for a new balance.'],
  ['Plan assessment needs updating','No plan advice yet'],['Availability awaiting update','No recent balance'],
 ];
-// The shared page formats every word count as a number; Claude has unknown ones.
-// Each drops out once the shared page handles null itself.
-const unknownWords=[
- ['project.myWords.toLocaleString()','(project.myWords?.toLocaleString()??&#x27;—&#x27;)'],['project.yourWords.toLocaleString()','(project.yourWords?.toLocaleString()??&#x27;—&#x27;)'],
- [':a[sort]-b[sort])',':(Number.isFinite(a[sort])?a[sort]:-1)-(Number.isFinite(b[sort])?b[sort]:-1))'],
-];
 // Where the page names both providers, Codex keeps its own name.
 const bothNames=['value=&quot;codex&quot;&gt;Codex','codex:&#x27;Codex&#x27;'];
 export function claudePage(html,origin){
  let page=html.replaceAll('http://127.0.0.1:8767',origin).replaceAll('127.0.0.1:8767',new URL(origin).host);
  for(const name of bothNames)page=page.replaceAll(name,name.replace('Codex','\0'));
  page=page.replaceAll('Codex','Claude').replaceAll('\0','Codex');
- for(const [from,to] of [...wording,...unknownWords])page=page.replaceAll(from,()=>to);
+ for(const [from,to] of wording)page=page.replaceAll(from,()=>to);
  return page.replace(belowMasthead,()=>escaped(line)+belowMasthead);
 }
 
