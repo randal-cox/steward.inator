@@ -2735,7 +2735,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const heading=document.createElement('h2');heading.id='run-out-title';heading.textContent='Estimated run-out';
     const summary=document.createElement('p');summary.className='monitoring-summary';
     const when=at=>new Date(at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.(),weekday:'short',hour:'numeric',minute:'2-digit'});
-    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
+    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':p.reason==='short-interval'?'Too early to estimate':p.reason==='insufficient-history'?'Not enough history':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
     card.replaceChildren(heading,summary);
     if(current&&Number.isFinite(p.intervalHours)){
       const detail=document.createElement('details');detail.className='monitoring-details';detail.open=open;
@@ -2902,11 +2902,12 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const exponent=bytes?Math.min(4,Math.floor(Math.log(bytes)/Math.log(1024))):0;
     return (project[prefix+'Status']==='partial'?'≥ ':'')+(bytes/1024**exponent).toLocaleString(undefined,{maximumFractionDigits:exponent?1:0})+' '+['B','KiB','MiB','GiB','TiB'][exponent];
   }
+  const count=value=>Number.isFinite(value)?value.toLocaleString():'—';
   function render() {
-    const ordered=[...projects].sort((a,b)=>(['folderBytes','sourceBytes'].includes(sort)&&(a[sort]===null||b[sort]===null)?(a[sort]===null)-(b[sort]===null):direction*(sort==='name'?a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}):a[sort]-b[sort]))||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+    const ordered=[...projects].sort((a,b)=>(sort!=='name'&&(!Number.isFinite(a[sort])||!Number.isFinite(b[sort]))?(!Number.isFinite(a[sort]))-(!Number.isFinite(b[sort])):direction*(sort==='name'?a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}):a[sort]-b[sort]))||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
     body.replaceChildren(...ordered.map((project,index)=>{
       const tr=document.createElement('tr');
-      for(const value of [index+1,project.name,project.myWords.toLocaleString(),project.yourWords.toLocaleString(),project.chatCount.toLocaleString(),formatSize(project),formatSize(project,'source'),project.activeDays.toLocaleString()]){
+      for(const value of [index+1,project.name,count(project.myWords),count(project.yourWords),count(project.chatCount),formatSize(project),formatSize(project,'source'),count(project.activeDays)]){
         const td=document.createElement('td');td.textContent=value;tr.append(td);
       }
       return tr;
@@ -3333,11 +3334,11 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     const stale=paired&&peer.stale&&(totalView||choice===peer.providers[1]);
     source.textContent=paired?(stale?label(peer.providers[1])+' sync needed':affected.length?affected.map(label).join(' + ')+' history incomplete':''):peer?.status==='unavailable'?label(peer.provider)+' unavailable':'';
     source.hidden=!source.textContent;
-    const metrics=choice==='both'?['codex','claude','combined']:[choice],days=Object.keys(own.data).sort();
+    const metrics=choice==='both'?['codex','claude','combined']:[choice],days=[...new Set([...Object.keys(own.data),...(paired?Object.keys(peer.daily):[])])].sort();
     const daily=Object.fromEntries(metrics.map(metric=>[metric,Object.fromEntries(days.map(day=>{
       if(!paired)return [day,size(own.data[day])];
       const reading=peer.daily[day];
-      const hours=metric==='combined'?(reading?.combined??reading?.own??size(own.data[day])):metric===peer.providers[0]?reading?.own:reading?.other;
+      const hours=metric==='combined'?(reading?.combined??reading?.own??reading?.other??size(own.data[day]??[])):metric===peer.providers[0]?reading?.own:reading?.other;
       return [day,hours??null];
     }))]));
     let visible=days.filter(day=>{const at=root.localMidnight(day);return at>=range[0]&&at<range[1];});

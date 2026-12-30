@@ -47,9 +47,9 @@ for each. **Combined** shows only the total and its average. Each occupied
 bins first, so simultaneous activity counts once. Adding the separate provider
 totals can therefore exceed the combined result.
 
-For the combined total and its rolling average, missing Claude days contribute
-zero, so earlier Codex activity remains visible. The separate Claude line keeps
-those dates as gaps. This is a chart presentation rule; source snapshots still
+For the combined total and its rolling average, missing provider days contribute
+zero, so earlier activity remains visible on either dashboard. Each separate provider line keeps
+its missing dates as gaps. This is a chart presentation rule; source snapshots still
 retain missing values rather than recording fabricated zero observations.
 A sync notice appears when the other snapshot is over 24 hours old. The archive
 compatibility reader marks coverage partial because retained history and cloud

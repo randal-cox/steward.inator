@@ -24,3 +24,10 @@ test('exchange discovers an optional peer, contains malformed files, and does no
   await rm(join(directory,'claude.json'));await symlink(join(directory,'codex.json'),join(directory,'claude.json'));assert.equal(await update(engagement,'UTC'),null);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+test('either dashboard retains days recorded only by its peer',()=>{
+ const codex=make('codex'),claude=make('claude',{engagement:{...engagement,data:{'2030-01-02':[601,630]}}});
+ const fromCodex=combineActivity(codex,claude,engagement.observedAt),fromClaude=combineActivity(claude,codex,engagement.observedAt);
+ assert.deepEqual(Object.keys(fromClaude.daily),Object.keys(fromCodex.daily));
+ assert.deepEqual(fromClaude.daily['2030-01-01'],{own:null,other:.5,combined:null,overlap:null});
+ assert.equal(fromClaude.daily['2030-01-02'].combined,fromCodex.daily['2030-01-02'].combined);
+});

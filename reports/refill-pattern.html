@@ -4660,7 +4660,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
     const heading=document.createElement(&#x27;h2&#x27;);heading.id=&#x27;run-out-title&#x27;;heading.textContent=&#x27;Estimated run-out&#x27;;
     const summary=document.createElement(&#x27;p&#x27;);summary.className=&#x27;monitoring-summary&#x27;;
     const when=at=&gt;new Date(at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.(),weekday:&#x27;short&#x27;,hour:&#x27;numeric&#x27;,minute:&#x27;2-digit&#x27;});
-    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith(&#x27;apparent&#x27;)?&#x27;Awaiting refill confirmation&#x27;:&#x27;Needs a balance check&#x27;):p.status===&#x27;lasts&#x27;?&#x27;After the next refill&#x27;:p.status===&#x27;used-up&#x27;?&#x27;Allowance used up&#x27;:when(p.runsOutAt);
+    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith(&#x27;apparent&#x27;)?&#x27;Awaiting refill confirmation&#x27;:p.reason===&#x27;short-interval&#x27;?&#x27;Too early to estimate&#x27;:p.reason===&#x27;insufficient-history&#x27;?&#x27;Not enough history&#x27;:&#x27;Needs a balance check&#x27;):p.status===&#x27;lasts&#x27;?&#x27;After the next refill&#x27;:p.status===&#x27;used-up&#x27;?&#x27;Allowance used up&#x27;:when(p.runsOutAt);
     card.replaceChildren(heading,summary);
     if(current&amp;&amp;Number.isFinite(p.intervalHours)){
       const detail=document.createElement(&#x27;details&#x27;);detail.className=&#x27;monitoring-details&#x27;;detail.open=open;
@@ -4827,11 +4827,12 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
     const exponent=bytes?Math.min(4,Math.floor(Math.log(bytes)/Math.log(1024))):0;
     return (project[prefix+&#x27;Status&#x27;]===&#x27;partial&#x27;?&#x27;≥ &#x27;:&#x27;&#x27;)+(bytes/1024**exponent).toLocaleString(undefined,{maximumFractionDigits:exponent?1:0})+&#x27; &#x27;+[&#x27;B&#x27;,&#x27;KiB&#x27;,&#x27;MiB&#x27;,&#x27;GiB&#x27;,&#x27;TiB&#x27;][exponent];
   }
+  const count=value=&gt;Number.isFinite(value)?value.toLocaleString():&#x27;—&#x27;;
   function render() {
-    const ordered=[...projects].sort((a,b)=&gt;([&#x27;folderBytes&#x27;,&#x27;sourceBytes&#x27;].includes(sort)&amp;&amp;(a[sort]===null||b[sort]===null)?(a[sort]===null)-(b[sort]===null):direction*(sort===&#x27;name&#x27;?a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:&#x27;base&#x27;}):a[sort]-b[sort]))||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+    const ordered=[...projects].sort((a,b)=&gt;(sort!==&#x27;name&#x27;&amp;&amp;(!Number.isFinite(a[sort])||!Number.isFinite(b[sort]))?(!Number.isFinite(a[sort]))-(!Number.isFinite(b[sort])):direction*(sort===&#x27;name&#x27;?a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:&#x27;base&#x27;}):a[sort]-b[sort]))||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
     body.replaceChildren(...ordered.map((project,index)=&gt;{
       const tr=document.createElement(&#x27;tr&#x27;);
-      for(const value of [index+1,project.name,project.myWords.toLocaleString(),project.yourWords.toLocaleString(),project.chatCount.toLocaleString(),formatSize(project),formatSize(project,&#x27;source&#x27;),project.activeDays.toLocaleString()]){
+      for(const value of [index+1,project.name,count(project.myWords),count(project.yourWords),count(project.chatCount),formatSize(project),formatSize(project,&#x27;source&#x27;),count(project.activeDays)]){
         const td=document.createElement(&#x27;td&#x27;);td.textContent=value;tr.append(td);
       }
       return tr;
@@ -5258,11 +5259,11 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
     const stale=paired&amp;&amp;peer.stale&amp;&amp;(totalView||choice===peer.providers[1]);
     source.textContent=paired?(stale?label(peer.providers[1])+&#x27; sync needed&#x27;:affected.length?affected.map(label).join(&#x27; + &#x27;)+&#x27; history incomplete&#x27;:&#x27;&#x27;):peer?.status===&#x27;unavailable&#x27;?label(peer.provider)+&#x27; unavailable&#x27;:&#x27;&#x27;;
     source.hidden=!source.textContent;
-    const metrics=choice===&#x27;both&#x27;?[&#x27;codex&#x27;,&#x27;claude&#x27;,&#x27;combined&#x27;]:[choice],days=Object.keys(own.data).sort();
+    const metrics=choice===&#x27;both&#x27;?[&#x27;codex&#x27;,&#x27;claude&#x27;,&#x27;combined&#x27;]:[choice],days=[...new Set([...Object.keys(own.data),...(paired?Object.keys(peer.daily):[])])].sort();
     const daily=Object.fromEntries(metrics.map(metric=&gt;[metric,Object.fromEntries(days.map(day=&gt;{
       if(!paired)return [day,size(own.data[day])];
       const reading=peer.daily[day];
-      const hours=metric===&#x27;combined&#x27;?(reading?.combined??reading?.own??size(own.data[day])):metric===peer.providers[0]?reading?.own:reading?.other;
+      const hours=metric===&#x27;combined&#x27;?(reading?.combined??reading?.own??reading?.other??size(own.data[day]??[])):metric===peer.providers[0]?reading?.own:reading?.other;
       return [day,hours??null];
     }))]));
     let visible=days.filter(day=&gt;{const at=root.localMidnight(day);return at&gt;=range[0]&amp;&amp;at&lt;range[1];});

@@ -28,10 +28,10 @@ export function validateActivitySnapshot(value) {
 export function combineActivity(own,other,now=new Date()) {
   if(!other||own.provider===other.provider||own.timeZone!==other.timeZone||Date.parse(other.observedAt)>+new Date(now)+60000)return null;
   const daily={};
-  for(const day of Object.keys(own.occupiedBins).sort()){
+  for(const day of [...new Set([...Object.keys(own.occupiedBins),...Object.keys(other.occupiedBins)])].sort()){
     const a=own.occupiedBins[day],b=other.occupiedBins[day];
-    const overlap=b?a.filter(n=>b.includes(n)).length/4:null;
-    daily[day]={own:a.length/4,other:b?b.length/4:null,combined:b?new Set([...a,...b]).size/4:null,overlap};
+    const overlap=a&&b?a.filter(n=>b.includes(n)).length/4:null;
+    daily[day]={own:a?a.length/4:null,other:b?b.length/4:null,combined:a&&b?new Set([...a,...b]).size/4:null,overlap};
   }
   return {providers:[own.provider,other.provider],observedAt:own.observedAt,otherObservedAt:other.observedAt,timeZone:own.timeZone,daily,
     incomplete:own.coverage.incomplete||other.coverage.incomplete,incompleteProviders:[own,other].filter(p=>p.coverage.incomplete).map(p=>p.provider),stale:+new Date(now)-Date.parse(other.observedAt)>86400000};

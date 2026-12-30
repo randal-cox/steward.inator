@@ -35,11 +35,11 @@
     const stale=paired&&peer.stale&&(totalView||choice===peer.providers[1]);
     source.textContent=paired?(stale?label(peer.providers[1])+' sync needed':affected.length?affected.map(label).join(' + ')+' history incomplete':''):peer?.status==='unavailable'?label(peer.provider)+' unavailable':'';
     source.hidden=!source.textContent;
-    const metrics=choice==='both'?['codex','claude','combined']:[choice],days=Object.keys(own.data).sort();
+    const metrics=choice==='both'?['codex','claude','combined']:[choice],days=[...new Set([...Object.keys(own.data),...(paired?Object.keys(peer.daily):[])])].sort();
     const daily=Object.fromEntries(metrics.map(metric=>[metric,Object.fromEntries(days.map(day=>{
       if(!paired)return [day,size(own.data[day])];
       const reading=peer.daily[day];
-      const hours=metric==='combined'?(reading?.combined??reading?.own??size(own.data[day])):metric===peer.providers[0]?reading?.own:reading?.other;
+      const hours=metric==='combined'?(reading?.combined??reading?.own??reading?.other??size(own.data[day]??[])):metric===peer.providers[0]?reading?.own:reading?.other;
       return [day,hours??null];
     }))]));
     let visible=days.filter(day=>{const at=root.localMidnight(day);return at>=range[0]&&at<range[1];});
