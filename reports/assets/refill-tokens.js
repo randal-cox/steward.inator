@@ -39,7 +39,7 @@
     const visible=points.filter(p=>p.at>=windowRange[0]&&p.at<=windowRange[1]);
     if(!visible.length||!Number.isFinite(x))return;
     const p=visible.reduce((nearest,p)=>Math.abs(p.at-x)<Math.abs(nearest.at-x)?p:nearest);
-    selected=p.since;select.value=selected;revealReport=true;root.querySelector('details[data-steward-section="conversation"]').open=true;section.open=true;body.replaceChildren();root.querySelector('#refill-token-efficiency').textContent='';request();
+    selected=p.since;select.value=selected;revealReport=true;root.selectStewardView?.('conversation');section.open=true;body.replaceChildren();root.querySelector('#refill-token-efficiency').textContent='';request();
    },
   };
   if(costGraph)costGraph.updateOptions({...options,file:rows});

@@ -12,3 +12,7 @@ test('one broadcast recipient replying does not clear other recipients',()=>{
 test('explicit waiting for the owner overrides reply evidence',()=>{
  const [parent]=correlateMessages([m('one','editor','tester',{state:'waiting-on-human'}),m('two','tester','editor',{replyToIds:['one']})]);assert.equal(parent.state,'waiting-on-human');assert.equal(parent.responded,true);
 });
+
+test('issue discussion is activity, not a fabricated recipient reply',()=>{
+ const [m]=correlateMessages([{id:'issue',from:'unknown',to:'issue-2',state:'unknown',discussionCount:3,replyToIds:[]}]);assert.equal(m.state,'discussion');assert.equal(m.responded,false);
+});

@@ -92,7 +92,7 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   assert.equal((await get('/dashboard',{})).status,403);assert.equal((await get('/missing')).status,404);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
   const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767/);
-  assert.equal(html.match(/Codex/g).length,2);for(const name of ['value=&quot;codex&quot;&gt;Codex','codex:&#x27;Codex&#x27;'])assert.ok(html.includes(name),name);const plain=decode(html),at=x=>plain.indexOf(x);assert.ok(at('</header>')<at('<div id="claude-top">')&&at('<div id="claude-top">')<at('<details data-steward-section="refills">'));
+  assert.equal(html.match(/Codex/g).length,2);for(const name of ['value=&quot;codex&quot;&gt;Codex','codex:&#x27;Codex&#x27;'])assert.ok(html.includes(name),name);const plain=decode(html),at=x=>plain.indexOf(x);assert.ok(at('</header>')<at('<div id="claude-top">')&&at('<div id="claude-top">')<at('<section data-steward-section="refills">'));
   const shared=await readFile(new URL('../reports/refill-pattern.html',import.meta.url),'utf8');for(const [from] of wording)assert.ok(shared.includes(from),from);
   assert.equal(d.refills.forecast.usedPercent,40);const asked=await (await get('/dashboard?account=1')).json();assert.deepEqual([asked.accountCheck.supported,asked.accountCheck.requested,asked.accountError],[false,true,undefined]);
   for(const text of ['awaiting update','will reassess your plan','check is needed'])assert.ok(!html.includes(text),text);

@@ -186,7 +186,10 @@ IDs and links. A changed source produces another version; the dashboard selects
 the latest. Original files and remote conversations remain unchanged. Imported
 history does not enter the new-delivery wake queue.
 
-An explicit reply link can clear the default pending view. A later reverse-route
+The default view shows all messages. Needs reply includes only explicitly marked
+requests (`needs_response: true` in a message header); unknown history is not an
+urgent backlog. Recorded replies can be
+filtered out. A later reverse-route
 native message is weaker evidence and is labelled Later response. Closed GitHub
 issues are labelled Closed on GitHub; closure is not a recipient read receipt or
 proof of completed work. Old messages can be hidden by age. Filters and search

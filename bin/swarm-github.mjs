@@ -62,19 +62,19 @@ export async function readGithubIssues(source,cache={},fetchJson=githubJson){
  const project=source.project??source.repository.split('/').at(-1);
  for(const issue of issues.filter(i=>!i.pull_request)){
   const key=String(issue.number),previous=cache[key];
-  if(previous?.updatedAt===issue.updated_at&&previous?.state===issue.state){files[key]=previous;messages.push(...previous.messages);continue;}
+  if(previous?.schema===2&&previous?.updatedAt===issue.updated_at&&previous?.state===issue.state){files[key]=previous;messages.push(...previous.messages);continue;}
   try{
    const comments=issue.comments?await fetchJson(`repos/${source.repository}/issues/${issue.number}/comments?per_page=100`):[];
    if(comments.length>=100)partial=true;
    const conversationId='github-issue-'+hash(source.repository+'#'+issue.number),conversationLabel=project+' #'+issue.number+' · '+source.label;
    const entries=[{...issue,body:issue.body??'',isRoot:true},...comments];
    const converted=entries.map(entry=>{
-    const message=parseGithubMessage({text:entry.body??'',path:'issues/'+issue.number+'/'+entry.id+'.md',repository:source.repository,at:entry.updated_at??entry.created_at,url:entry.html_url,participants:source.participants});
+    const message=parseGithubMessage({text:entry.body??'',path:'issues/'+issue.number+'/'+entry.id+'.md',repository:source.repository,at:entry.created_at??entry.updated_at,url:entry.html_url,participants:source.participants});
     if(!/^\s*(?:\*\*)?From(?:\*\*)?\s*:/im.test(entry.body??''))message.fromEndpoint={id:'github-author-'+hash(source.repository+'#'+entry.id),project:null,thread:null,provider:null,label:'Author not recorded'};
     if(!/^\s*(?:\*\*)?To(?:\*\*)?\s*:/im.test(entry.body??''))message.toEndpoint={id:conversationId,project,thread:'#'+issue.number,provider:null,label:conversationLabel};
-    return {...message,id:'github-post-'+hash(source.repository+'#'+entry.id),from:message.fromEndpoint.id,to:message.toEndpoint.id,subject:entry.isRoot?issue.title:'Re: '+issue.title,conversationId,conversationLabel,projects:[project,source.peerProject??source.label,...(source.extraProjects??[])],versionAt:issue.updated_at,resolved:issue.state==='closed',state:issue.state==='closed'?'closed':'unknown',resolutionEvidence:issue.state==='closed'?'github-issue-closed':null,needsResponse:entry.isRoot&&issue.state==='open'};
+    return {...message,id:'github-post-'+hash(source.repository+'#'+entry.id),from:message.fromEndpoint.id,to:message.toEndpoint.id,subject:entry.isRoot?issue.title:'Re: '+issue.title,conversationId,conversationLabel,projects:[project,source.peerProject??source.label,...(source.extraProjects??[])],versionAt:issue.updated_at,resolved:issue.state==='closed',state:issue.state==='closed'?'closed':'unknown',resolutionEvidence:issue.state==='closed'?'github-issue-closed':null,discussionCount:entry.isRoot?comments.length:0,needsResponse:entry.isRoot&&issue.state==='open'&&comments.length===0};
    });
-   files[key]={updatedAt:issue.updated_at,state:issue.state,messages:converted};messages.push(...converted);
+   files[key]={schema:2,updatedAt:issue.updated_at,state:issue.state,messages:converted};messages.push(...converted);
   }catch{partial=true;if(previous){files[key]=previous;messages.push(...previous.messages);}}
  }
  return {files,messages,partial};

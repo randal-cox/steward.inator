@@ -7,3 +7,12 @@ test('capacity warnings derive from fresh account state, not the selected view',
 test('owner requests remain visible even with an earlier reply; older or unrelated mail is not automatically urgent',()=>{
  const swarm={items:[{id:'one',state:'waiting-on-human',responded:true,subject:'Choose a task',createdAt:'2030-01-02T00:00:00Z'},{id:'two',state:'unknown',subject:'Old note',createdAt:'2029-01-01T00:00:00Z'}]};const result=dashboardAlerts({swarm},now);assert.equal(result.length,1);assert.equal(result[0].messageId,'one');assert.equal(result[0].waiting,true);
 });
+
+test('unattributed history does not become a response backlog',()=>{
+ const items=Array.from({length:20},(_,n)=>({id:String(n),state:'unknown',createdAt:new Date(now).toISOString()}));assert.equal(dashboardAlerts({swarm:{items}},now).length,0);
+ const requested=items.map(m=>({...m,needsResponse:true}));assert.match(dashboardAlerts({swarm:{items:requested}},now)[0].text,/20 messages need a reply/);
+});
+
+test('resolved owner requests no longer raise an alert',()=>{
+ const items=[{id:'closed',to:'human',state:'waiting-on-human',resolved:true,createdAt:new Date(now).toISOString(),subject:'Finished'}];assert.equal(dashboardAlerts({swarm:{items}},now).length,0);
+});

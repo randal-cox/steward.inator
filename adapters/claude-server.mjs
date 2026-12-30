@@ -40,7 +40,7 @@ window.addEventListener('steward:thread-health-result',event=>{const top=event.d
 });})();
 </script>`;
 const escaped=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
-const belowMasthead='&lt;details data-steward-section=&quot;refills&quot;&gt;';
+const belowMasthead='&lt;section data-steward-section=&quot;refills&quot;&gt;';
 // Replacement text containing $ must come from a function, or $& is expanded.
 // Text the shared page is known to contain. A test fails when one stops matching.
 // Say what the reader can rely on. These land inside single-quoted page scripts,

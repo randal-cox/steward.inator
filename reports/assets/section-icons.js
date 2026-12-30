@@ -24,7 +24,7 @@
  const availabilityTone={critical:'danger',limited:'caution',balanced:'good',surplus:'info',excess:'caution',unavailable:'caution','reset-due':'caution'};
  function render(){
   for(const [key,name] of Object.entries(sections)){
-   const el=root.querySelector(`details[data-steward-section="${key}"] > summary`);
+   const el=root.querySelector(`[data-steward-section="${key}"] > :is(summary,.steward-page-heading)`);
    if(el&&!el.querySelector(':scope > .steward-section-icon'))el.prepend(icon(name,'steward-section-icon'));
   }
   const report=root.querySelector('#refill-token-section > summary');
@@ -39,7 +39,7 @@
    badge(el,availabilityTone[state]);
   }
   for(const row of root.querySelectorAll('.thread-health-row')){const el=row.querySelector('.thread-identity strong,.thread-identity .steward-fix');attention(el,row.matches('.thread-review,.thread-urgent'));badge(el,row.matches('.thread-urgent')?'danger':row.matches('.thread-review')?'caution':null);}
-  for(const el of root.querySelectorAll('details[data-steward-section="threads"] > summary .thread-review,details[data-steward-section="threads"] > summary .thread-urgent,details[data-steward-section="refills"] > summary .thread-review')){const empty=/^0\b/.test(el.textContent.trim());attention(el,!empty);badge(el,empty?'good':el.matches('.thread-urgent')?'danger':'caution');}
+  for(const el of root.querySelectorAll('[data-steward-section="threads"] > .steward-page-heading .thread-review,[data-steward-section="threads"] > .steward-page-heading .thread-urgent,[data-steward-section="refills"] > .steward-page-heading .thread-review')){const empty=/^0\b/.test(el.textContent.trim());attention(el,!empty);badge(el,empty?'good':el.matches('.thread-urgent')?'danger':'caution');}
   for(const el of root.querySelectorAll('.refill-pace-caution'))badge(el,'caution');
   for(const cell of root.querySelectorAll('#conversation-rows tr > td:nth-child(2),#refill-token-rows tr > td:nth-child(2)')){
    const name=cell.textContent.trim(),hash=projectIcons[name]?.hash??'fallback';

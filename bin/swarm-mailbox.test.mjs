@@ -75,3 +75,12 @@ test('invalid claim metadata cannot become a release path',async t=>{
 test('project/thread endpoints are registered independently of provider and snapshotted in new messages',async t=>{
  const [box]=await bed(t);await box.registerEndpoint({id:'editor-one',project:'Atlas',thread:'Editing',provider:'claude'});await box.registerEndpoint({id:'review-one',project:'Atlas',thread:'Review',provider:'claude'});await box.send(message('typed',{from:'editor-one',to:'review-one'}));const [m]=(await box.status()).items;assert.equal(m.fromEndpoint.thread,'Editing');assert.equal(m.toEndpoint.thread,'Review');assert.equal(m.toEndpoint.provider,'claude');
 });
+
+test('imported identities are not added to local broadcast recipients',async t=>{
+ const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {archiveMessages}=await import('./swarm-archive.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'swarm-broadcast-import-'));t.after(()=>rm(dir,{recursive:true,force:true}));const box=createMailbox(dir);
+ await box.send({id:'local-note',from:'planner',to:'reviewer',subject:'Note',body:'Note.'});
+ await archiveMessages(dir,[{id:'outside',from:'external-author',to:'external-thread',subject:'History',body:'History.',source:'github',createdAt:'2030-01-01T00:00:00Z'}]);
+ await box.send({id:'broadcast',from:'planner',to:'all',subject:'Local announcement',body:'Announcement.'});
+ const rows=(await box.status()).items.filter(m=>m.id==='broadcast');assert.deepEqual(rows.map(m=>m.to),['reviewer']);
+});

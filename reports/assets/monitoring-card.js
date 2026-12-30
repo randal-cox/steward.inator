@@ -30,7 +30,7 @@
     card.dataset.availability=a.status;delete card.dataset.verdict;
     const heading=document.createElement('h2');heading.id='refill-pace-title';heading.textContent=valid?displayPercent(a.percent)+'% availability':pending?'Refill detected':a.status==='reset-due'?'Refill due':'Availability awaiting update';
     const summary=document.createElement('p');summary.className='monitoring-summary';summary.textContent=valid?a.availablePerDay.toFixed(1)+'%/day available · '+a.nominalPerDay.toFixed(1)+'%/day nominal':pending?'Awaiting refill confirmation':'';
-    const section=document.getElementById('steward-refill-pattern').querySelector('details[data-steward-section="refills"] > summary .steward-summary-metrics');
+    const section=document.getElementById('steward-refill-pattern').querySelector('[data-steward-section="refills"] > .steward-page-heading .steward-summary-metrics');
     const indicator=document.createElement('span');indicator.dataset.availability=a.status;indicator.className='refill-availability';indicator.textContent=valid?a.remainingPercent+'% left · '+displayPercent(a.percent)+'% availability':pending?state.included_usage.remaining_percent+'% left · Refill detected':heading.textContent;
     section.replaceChildren(indicator,document.createTextNode(' · '+(state?.banked_resets?.available_count??snapshot.assessment?.bankedResets??'—')+' banked resets'));
     const countdown=document.createElement('p');countdown.className='text-small text-muted';
