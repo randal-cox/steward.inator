@@ -47,7 +47,7 @@ export const wording=[
  ['Credit equivalent','API price (US$)'],['credit equivalent','API price in US dollars'],[' credits&#x27;',' US$&#x27;'],['Fresh input','New input'],
  ['https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business',rateSource],
  ['Checks your balance and refreshes charts. Plan advice needs Steward review.','Refreshes activity and charts. Ask Claude for a new balance.'],
- ['Plan assessment needs updating','No plan advice yet'],['Availability awaiting update','No recent balance'],
+ ['Availability awaiting update','No recent balance'],
 ];
 // Where the page names both providers, Codex keeps its own name.
 const bothNames=['value=&quot;codex&quot;&gt;Codex','codex:&#x27;Codex&#x27;'];
