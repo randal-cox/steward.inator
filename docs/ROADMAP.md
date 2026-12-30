@@ -27,9 +27,14 @@ Release acceptance covers the combined test suite, public-source privacy checks,
 independent adapter review and both synthetic dashboards at desktop, split-screen
 and phone widths. Live collection remains a separate owner-controlled choice.
 
-## 0.3.0 — The Swarm
+## 0.3.0 — The Swarm (unreleased)
 
-A local mailbox module and command now provide immutable linked messages,
+The initial release was withdrawn after owner review. This milestone remains
+open. Required work includes project/thread identities, a prominent owner-action
+area, readable and filterable messages, newest-first order, response-aware
+filtering and accurate status for historical messages without receipts.
+
+The current prototype's local mailbox module and command provide immutable linked messages,
 recipient receipts, unread and unfinished views, coalesced wake admission,
 pause/resume, export and session-owned claims. Steward observes pending work
 and claims through a read-only panel on both provider dashboards.

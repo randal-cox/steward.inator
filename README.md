@@ -54,7 +54,7 @@ Do not copy synthetic demo readings into a real account ledger. Do not serve the
 | Time engagement | Separate and combined hours estimates, configurable rolling average, weekend cues, hourly profile and daily grid |
 | Thread health | Current context readings, thresholds and user-mediated compact/checkpoint instructions |
 | UX | Global range, persistent disclosures, movable/resizable settings, contrasting status badges and PDF export |
-| Agent coordination | Immutable local messages, recipient receipts, bounded watchers, session claims and a read-only Swarm panel |
+| Agent coordination (in progress) | Immutable local messages, recipient receipts, bounded watchers, session claims and a read-only Swarm panel |
 | Evidence | Append-only readings/events/policies; replaceable state with exact evidence IDs |
 
 **Refresh checks the live Codex balance and reloads evidence.** Plan-fit judgment remains a separate scheduled agent assessment. See [Live refresh](docs/live-refresh.md) for account-reader setup and behavior.
