@@ -61,7 +61,7 @@
     const heading=document.createElement('h2');heading.id='run-out-title';heading.textContent='Estimated run-out';
     const summary=document.createElement('p');summary.className='monitoring-summary';
     const when=at=>new Date(at).toLocaleString(undefined,{timeZone:window.stewardTimeZone?.(),weekday:'short',hour:'numeric',minute:'2-digit'});
-    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
+    summary.textContent=!current?(snapshot.state?.included_usage?.cycle_status?.startsWith('apparent')?'Awaiting refill confirmation':p.reason==='short-interval'?'Too early to estimate':p.reason==='insufficient-history'?'Not enough history':'Needs a balance check'):p.status==='lasts'?'After the next refill':p.status==='used-up'?'Allowance used up':when(p.runsOutAt);
     card.replaceChildren(heading,summary);
     if(current&&Number.isFinite(p.intervalHours)){
       const detail=document.createElement('details');detail.className='monitoring-details';detail.open=open;

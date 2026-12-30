@@ -17,7 +17,7 @@ export function allowanceForecast({readings=[],cycleBeganAt,resetsAt,baselineKno
   if(baselineKnown&&points[0].at>began)points.unshift({at:began,used:0});
   const prior=points.filter(p=>p.at<last.at);
   const start=prior.filter(p=>last.at-p.at>=24*hour).at(-1)??prior.find(p=>last.at-p.at>=3*hour);
-  if(!start)return unknown;
+  if(!start)return {...unknown,...base,reason:at-began<3*hour?'short-interval':'insufficient-history'};
   const recent=prior.find(p=>last.at-p.at<=6*hour&&last.at-p.at>=hour);
   const measure=p=>{
     const intervalHours=(last.at-p.at)/hour,burnPoints=last.used-p.used,percentPerHour=burnPoints/intervalHours;

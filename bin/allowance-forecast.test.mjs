@@ -20,3 +20,9 @@ test('Codex excludes other tiers, reset anchors and unconfirmed cycles',()=>{
  const r=codexForecast(state,[{...records[0],plan_type:'other',included_used_percent:100},...records],base.now);assert.equal(r.burnPoints,20);
  assert.equal(codexForecast({...state,included_usage:{...state.included_usage,cycle_status:'apparent'}},records,base.now).status,'unavailable');
 });
+test('fresh readings without enough elapsed history do not request another balance check',()=>{
+ const reading={at:'2030-01-01T01:00:00Z',usedPercent:10};
+ assert.equal(allowanceForecast({...base,readings:[reading],now:'2030-01-01T01:05:00Z',baselineKnown:true}).reason,'short-interval');
+ assert.equal(allowanceForecast({...base,readings:[reading],now:'2030-01-01T04:00:00Z'}).reason,'insufficient-history');
+ assert.equal(allowanceForecast({...base,readings:[reading],now:'2030-01-03T00:00:00Z'}).reason,undefined);
+});
