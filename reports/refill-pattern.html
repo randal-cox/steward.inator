@@ -5521,7 +5521,8 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  if(awaiting.length&gt;=10)result.push({view:&#x27;swarm&#x27;,tone:&#x27;caution&#x27;,text:awaiting.length+&#x27; messages need a reply&#x27;});
  return result;
 };
- const names={refills:&#x27;Refills&#x27;,conversation:&#x27;Conversations&#x27;,engagement:&#x27;Time engagement&#x27;,swarm:&#x27;The Swarm&#x27;,threads:&#x27;Thread health&#x27;};
+ const names={refills:&#x27;Refills&#x27;,swarm:&#x27;The Swarm&#x27;,conversation:&#x27;Conversations&#x27;,engagement:&#x27;Time engagement&#x27;,threads:&#x27;Thread health&#x27;};
+ root.querySelector(&#x27;:scope &gt; [data-steward-section=refills]&#x27;).after(root.querySelector(&#x27;:scope &gt; [data-steward-section=swarm]&#x27;));
  const panels=[...root.querySelectorAll(&#x27;:scope &gt; section[data-steward-section]&#x27;)].filter(el=&gt;names[el.dataset.stewardSection]);
  const nav=document.createElement(&#x27;nav&#x27;);nav.className=&#x27;steward-navigation&#x27;;nav.setAttribute(&#x27;role&#x27;,&#x27;tablist&#x27;);nav.setAttribute(&#x27;aria-label&#x27;,&#x27;Dashboard views&#x27;);
  const alerts=document.createElement(&#x27;div&#x27;);alerts.className=&#x27;steward-global-alerts&#x27;;alerts.hidden=true;alerts.setAttribute(&#x27;aria-live&#x27;,&#x27;polite&#x27;);

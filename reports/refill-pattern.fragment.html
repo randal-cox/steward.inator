@@ -3589,7 +3589,8 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  if(awaiting.length>=10)result.push({view:'swarm',tone:'caution',text:awaiting.length+' messages need a reply'});
  return result;
 };
- const names={refills:'Refills',conversation:'Conversations',engagement:'Time engagement',swarm:'The Swarm',threads:'Thread health'};
+ const names={refills:'Refills',swarm:'The Swarm',conversation:'Conversations',engagement:'Time engagement',threads:'Thread health'};
+ root.querySelector(':scope > [data-steward-section=refills]').after(root.querySelector(':scope > [data-steward-section=swarm]'));
  const panels=[...root.querySelectorAll(':scope > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
  const nav=document.createElement('nav');nav.className='steward-navigation';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Dashboard views');
  const alerts=document.createElement('div');alerts.className='steward-global-alerts';alerts.hidden=true;alerts.setAttribute('aria-live','polite');
