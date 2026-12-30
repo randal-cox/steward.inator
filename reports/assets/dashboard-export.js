@@ -9,16 +9,18 @@
     if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
     root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
     const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
+    const panels=[...root.querySelectorAll('[role=tabpanel]')].map(el=>({el,hidden:el.hidden}));
     const originalWidth=root.style.width,originalMaxWidth=root.style.maxWidth;
     try {
       await root.prepareRefillTokens?.();
       for(const {el} of details)el.open=true;
+      for(const {el} of panels)el.hidden=false;
       // Capture full tables even when the report is opened on a phone.
       root.style.width=Math.max(960,Math.ceil(root.getBoundingClientRect().width))+'px';
       root.style.maxWidth='none';
       await frame();await frame();await new Promise(resolve=>setTimeout(resolve,150));
       const clone=root.cloneNode(true);
-      for(const el of clone.querySelectorAll('script,.inator-dialog-backdrop,.steward-fix-panel,.range-popover'))el.remove();
+      for(const el of clone.querySelectorAll('script,.inator-dialog-backdrop,.steward-fix-panel,.range-popover,.steward-navigation'))el.remove();
       for(const el of clone.querySelectorAll('*'))for(const attr of [...el.attributes])if(attr.name.startsWith('on'))el.removeAttribute(attr.name);
       const canvases=root.querySelectorAll('canvas');
       clone.querySelectorAll('canvas').forEach((el,index)=>{const img=document.createElement('img');img.src=canvases[index].toDataURL('image/png');img.style.cssText=el.style.cssText;img.width=el.width;img.height=el.height;el.replaceWith(img);});
@@ -39,6 +41,7 @@
     finally {
       root.style.width=originalWidth;root.style.maxWidth=originalMaxWidth;
       for(const {el,open} of details)el.open=open;
+      for(const {el,hidden} of panels)el.hidden=hidden;
       await frame();await frame();root.exporting=false;
     }
   }

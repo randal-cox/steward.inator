@@ -40,7 +40,7 @@ test('restart and a busy-window arrival cannot lose unread messages',async t=>{
 });
 test('pause keeps mail and zero wake attempts; one wake coalesces the backlog',async t=>{
  const [box]=await bed(t);await box.pause();await box.send(message('one'));await box.send(message('two'));assert.equal((await box.wait('claude',fast)).reason,'paused');assert.equal((await box.status()).items[0].wakeAttempts,0);
- await box.pause(false);assert.equal((await box.wait('claude',fast)).ids.length,2);assert.ok((await box.status()).items.every(x=>x.state==='stored'&&x.wakeAttempts===1));
+ await box.pause(false);assert.equal((await box.wait('claude',fast)).ids.length,2);assert.ok((await box.status()).items.every(x=>x.state==='unknown'&&x.wakeAttempts===1));
 });
 test('wake limits roll over and zero disables automatic wake admission',async t=>{
  let clock=Date.parse('2030-01-01T00:00:00Z');const [box]=await bed(t,{now:()=>new Date(clock)});await box.send(message('one'));
@@ -71,4 +71,7 @@ test('CLI timeout and pause are explicit, and misspelled budget settings are rej
 });
 test('invalid claim metadata cannot become a release path',async t=>{
  const [box,dir]=await bed(t);await mkdir(join(dir,'claims/shared'),{recursive:true});await writeFile(join(dir,'claims/shared/000000000001.json'),JSON.stringify({agent:'writer',session:'s',name:'shared',token:'../../escape',until:'2030-01-01T00:00:00Z'}));await assert.rejects(box.release('human','operator','shared'),/Invalid claim/);
+});
+test('project/thread endpoints are registered independently of provider and snapshotted in new messages',async t=>{
+ const [box]=await bed(t);await box.registerEndpoint({id:'editor-one',project:'Atlas',thread:'Editing',provider:'claude'});await box.registerEndpoint({id:'review-one',project:'Atlas',thread:'Review',provider:'claude'});await box.send(message('typed',{from:'editor-one',to:'review-one'}));const [m]=(await box.status()).items;assert.equal(m.fromEndpoint.thread,'Editing');assert.equal(m.toEndpoint.thread,'Review');assert.equal(m.toEndpoint.provider,'claude');
 });

@@ -1,4 +1,5 @@
-import {readSwarmSnapshot} from './swarm-snapshot.mjs';
+import {defaultMailboxDirectory} from './swarm-location.mjs';
+import {createSwarmReader} from './swarm-sources.mjs';
 import {readCodexAccount} from './codex-account-reader.mjs';
 import {saveAccountReading} from './save-account-reading.mjs';
 import {readProjectIcons} from './project-icons.mjs';
@@ -40,7 +41,8 @@ async function configuration() {
   const inventory = await readCodexInventory(codexDir);
   return {...record,sections:inventory.sections.map(({id,name,items}) => ({id,name,projectIds:items.filter(k=>k.startsWith("codex:project:")).map(k=>k.slice(14))})),projects:inventory.projects.map(p=>({...p,roots:inventory.roots.filter(r=>r.project_id===p.id).map(r=>r.path)})),timeZone:resolvedTimeZone(record.value),capabilities:{codexTheme:false,directMessaging:false,compact:false}};
 }
-const mailboxDirectory=process.env.STEWARD_MAILBOX_DIR||join(base,'llm-mailbox');
+const mailboxDirectory=defaultMailboxDirectory(base);
+const readSwarm=createSwarmReader({directory:mailboxDirectory,cachePath:join(base,'state/swarm-sources-cache.json'),inventory:()=>readCodexInventory(codexDir)});
 const report = new URL("../reports/refill-pattern.html", import.meta.url);
 const host = "127.0.0.1";
 const port = 8767;
@@ -73,11 +75,12 @@ async function collectDashboard(checkAccount = false) {
   const histories=projectHistories(scopedThreads(inventory,record.value),inventory);
   const conversation=readConversationVolume(histories,inventory,AbortSignal.timeout(45000),timeZone).then(snapshot=>readProjectMetrics(snapshot,histories,inventory));
   const paths = [...new Set(scopedThreads(inventory,record.value).filter(t => t.updated >= Date.parse(engagementStart(observedAt,timeZone)+"T00:00:00Z")).map(t => t.rollout_path))];
-  const results = await Promise.allSettled([collect({record,inventory}),accountCheck.then(()=>readRefills()),readEngagement(paths,observedAt,AbortSignal.timeout(45000),timeZone,activityCache),conversation]);
+  const swarm=readSwarm({force:checkAccount});
+  const results = await Promise.allSettled([collect({record,inventory}),accountCheck.then(()=>readRefills()),readEngagement(paths,observedAt,AbortSignal.timeout(45000),timeZone,activityCache),conversation,swarm]);
   const result = {accountError,refreshedAt:observedAt.toISOString(),settings:record,timeZone,projectIcons:await readProjectIcons(inventory)};
-  for (const [index,name] of ["health","refills","engagement","conversation"].entries()) {
+  for (const [index,name] of ["health","refills","engagement","conversation","swarm"].entries()) {
     if (results[index].status === "fulfilled") Object.assign(result,name === "health" ? results[index].value : {[name]:results[index].value});
-    else result[name+"Error"] = name === "health" ? "Thread health unavailable." : name === "refills" ? "Refill records unavailable." : name === "engagement" ? "Time engagement unavailable." : "Conversation volume unavailable.";
+    else result[name+"Error"] = name === "swarm" ? "Messages unavailable." : name === "health" ? "Thread health unavailable." : name === "refills" ? "Refill records unavailable." : name === "engagement" ? "Time engagement unavailable." : "Conversation volume unavailable.";
   }
   if(result.engagement){
     try{
@@ -88,7 +91,6 @@ async function collectDashboard(checkAccount = false) {
       }
     }catch{result.activityHours={status:'unavailable',provider:'claude'};}
   }
-  result.swarm=await readSwarmSnapshot(mailboxDirectory);
   return result;
 }
 

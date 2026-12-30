@@ -78,7 +78,7 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
  const root=join(dir,'projects'),base=join(dir,'base');await mkdir(join(root,'-work-atlas'),{recursive:true});await mkdir(join(base,'data/claude'),{recursive:true});
  await write(join(root,'-work-atlas/a.jsonl'),[human('hello there','2030-01-02T09:07:00Z'),row('m0','2029-12-30T10:00:00Z',1),row('m1','2030-01-02T10:00:00Z',5)]);
  await write(join(base,'data/claude/usage-observations.jsonl'),evidence.observations);
- const {server,origin,settle}=await createClaudeServer({base,root,port:0,now:()=>now});
+ const {server,origin,settle}=await createClaudeServer({base,root,mailboxDirectory:join(base,'llm-mailbox'),port:0,now:()=>now});
  try{
   const get=(path,headers={'sec-fetch-site':'same-origin'})=>fetch(origin+path,{headers});
   const d=await (await get('/dashboard')).json();
@@ -130,7 +130,7 @@ test('the refill before a first reset keeps its start, and a reported reset need
 });
 
 test('the demo fills every section from invented data',()=>temp(async dir=>{
- const now=new Date('2030-03-15T18:00:00Z'),{server,origin,settle}=await createClaudeServer({...await writeDemo(dir,now),port:0,now:()=>now});
+ const now=new Date('2030-03-15T18:00:00Z'),{server,origin,settle}=await createClaudeServer({...await writeDemo(dir,now),mailboxDirectory:join(dir,'llm-mailbox'),port:0,now:()=>now});
  try{
   const d=await (await fetch(origin+'/dashboard?account=1',{headers:{'sec-fetch-site':'same-origin'}})).json();
   assert.deepEqual(d.conversation.projects.map(p=>p.name).sort(),['atlas','beacon','comet (cloud)']);assert.equal(d.conversation.projects.find(p=>p.name==='comet (cloud)').myWords,null);

@@ -1,4 +1,5 @@
-import {readSwarmSnapshot} from '../bin/swarm-snapshot.mjs';
+import {defaultMailboxDirectory} from '../bin/swarm-location.mjs';
+import {createSwarmReader} from '../bin/swarm-sources.mjs';
 // Serves Claude evidence in the existing Steward dashboard, on its own port.
 // Loopback only. It reads no account, sends no messages and installs nothing.
 import {createServer} from 'node:http';
@@ -6,7 +7,7 @@ import {readFile,mkdir,copyFile} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {DEFAULT_SETTINGS,createSettingsStore,validateSettings,resolvedTimeZone} from '../bin/steward-settings.mjs';
+import {DEFAULT_SETTINGS,createSettingsStore,validateSettings,resolvedTimeZone,readCodexInventory} from '../bin/steward-settings.mjs';
 import {createProjectMetricsReader} from '../bin/project-metrics.mjs';
 import {createActivityExchange} from '../bin/provider-activity.mjs';
 import {useUpGoal} from './claude-forecast.mjs';
@@ -60,8 +61,8 @@ export function claudePage(html,origin){
  return page.replace(belowMasthead,()=>escaped(line)+belowMasthead);
 }
 
-export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date(),activityDirectory=process.env.STEWARD_ACTIVITY_DIR||join(base,'state/provider-activity'),mailboxDirectory=process.env.STEWARD_MAILBOX_DIR||join(base,'llm-mailbox')}={}){
- const host='127.0.0.1',paths=storePaths(base);
+export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date(),activityDirectory=process.env.STEWARD_ACTIVITY_DIR||join(base,'state/provider-activity'),mailboxDirectory=defaultMailboxDirectory(base)}={}){
+ const host='127.0.0.1',paths=storePaths(base),readSwarm=createSwarmReader({directory:mailboxDirectory,cachePath:join(base,'state/swarm-sources-cache.json'),inventory:()=>readCodexInventory(process.env.CODEX_HOME||join(homedir(),'.codex'))});
  await mkdir(paths.state,{recursive:true});
  const archive=createClaudeArchive(paths.archive,root?{root}:{}),reports=()=>readCloudReports(paths.data),refresh=async()=>withCloudReports(await archive({now:now()}),await reports()),settings=createSettingsStore(join(paths.state,'settings.json'),structuredClone(DEFAULT_SETTINGS));
  const exchange=createActivityExchange({directory:activityDirectory,provider:'claude',now});
@@ -109,9 +110,10 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
    if(url.pathname==='/settings'){json(200,await configuration());return;}
    if(url.pathname==='/windows'){json(200,{windows:claudeWindows(await evidence(),now()),cloud:cloudCoverage(await reports())});return;}
    if(url.pathname==='/dashboard'||url.pathname==='/thread-health'){
+    const swarm=readSwarm({force:url.searchParams.get('account')==='1'});
     const records=await refresh(),known=await evidence(),cloud=await reports(),snapshot=claudeDashboard(records,known,await settings.read(),now()),inventory=claudeInventory(records);
     await metrics(snapshot.conversation,[],inventory);
-    snapshot.swarm=await readSwarmSnapshot(mailboxDirectory);
+    snapshot.swarm=await swarm;
     snapshot.activityHours=await exchangeClaudeActivity(exchange,snapshot,{cloud:cloud.length>0}).catch(error=>{console.error('Activity exchange failed:',error.message);return {status:'unavailable',provider:'codex'};});
     // Only a Claude session can read the balance, so this server never claims to.
     const accountCheck={supported:false,requested:url.searchParams.get('account')==='1',balanceObservedAt:snapshot.refills.state.updated_at};

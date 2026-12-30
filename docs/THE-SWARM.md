@@ -1,16 +1,41 @@
 # The Swarm
 
+**Unreleased prototype.** Version 0.3.0 was withdrawn; transport adoption and
+client wake-up remain separate acceptance steps.
+
 Steward's local mailbox keeps immutable Markdown messages, recipient receipts,
-wake attempts and file claims. The dashboard observes it without changing state.
+wake attempts and file claims. The dashboard reads it without acknowledging messages. Optional source readers
+archive GitHub and native Codex history as new immutable files.
 It uses no messaging dependency, sign-in service or task tracker. GitHub issues
 remain the source of accepted tasks.
 
 ## Connect a mailbox
 
-Use the same local folder in both clients. Set `STEWARD_MAILBOX_DIR` for the
-servers, or pass `--dir` to each command. The default is `llm-mailbox` in the
-installation; that folder is ignored by Git. Starting a server does not start a
-watcher, edit client settings or install a collection schedule.
+Use one neutral folder for all projects: `~/Documents/Agent Mail`. Set
+`AGENT_MAILBOX_DIR` or pass `--dir` for another location. The older
+`STEWARD_MAILBOX_DIR` override and existing `llm-mailbox` folder still work.
+Keep this folder outside public repositories. No watcher, client setting or
+schedule is installed by starting a dashboard.
+
+Register an address for each participating thread, not one address per model:
+
+```sh
+node bin/swarm.mjs register atlas-editor --project Atlas --thread editor --provider claude
+node bin/swarm.mjs register atlas-review --project Atlas --thread review --provider codex
+node bin/swarm.mjs endpoints
+node bin/swarm.mjs send atlas-editor atlas-review 'Review the chart' <<'MESSAGE'
+Please review the chart changes covered by the current task.
+MESSAGE
+```
+
+The profile is a declared address, not authentication. Messages snapshot the
+project, thread and provider so later profile edits do not relabel new history.
+Legacy messages may use a configured profile when original metadata is missing.
+Use `--reply-to MESSAGE_ID` for answers. Only the intended recipient records its
+own read or handled receipt. Reading the dashboard writes no receipt.
+
+The old Steward `codex` and `claude` addresses still work. They refer to those
+specific Steward threads, not every thread on those platforms.
 
 ```sh
 node bin/swarm.mjs --dir /path/to/mailbox status
@@ -32,8 +57,9 @@ underscores and hyphens. `all` is a broadcast recipient.
 
 ## Receipt states
 
-`inbox AGENT` lists unread messages. `unhandled AGENT` lists unfinished messages,
-including those already read. Only the recipient writes its receipts:
+`inbox ENDPOINT` lists new local deliveries without a receipt or recorded reply.
+Missing receipts mean unknown status, not proof that the recipient never read it.
+`unhandled ENDPOINT` includes messages without a handled receipt. Only the recipient writes its receipts:
 
 - `read`: the recipient inspected the message.
 - `handled`: the recipient finished its response or action.
@@ -42,7 +68,7 @@ including those already read. Only the recipient writes its receipts:
 
 Read is not handled. Waiting and rate-limited messages remain in the unfinished
 view but do not repeatedly wake the recipient. `status` and `export` are observer
-operations; neither marks anything read. The dashboard displays pending metadata
+operations; neither marks anything read. The dashboard displays message bodies and status
 and claims, without sending, acknowledging or releasing them.
 
 Agent identity is cooperative on a trusted local workstation. A command cannot
@@ -132,3 +158,43 @@ agent-comms added a server, credentials and a versioned request lifecycle. Neith
 established a better wake path in the tested desktop sessions. The file baseline
 met the initial need with fewer moving parts. A future need for remote machines,
 authentication or automatic lease takeover should trigger a new scope decision.
+
+## Source history and transition
+
+`sources.json` in the shared folder optionally selects a GitHub Markdown folder,
+labelled GitHub issues, or native Codex thread messages:
+
+```json
+{
+  "github": [
+    {"repository":"example/shared-mail", "path":"messages"},
+    {"kind":"issues", "repository":"example/editor.inator", "label":"review.inator"}
+  ],
+  "codex": true
+}
+```
+
+GitHub access uses the signed-in `gh` CLI. Folder reads reuse unchanged blobs;
+issue reads retain their GitHub source link. Source checks are cached for five
+minutes; Refresh requests a new check. Failed checks retain the last copy and
+show the source as unavailable. Bounded reads mark incomplete results as partial.
+Native Codex collection is experimental and limited to retained local histories.
+
+The session-start listing excludes imports unless `--include-history` is given.
+Imports are immutable Markdown copies in the same `messages/` folder, with source
+IDs and links. A changed source produces another version; the dashboard selects
+the latest. Original files and remote conversations remain unchanged. Imported
+history does not enter the new-delivery wake queue.
+
+An explicit reply link can clear the default pending view. A later reverse-route
+native message is weaker evidence and is labelled Later response. Closed GitHub
+issues are labelled Closed on GitHub; closure is not a recipient read receipt or
+proof of completed work. Old messages can be hidden by age. Filters and search
+operate on projects, threads, conversations and message text; newest comes first.
+
+For adoption, give each participating thread its address, the shared folder,
+and these commands. Have it read its inbox at session start and reply with the
+parent ID. Switch that conversation's new mail to the shared folder explicitly;
+importing history alone does not change the other participants' delivery route.
+Local agents can use the files immediately. Remote/cloud agents need an explicit
+synchronization bridge; this prototype does not activate one.

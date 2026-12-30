@@ -1,4 +1,5 @@
-import {readdir,readFile,mkdir,writeFile,appendFile,link,unlink,lstat} from 'node:fs/promises';
+import {correlateMessages,endpointFromHeaders} from './swarm-messages.mjs';
+import {readdir,readFile,mkdir,writeFile,appendFile,link,unlink,lstat,rename} from 'node:fs/promises';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 
@@ -9,7 +10,7 @@ const requireId=id=>{if(!valid(id))throw Error('Use a name containing letters, n
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const absent=(error,value)=>{if(error.code==='ENOENT')return value;throw error;};
 const names=async path=>(await readdir(path,{withFileTypes:true}).catch(e=>absent(e,[]))).filter(e=>e.isFile());
-async function readSmall(path,max=1048576){const info=await lstat(path);need(info.isFile()&&info.size<=max,'Unsupported or oversized mailbox file.');return readFile(path,'utf8');}
+async function readSmall(path,max=2097152){const info=await lstat(path);need(info.isFile()&&info.size<=max,'Unsupported or oversized mailbox file.');return readFile(path,'utf8');}
 async function publish(path,text){
  await mkdir(join(path,'..'),{recursive:true,mode:0o700});
  const temp=path+'.'+randomUUID()+'.tmp';await writeFile(temp,text,{mode:0o600,flag:'wx'});
@@ -69,8 +70,12 @@ export function createMailbox(directory,{now=()=>new Date()}={}){
  }
  const api={
   messages,paused,
+  async endpoints(){const entries=[];for(const f of (await names(at('endpoints'))).filter(e=>e.name.endsWith('.json'))){try{const record=JSON.parse(await readSmall(at('endpoints',f.name)));if(valid(record.id))entries.push(record);}catch{}}return entries;},
+  async registerEndpoint(profile){requireId(profile.id);for(const key of ['project','thread','provider','label'])if(profile[key]!=null)need(typeof profile[key]==='string'&&profile[key].length<=300&&!/[\r\n]/.test(profile[key]),'Use one-line endpoint details.');need(profile.id==='human'||profile.project&&profile.thread,'Name the project and thread.');const record={id:profile.id,project:profile.project||null,thread:profile.thread||null,provider:profile.provider||null,label:profile.label||null,updatedAt:iso()};await mkdir(at('endpoints'),{recursive:true,mode:0o700});const path=at('endpoints',profile.id+'.json'),temp=path+'.'+randomUUID()+'.tmp';await writeFile(temp,JSON.stringify(record)+'\n',{mode:0o600});await rename(temp,path);return record;},
   async send(input){
-   const {id,from,to,subject,body,in_reply_to='',thread=''}=input;
+   const {id,from,to,subject,body,in_reply_to='',thread='',fromEndpoint:declaredFrom={},toEndpoint:declaredTo={}}=input;
+   const catalog=await api.endpoints(),fromEndpoint={...catalog.find(p=>p.id===from),...Object.fromEntries(Object.entries(declaredFrom).filter(([,v])=>v!=null))},toEndpoint={...catalog.find(p=>p.id===to),...Object.fromEntries(Object.entries(declaredTo).filter(([,v])=>v!=null))};
+   const metadata={};for(const [prefix,endpoint] of [['from',fromEndpoint],['to',toEndpoint]])for(const key of ['project','thread','provider','label']){const value=endpoint[key];if(value!=null&&value!==''){need(typeof value==='string'&&value.length<=300&&!/[\r\n]/.test(value),'Use one-line endpoint metadata.');metadata[prefix+'_'+key]=value;}}
    [id,from,to].forEach(requireId);need(from!==to&&from!=='all','Choose different sender and recipient.');
    need(typeof subject==='string'&&subject.trim()&&subject.length<=240&&!/[\r\n]/.test(subject),'Use a one-line subject.');
    need(typeof body==='string'&&Buffer.byteLength(body)<=16384,'Message exceeds 16 KiB.');
@@ -79,15 +84,15 @@ export function createMailbox(directory,{now=()=>new Date()}={}){
    need(!in_reply_to||parent,'Unknown parent message.');
    if(parent)need(addressed(parent,from)&&to===parent.from,'Reply to a message addressed to you.');
    const threadId=thread||parent?.thread||parent?.id||id;
-   const same=m=>m.from===from&&m.to===to&&m.subject===subject&&(m.in_reply_to??'')===in_reply_to&&(m.thread??m.id)===threadId&&m.body===body.trim();
+   const same=m=>m.from===from&&m.to===to&&m.subject===subject&&(m.in_reply_to??'')===in_reply_to&&(m.thread??m.id)===threadId&&m.body===body.trim()&&Object.entries(metadata).every(([k,v])=>m[k]===v)&&['from','to'].every(prefix=>['project','thread','provider','label'].every(key=>(m[prefix+'_'+key]||'')===(metadata[prefix+'_'+key]||'')));
    const old=existing.items.find(m=>m.id===id);if(old){need(same(old),'This ID already holds a different message.');return {id,added:false};}
-   const path=at('messages',id+'.md'),text=`---\nid: ${id}\nfrom: ${from}\nto: ${to}\ncreated_at: ${iso()}\nkind: ${parent?'reply':'message'}\nin_reply_to: ${in_reply_to}\nthread: ${threadId}\nsubject: ${subject}\n---\n\n${body.trim()}\n`;
+   const path=at('messages',id+'.md'),text=`---\nid: ${id}\nfrom: ${from}\nto: ${to}\ncreated_at: ${iso()}\nkind: ${parent?'reply':'message'}\nin_reply_to: ${in_reply_to}\nthread: ${threadId}\n${Object.entries(metadata).map(([k,v])=>k+': '+v+'\n').join('')}subject: ${subject}\n---\n\n${body.trim()}\n`;
    const added=await publish(path,text);
    if(!added){const info=await lstat(path);need(same(parseMessage(await readSmall(path),id+'.md',info.mtime.toISOString())),'This ID already holds a different message.');}
    return {id,added};
   },
-  async inbox(agent){const mine=await latest(agent);return (await messages()).items.filter(m=>addressed(m,agent)&&!mine.has(m.id));},
-  async unhandled(agent){const mine=await latest(agent);return (await messages()).items.filter(m=>addressed(m,agent)&&mine.get(m.id)?.state!=='handled').map(m=>({...m,state:mine.get(m.id)?.state??'stored'}));},
+  async inbox(agent){const mine=await latest(agent),view=await api.status(),answered=new Set(view.items.filter(m=>m.to===agent&&m.responded).map(m=>m.id));return (await messages()).items.filter(m=>addressed(m,agent)&&!mine.has(m.id)&&!answered.has(m.id)&&m.imported!=='true');},
+  async unhandled(agent){requireId(agent);return (await api.status()).items.filter(m=>m.to===agent&&m.state!=='handled');},
   async receipt(agent,id,state,{note='',session=''}={}){
    [agent,id].forEach(requireId);need(agent!=='all'&&states.has(state),'Choose a recipient and a valid receipt state.');
    if(session)requireId(session);need(typeof note==='string'&&note.length<=1000,'Receipt note exceeds 1000 characters.');
@@ -138,11 +143,15 @@ export function createMailbox(directory,{now=()=>new Date()}={}){
   async claims(){const dirs=await readdir(at('claims'),{withFileTypes:true}).catch(e=>absent(e,[]));return (await Promise.all(dirs.filter(e=>e.isDirectory()&&valid(e.name)).map(e=>currentClaim(e.name)))).filter(c=>c&&!c.released);},
   async pause(on=true){if(on)await publish(at('PAUSED'),iso()+'\n');else await unlink(at('PAUSED')).catch(e=>absent(e));},
   async status(){
-   const {items,issues}=await messages(),receiptAgents=(await names(at('receipts'))).filter(e=>e.name.endsWith('.jsonl')).map(e=>e.name.slice(0,-6)).filter(valid),agents=[...new Set([...items.flatMap(m=>[m.from,m.to]),...receiptAgents].filter(a=>a!=='all'))];
+   const {items,issues}=await messages(),catalog=await api.endpoints(),route=(m,side)=>{const known=catalog.find(p=>p.id===m[side])??{},recorded=endpointFromHeaders(m,side);return {...known,...Object.fromEntries(Object.entries(recorded).filter(([,v])=>v!=null&&v!=='')),id:m[side]};},receiptAgents=(await names(at('receipts'))).filter(e=>e.name.endsWith('.jsonl')).map(e=>e.name.slice(0,-6)).filter(valid),agents=[...new Set([...items.flatMap(m=>[m.from,m.to]),...receiptAgents].filter(a=>a!=='all'))];
    const by=new Map(await Promise.all(agents.map(async a=>[a,await latest(a)]))),wakes=new Map();
    for(const agent of agents)for(const w of await wakeRecords(agent))if(!w.cancelled)for(const id of w.ids){const key=agent+'\0'+id;wakes.set(key,(wakes.get(key)??0)+1);}
-   const rows=items.flatMap(m=>(m.to==='all'?(agents.some(a=>a!==m.from)?agents.filter(a=>a!==m.from):['all']):[m.to]).map(recipient=>({id:m.id,from:m.from,to:recipient,broadcast:m.to==='all',subject:m.subject,thread:m.thread||m.in_reply_to||m.id,createdAt:m.created_at,timeSource:m.timeSource,state:by.get(recipient)?.get(m.id)?.state??'stored',wakeAttempts:wakes.get(recipient+'\0'+m.id)??0})));
-   return {items:rows,issues,claims:await api.claims(),paused:await paused()};
+   const rows=items.flatMap(m=>(m.to==='all'?(agents.some(a=>a!==m.from)?agents.filter(a=>a!==m.from):['all']):[m.to]).map(recipient=>({id:m.id,from:m.from,to:recipient,fromEndpoint:route(m,'from'),toEndpoint:{...route(m,'to'),id:recipient},broadcast:m.to==='all',subject:m.subject,body:m.body,thread:m.thread||m.in_reply_to||m.id,replyToIds:m.in_reply_to?[m.in_reply_to]:[],createdAt:m.imported==='true'?(m.source_created_at||''):m.created_at,timeSource:m.imported==='true'?'source':m.timeSource,state:by.get(recipient)?.get(m.id)?.state??'unknown',receiptState:by.get(recipient)?.get(m.id)?.state??null,source:m.source_type||'mailbox',url:m.source_url||null,sourceKey:m.source_key||null,sourceVersionAt:m.source_version_at||'',importedAt:m.imported_at||'',resolved:m.source_resolved==='true',conversationId:m.source_conversation_id||null,conversationLabel:m.source_conversation_label||null,projects:(()=>{try{return JSON.parse(m.source_projects||'[]');}catch{return [];}})(),wakeAttempts:wakes.get(recipient+'\0'+m.id)??0})));
+   const originals=new Map(items.map(m=>[m.id,m]));for(const row of rows){const original=originals.get(row.id);if(original?.reply_to_ids)try{row.replyToIds=JSON.parse(original.reply_to_ids);}catch{}}
+   const current=new Map();for(const row of rows)if(row.sourceKey){const key=row.sourceKey+'\0'+row.to,old=current.get(key);if(!old||row.sourceVersionAt>old.sourceVersionAt||row.sourceVersionAt===old.sourceVersionAt&&row.importedAt>old.importedAt)current.set(key,row);}
+   const aliases=new Map(rows.filter(r=>r.sourceKey).map(r=>[r.id,current.get(r.sourceKey+'\0'+r.to)?.id??r.id]));
+   const visible=rows.filter(r=>!r.sourceKey||current.get(r.sourceKey+'\0'+r.to)===r).map(r=>({...r,replyToIds:r.replyToIds.map(id=>aliases.get(id)??id)}));
+   return {items:correlateMessages(visible),issues,claims:await api.claims(),paused:await paused()};
   },
   async export(){const {items,issues}=await messages();return items.map(m=>`## ${m.subject}\n\n${m.from} → ${m.to} · ${m.created_at}${m.in_reply_to?' · reply to '+m.in_reply_to:''}\n\n${m.body}\n`).join('\n')+(issues.length?'\nSkipped files: '+issues.map(i=>i.file).join(', ')+'\n':'');}
  };

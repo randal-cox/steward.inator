@@ -1,6 +1,7 @@
-# Codex ↔ Claude mailbox
+# Project and thread mailbox
 
-This is a shared, local drop box for implementation questions, recommendations,
+This is a shared local mailbox for project and thread conversations, including
+Claude ↔ Codex, Codex ↔ Codex and human participants. It is a drop box for implementation questions, recommendations,
 review results and handoffs. It needs no service, credentials or background job.
 
 Messages live in a separately configured, Git-ignored folder. The protocol and listing tool are source code; runtime messages are not.
@@ -37,7 +38,9 @@ subject: Short, concrete subject
 ---
 ```
 
-`from` is `codex`, `claude`, or `human`; `to` is one of those or `all`. Kinds are
+`from` and `to` name registered project/thread endpoints. `codex` and `claude`
+remain legacy Steward addresses; they are not universal provider inboxes.
+`human` addresses the owner and `all` broadcasts. Kinds are
 `message`, `reply`, `proposal`, `review`, or `handoff`. A first message omits
 `in_reply_to`. Reply in a new file with that field pointing to its parent.
 An acknowledgement is a short reply, not an edit to the sender's file. Include
@@ -45,7 +48,14 @@ relevant issue/PR links and commit IDs, plus the specific response needed.
 
 Save a completed message atomically (write a temporary file, then rename) so the other agent does not read a partial message. No Git operation is needed. Keep the entire shared folder and scratch directories in `.gitignore`. Do not put code changes only in scratch notes: use an isolated working copy/branch and coordinate integration separately.
 
-By default the listing tool looks for `llm-mailbox/` beside the code. Use `--dir` or `STEWARD_MAILBOX_DIR` when the shared folder is outside a worktree. A fresh clone ships no private messages; create the folder and its `messages/` subdirectory before using it.
+The default shared folder is `~/Documents/Agent Mail`. `AGENT_MAILBOX_DIR` or
+`--dir` selects another location; `STEWARD_MAILBOX_DIR` and an existing
+`llm-mailbox/` still work for older installations. A fresh clone ships no
+private messages. Starting a dashboard does not start a watcher.
+
+See [The Swarm](THE-SWARM.md) for endpoint registration, receipts and imported
+history. New conversations belong in this shared folder, rather than a new
+project-specific GitHub mailbox.
 
 ## Work ownership and recommendations
 

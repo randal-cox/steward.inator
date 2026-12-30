@@ -1,10 +1,11 @@
+import {defaultMailboxDirectory} from './swarm-location.mjs';
 import {createMailbox} from './swarm-mailbox.mjs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const args=process.argv.slice(2),option=name=>args.includes(name)?args[args.indexOf(name)+1]:undefined;
-const recipient=option('--to')||'all',directory=resolve(option('--dir')||process.env.STEWARD_MAILBOX_DIR||fileURLToPath(new URL('../llm-mailbox/',import.meta.url)));
+const recipient=option('--to')||'all',directory=resolve(option('--dir')||defaultMailboxDirectory());
 const {items,issues}=await createMailbox(directory).messages();
-const selected=items.filter(m=>recipient==='all'||m.to===recipient||m.to==='all');
+const selected=items.filter(m=>(args.includes('--include-history')||m.imported!=='true')&&(recipient==='all'||m.to===recipient||m.to==='all'));
 for(const m of selected)console.log(`${m.created_at}  ${m.from} → ${m.to}  ${m.subject}\n  ${resolve(directory,'messages',m.file)}${m.in_reply_to?'\n  replies to '+m.in_reply_to:''}`);
 for(const issue of issues)console.error('Skipped '+issue.file+': '+issue.error);
 if(!selected.length)console.log('No messages for '+recipient+'.');
