@@ -81,6 +81,7 @@
   #steward-refill-pattern .steward-summary-metrics {float:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0 1.6rem;}
 }
 @media(max-width:600px) {
+  #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(even) {display:none;}
   #steward-refill-pattern .steward-header {gap:4px 6px;}
   #steward-refill-pattern .steward-brand {font-size:1.65rem;}
   #steward-refill-pattern .steward-brand-subtitle {font-size:12px;}
@@ -123,4 +124,9 @@
   #steward-refill-pattern .steward-header {position:static;}
   #steward-refill-pattern .conversation-table-scroll,
   #steward-refill-pattern .rhythm-grid-scroll {overflow:visible;max-width:none;}
+}
+
+@media(max-width:420px) {
+  #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(3),
+  #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(7) {display:none;}
 }
