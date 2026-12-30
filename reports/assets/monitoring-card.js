@@ -68,7 +68,7 @@
       const trigger=document.createElement('summary');trigger.textContent='Details';detail.append(trigger);
       const basis=document.createElement('p');basis.className='text-small text-muted';basis.textContent=p.burnPoints+'% used in '+p.intervalHours.toFixed(1)+'h';card.append(basis);
       if(p.recent){const recent=document.createElement('p');recent.textContent='Last '+p.recent.intervalHours.toFixed(1)+' hours: '+(p.recent.runsOutAt?'runs out '+when(p.recent.runsOutAt):'lasts until refill');detail.append(recent);}
-      card.append(detail);
+      if(p.recent)card.append(detail);
     }
   }
   function renderAll(){render();renderPace();renderForecast();}

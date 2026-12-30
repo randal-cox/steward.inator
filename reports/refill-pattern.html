@@ -4667,7 +4667,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
       const trigger=document.createElement(&#x27;summary&#x27;);trigger.textContent=&#x27;Details&#x27;;detail.append(trigger);
       const basis=document.createElement(&#x27;p&#x27;);basis.className=&#x27;text-small text-muted&#x27;;basis.textContent=p.burnPoints+&#x27;% used in &#x27;+p.intervalHours.toFixed(1)+&#x27;h&#x27;;card.append(basis);
       if(p.recent){const recent=document.createElement(&#x27;p&#x27;);recent.textContent=&#x27;Last &#x27;+p.recent.intervalHours.toFixed(1)+&#x27; hours: &#x27;+(p.recent.runsOutAt?&#x27;runs out &#x27;+when(p.recent.runsOutAt):&#x27;lasts until refill&#x27;);detail.append(recent);}
-      card.append(detail);
+      if(p.recent)card.append(detail);
     }
   }
   function renderAll(){render();renderPace();renderForecast();}

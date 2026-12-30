@@ -10,6 +10,7 @@ It combines small deterministic calculations with durable evidence and occasiona
 
 - [Introduction for Claude](docs/CLAUDE-INTRO.md) — a short handoff you can paste into a Claude conversation.
 - [Product requirements and lessons](docs/PRD.md) — what exists, why it was built this way, and acceptance criteria.
+- [Run Codex and Claude together](docs/RUNNING-BOTH.md) — paired activity, Claude demo and local setup.
 - [Claude adaptation](docs/CLAUDE-ADAPTATION.md) — a staged implementation recommendation, with official references.
 - [Architecture](docs/ARCHITECTURE.md) and [data contract](docs/DATA-CONTRACT.md).
 
@@ -49,7 +50,7 @@ Do not copy synthetic demo readings into a real account ledger. Do not serve the
 |---|---|
 | Refills | Plan-fit card, remaining allowance, relative daily availability, efficiency, cadence and reset grants |
 | Project use | Ranked overall metrics, per-refill cost estimates, top-five project cost history and chart-to-table drilldown |
-| Time engagement | Occupied-interval hours estimate, 14-day average, weekend cues, hourly profile and daily grid |
+| Time engagement | Separate and combined hours estimates, configurable rolling average, weekend cues, hourly profile and daily grid |
 | Thread health | Current context readings, thresholds and user-mediated compact/checkpoint instructions |
 | UX | Global range, persistent disclosures, movable/resizable settings, contrasting status badges and PDF export |
 | Evidence | Append-only readings/events/policies; replaceable state with exact evidence IDs |
