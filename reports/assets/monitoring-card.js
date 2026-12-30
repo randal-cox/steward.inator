@@ -44,7 +44,7 @@
     }
     if(current) {
       const cycle=document.createElement('p');cycle.textContent='Cycle pace: '+(p.usedPercent/p.cycleHours).toFixed(2)+'%/hour · '+Math.round(p.projectedPercent)+'% projected at refill';details.append(cycle);
-      if(p.burnPoints!==null){const interval=document.createElement('p');interval.textContent='Last '+p.intervalHours.toFixed(1)+' hours: '+p.burnPoints+'% used';details.append(interval);}
+      if(p.burnPoints!==null&&p.intervalHours>=1/12){const interval=document.createElement('p');interval.textContent='Last '+p.intervalHours.toFixed(1)+' hours: '+p.burnPoints+'% used';details.append(interval);}
     }
     card.replaceChildren(heading,summary,countdown);
 

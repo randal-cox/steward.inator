@@ -4643,7 +4643,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
     }
     if(current) {
       const cycle=document.createElement(&#x27;p&#x27;);cycle.textContent=&#x27;Cycle pace: &#x27;+(p.usedPercent/p.cycleHours).toFixed(2)+&#x27;%/hour · &#x27;+Math.round(p.projectedPercent)+&#x27;% projected at refill&#x27;;details.append(cycle);
-      if(p.burnPoints!==null){const interval=document.createElement(&#x27;p&#x27;);interval.textContent=&#x27;Last &#x27;+p.intervalHours.toFixed(1)+&#x27; hours: &#x27;+p.burnPoints+&#x27;% used&#x27;;details.append(interval);}
+      if(p.burnPoints!==null&amp;&amp;p.intervalHours&gt;=1/12){const interval=document.createElement(&#x27;p&#x27;);interval.textContent=&#x27;Last &#x27;+p.intervalHours.toFixed(1)+&#x27; hours: &#x27;+p.burnPoints+&#x27;% used&#x27;;details.append(interval);}
     }
     card.replaceChildren(heading,summary,countdown);
 
@@ -5175,6 +5175,7 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   #steward-refill-pattern .steward-summary-metrics {float:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0 1.6rem;}
 }
 @media(max-width:600px) {
+  #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(even) {display:none;}
   #steward-refill-pattern .steward-header {gap:4px 6px;}
   #steward-refill-pattern .steward-brand {font-size:1.65rem;}
   #steward-refill-pattern .steward-brand-subtitle {font-size:12px;}
@@ -5217,6 +5218,11 @@ document.getElementById(&quot;steward-refill-pattern&quot;).commons = Object.fre
   #steward-refill-pattern .steward-header {position:static;}
   #steward-refill-pattern .conversation-table-scroll,
   #steward-refill-pattern .rhythm-grid-scroll {overflow:visible;max-width:none;}
+}
+
+@media(max-width:420px) {
+  #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(3),
+  #steward-refill-pattern #rhythm-line .rhythm-axis span:nth-child(7) {display:none;}
 }
 
 &lt;/style&gt;

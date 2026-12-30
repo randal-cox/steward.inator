@@ -81,3 +81,26 @@ Backwards counters, unconfirmed cycles, due resets and stale balances withdraw
 the forecast. Codex allows 24-hour-old balances for its twice-daily collector;
 an hourly Claude collector can choose six hours. Account balances, capacity and
 plan recommendations remain separate for each provider.
+
+## Run the Claude dashboard
+
+Run `node adapters/claude-demo.mjs` for a synthetic Claude page on port 8769.
+It uses a temporary archive and invented balances, including cloud activity and
+older Codex-only days. It reads no account or real conversation history.
+
+Run `node adapters/claude-server.mjs` for the local Claude page on port 8768;
+`STEWARD_CLAUDE_PORT` changes the port. It reads the local Claude Code archive
+and saved Claude allowance observations. Refresh updates activity and charts;
+a Claude session must supply a new account reading. Starting the server does
+not schedule collection or install hooks.
+
+Local conversation counts include retained main sessions and their subagent
+usage. Cloud conversations appear after a cumulative report is recorded with
+`node adapters/claude-cloud.mjs record < report.json`. Their word counts stay
+unknown. Daily cloud token totals cannot be divided precisely at a refill that
+occurs within a day; coverage identifies those dates. Repeated partial reports
+preserve recorded history; `--replace` explicitly replaces that chat's earlier
+reports. Account balances and plan advice are never combined across providers.
+
+The Claude page does not yet open chats or produce plan-fit advice. Provider
+labels and rate links currently come from the adapter's wording table.
