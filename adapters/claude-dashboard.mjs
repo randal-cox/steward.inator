@@ -6,6 +6,7 @@ import {refillPeriods} from '../bin/refill-token-report.mjs';
 import {selectThreads,resolvedTimeZone} from '../bin/steward-settings.mjs';
 import {summarizeClaude,claudeTokenRows,claudeCoverage,projectPath,projectLabels} from './claude-code.mjs';
 import {rateSource,rateVersion} from './claude-cost.mjs';
+import {claudeForecast} from './claude-forecast.mjs';
 import {weekly,weeklyState,windowHistory,wallCheck,contextLimits} from './claude-allowance.mjs';
 
 export function claudeInventory(records){
@@ -30,12 +31,12 @@ export function claudeDashboard(records,{observations=[],events=[],planFit=null}
  for(const e of summary.engagement.events){const {day,minute}=localParts(e.at,timeZone);data[day]?.push(minute);}
  for(const day of Object.values(data))day.sort((a,b)=>a-b);
  const allowance=weeklyState(observations,events,now);
- const refills=allowance?{state:allowance.state,events:allowance.events,assessment:monitoringAssessment(allowance.state,allowance.flat),pace:refillPace(allowance.state,allowance.flat,+now),planFit:planFitStatus(planFit,allowance.state,+now)}
-  :{state:{updated_at:null,plan:{type:null},included_usage:{},banked_resets:{available_count:null},derived_from:[]},events:[],assessment:null,pace:{status:'unavailable'},planFit:{status:'unavailable',assessment:null}};
+ const refills=allowance?{state:allowance.state,events:allowance.events,assessment:monitoringAssessment(allowance.state,allowance.flat),pace:refillPace(allowance.state,allowance.flat,+now),forecast:claudeForecast(observations,events,now),planFit:planFitStatus(planFit,allowance.state,+now)}
+  :{state:{updated_at:null,plan:{type:null},included_usage:{},banked_resets:{available_count:null},derived_from:[]},events:[],assessment:null,pace:{status:'unavailable'},forecast:{status:'unavailable'},planFit:{status:'unavailable',assessment:null}};
  return {provider:'claude',refreshedAt:new Date(now).toISOString(),settings:settingsRecord,timeZone,threads,refills,
   engagement:{data,today,startDay,snapshotMinute,observedAt:new Date(now).toISOString(),unavailableHistories:summary.coverage.unreadable,projects:'Tracked projects',method:summary.engagement.method},
-  // The page prints these values as they are, so an unknown count is a dash.
-  conversation:{projects:summary.conversation.projects.map(p=>({...p,myWords:p.myWords??'—',yourWords:p.yourWords??'—'})),observedAt:new Date(now).toISOString(),sizesPending:false},coverage:summary.coverage};
+  // Word counts are numbers, or null when a source does not report them.
+  conversation:{projects:summary.conversation.projects,observedAt:new Date(now).toISOString(),sizesPending:false},coverage:summary.coverage};
 }
 
 export function claudeTokenReport(records,{observations=[],events=[]},since,now=new Date()){

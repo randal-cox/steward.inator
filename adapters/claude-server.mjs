@@ -7,8 +7,9 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DEFAULT_SETTINGS,createSettingsStore,validateSettings,resolvedTimeZone} from '../bin/steward-settings.mjs';
 import {createProjectMetricsReader} from '../bin/project-metrics.mjs';
-import {runOutForecast} from './claude-forecast.mjs';
-import {providerHours} from './combined-hours.mjs';
+import {createActivityExchange} from '../bin/provider-activity.mjs';
+import {useUpGoal} from './claude-forecast.mjs';
+import {exchangeClaudeActivity,hoursSummary} from './claude-activity.mjs';
 import {readCloudReports,withCloudReports,cloudCoverage} from './claude-cloud.mjs';
 import {readProjectIcons} from '../bin/project-icons.mjs';
 import {exportDashboardPdf} from '../bin/dashboard-pdf.mjs';
@@ -21,51 +22,54 @@ import {rateSource} from './claude-cost.mjs';
 // behind Details. A limit turns loud only when it would stop work. The page lives
 // in an escaped, sandboxed frame, so this is escaped and fed by its own refresh.
 const line=`<style>#claude-top{display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;margin:0 0 12px;font-size:13px;color:var(--muted-foreground)}#claude-top p{margin:0}#claude-top details[open]{flex-basis:100%}#claude-top summary{cursor:pointer}#claude-top .claude-loud{flex-basis:100%;margin:0 0 8px;padding:8px 12px;border-radius:6px;font-size:15px;font-weight:600;background:#fac775;color:#412402}#claude-top .claude-loud.blocked{background:#a32d2d;color:#fff}</style>
-<div id="claude-top"><p id="claude-loud" role="status" hidden></p><p id="claude-windows"></p><p id="claude-hours"></p><details><summary>Details</summary><p id="claude-scope"></p></details></div><script>
+<div id="claude-top"><p id="claude-loud" role="status" hidden></p><p id="claude-windows"></p><p id="claude-hours"></p><p id="claude-goal"></p><details><summary>Details</summary><p id="claude-scope"></p></details></div><script>
 (()=>{const $=id=>document.getElementById(id),zone=()=>({timeZone:window.stewardTimeZone?.()}),time=s=>new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',...zone()}),day=s=>new Date(s).toLocaleDateString(undefined,{month:'short',day:'numeric',...zone()});
 const set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text;},name=w=>w.label.replace(/ limit$/i,'')+' limit',hours=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
 const when=s=>{let d=new Date(s),h=d.toLocaleTimeString(undefined,{hour:'numeric',...zone()});
- if(d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',...zone()})==='00:00'){h='midnight';d=new Date(+d-60000);}return h+' '+d.toLocaleDateString(undefined,{weekday:'short',...zone()});},rate=n=>n.toFixed(1)+'%';
-const card=document.createElement('article');card.className='monitoring-card';card.id='run-out-card';card.hidden=true;
-const forecast=f=>{if(!card.isConnected)document.querySelector('.refill-status-cards')?.append(card);card.hidden=!f||f.status==='unavailable';if(card.hidden)return;const open=card.querySelector('details')?.open??false,g=f.goal,make=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
- card.dataset.verdict=f.status==='used-up'||g?.status==='on-pace'?'good-fit':g?'review':'';
- const title=f.status==='used-up'?'Used up':f.status==='lasts'?'Lasts until the refill':'Runs out around '+when(f.runsOutAt);
- const parts=[make('h2',title)];if(g)parts.push(make('p',{'on-pace':'On pace for ',close:'Close: only a busy pace makes ',behind:'Behind pace for '}[g.status]+when(g.at),'monitoring-summary'));
- if(f.percentPerHour){const d=make('details','','monitoring-details');d.open=open;d.append(make('summary','Details'),make('p','Using '+rate(f.percentPerHour)+' an hour'+(g?'; '+rate(g.neededPercentPerHour)+' needed.':'.')));
-  if(f.recentRunsOutAt)d.append(make('p','At the last few hours’ pace: '+when(f.recentRunsOutAt)+'.'));parts.push(d);}
- card.replaceChildren(...parts);};
+ if(d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',...zone()})==='00:00'){h='midnight';d=new Date(+d-60000);}return h+' '+d.toLocaleDateString(undefined,{weekday:'short',...zone()});};
 const loud=w=>'⚠ '+(w.status==='blocked'?name(w)+' reached. Work can resume at '+time(w.resetsAt)+'.':name(w)+' may run out around '+time(w.wallAt)+', before it resets at '+time(w.resetsAt)+'.');
 window.addEventListener('steward:thread-health-result',event=>{const top=event.detail?.claudeTop;if(!top)return;
- forecast(top.forecast);
+ set('claude-goal',top.goal?{'on-pace':'On pace for ',close:'Close: only a busy pace makes ',behind:'Behind pace for '}[top.goal.status]+when(top.goal.at):'');
  const rows=top.windows.filter(w=>w.status!=='unavailable'),alarms=rows.filter(w=>w.status==='blocked'||w.status==='wall-ahead'),box=$('claude-loud');
  set('claude-loud',alarms.map(loud).join(' '));box.hidden=!alarms.length;box.className='claude-loud'+(alarms.some(w=>w.status==='blocked')?' blocked':'');
  set('claude-windows',rows.filter(w=>!alarms.includes(w)).map(w=>name(w)+': '+(w.status==='reset-due'?'reset '+time(w.resetsAt):w.usedPercent+'% used')).join(' · '));
- set('claude-hours','Claude hours: '+hours(top.hours.today)+' today · '+hours(top.hours.week)+' past 7 days');
- set('claude-scope',[...top.cloud.map(c=>c.project+' (cloud): updated '+day(c.observedAt)+', '+time(c.observedAt)+(c.incomplete?', from '+day(c.historyFrom):'')+'.'),'Cloud chats count only after they report their totals.'].join(' '));
+ set('claude-hours',(top.hours.scope==='combined'?'Combined hours: ':'Claude hours: ')+(top.hours.today===null?'':hours(top.hours.today)+' today · ')+hours(top.hours.week)+' past 7 days');
+ set('claude-scope',[...top.cloud.map(c=>c.project+' (cloud): updated '+day(c.observedAt)+', '+time(c.observedAt)+(c.incomplete?', from '+day(c.historyFrom):'')+'.'+(c.uncertainRefillDays.length?' Its use on '+c.uncertainRefillDays.map(d=>day(d+'T18:00:00Z')).join(', ')+' may belong to the refill before or after.':'')),'Cloud chats count only after they report their totals.'].join(' '));
 });})();
 </script>`;
 const escaped=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
 const belowMasthead='&lt;details data-steward-section=&quot;refills&quot;&gt;';
 // Replacement text containing $ must come from a function, or $& is expanded.
+// Text the shared page is known to contain. A test fails when one stops matching.
+// Say what the reader can rely on. These land inside single-quoted page scripts,
+// so they must not contain an apostrophe.
+export const wording=[
+ ['Credit equivalent','API price (US$)'],['credit equivalent','API price in US dollars'],[' credits&#x27;',' US$&#x27;'],['Fresh input','New input'],
+ ['https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business',rateSource],
+ ['Checks your balance and refreshes charts. Plan advice needs Steward review.','Refreshes activity and charts. Ask Claude for a new balance.'],
+ ['Plan assessment needs updating','No plan advice yet'],['Availability awaiting update','No recent balance'],
+];
+// The shared page formats every word count as a number; Claude has unknown ones.
+// Each drops out once the shared page handles null itself.
+const unknownWords=[
+ ['project.myWords.toLocaleString()','(project.myWords?.toLocaleString()??&#x27;—&#x27;)'],['project.yourWords.toLocaleString()','(project.yourWords?.toLocaleString()??&#x27;—&#x27;)'],
+ [':a[sort]-b[sort])',':(Number.isFinite(a[sort])?a[sort]:-1)-(Number.isFinite(b[sort])?b[sort]:-1))'],
+];
+// Where the page names both providers, Codex keeps its own name.
+const bothNames=['value=&quot;codex&quot;&gt;Codex','codex:&#x27;Codex&#x27;'];
 export function claudePage(html,origin){
- return html.replaceAll('http://127.0.0.1:8767',origin).replaceAll('127.0.0.1:8767',new URL(origin).host)
-  .replaceAll('Chat actions require Codex.','Opening chats is not available for Claude yet.')
-  .replaceAll('Codex','Claude').replaceAll('Credit equivalent',()=>'API price (US$)').replaceAll('credit equivalent','API price in US dollars')
-  .replaceAll(' credits&#x27;',()=>' US$&#x27;').replaceAll('https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business',rateSource)
-  .replaceAll('Excludes Skydive time and free safety reviews.','API list prices, not what a subscription charges.').replaceAll('Fresh input','New input')
-  // Say what the reader can rely on, not what Steward still has to do. These land
-  // inside single-quoted page scripts, so they must not contain an apostrophe.
-  .replaceAll('Plan assessment awaiting update','No plan advice yet').replaceAll('The next monitoring check will reassess your plan.','Steward cannot yet judge whether your Claude plan fits your use.').replaceAll('No current plan assessment is available.','Plan advice for Claude has not been built.')
-  .replaceAll('Availability awaiting update','No recent usage reading').replaceAll('A new account check is needed.','Your remaining allowance is unknown until the next reading.')
-  // An unknown word count is a dash; keep those rows after the known ones.
-  .replace(':a[sort]-b[sort])',':(Number.isFinite(a[sort])?a[sort]:-1)-(Number.isFinite(b[sort])?b[sort]:-1))')
-  .replace(belowMasthead,()=>escaped(line)+belowMasthead);
+ let page=html.replaceAll('http://127.0.0.1:8767',origin).replaceAll('127.0.0.1:8767',new URL(origin).host);
+ for(const name of bothNames)page=page.replaceAll(name,name.replace('Codex','\0'));
+ page=page.replaceAll('Codex','Claude').replaceAll('\0','Codex');
+ for(const [from,to] of [...wording,...unknownWords])page=page.replaceAll(from,()=>to);
+ return page.replace(belowMasthead,()=>escaped(line)+belowMasthead);
 }
 
-export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date()}={}){
+export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..',import.meta.url))),root,port=8768,now=()=>new Date(),activityDirectory=process.env.STEWARD_ACTIVITY_DIR||join(base,'state/provider-activity')}={}){
  const host='127.0.0.1',paths=storePaths(base);
  await mkdir(paths.state,{recursive:true});
  const archive=createClaudeArchive(paths.archive,root?{root}:{}),reports=()=>readCloudReports(paths.data),refresh=async()=>withCloudReports(await archive({now:now()}),await reports()),settings=createSettingsStore(join(paths.state,'settings.json'),structuredClone(DEFAULT_SETTINGS));
+ const exchange=createActivityExchange({directory:activityDirectory,provider:'claude',now});
  const metrics=await createProjectMetricsReader(join(paths.state,'project-metrics-cache.json'));
  const evidence=async()=>({...await readAllowance(paths.data),planFit:await readFile(join(paths.state,'plan-fit.json'),'utf8').then(JSON.parse).catch(()=>null)});
  const configuration=async()=>{const record=await settings.read(),i=claudeInventory(await refresh());
@@ -110,9 +114,12 @@ export async function createClaudeServer({base=resolve(fileURLToPath(new URL('..
    if(url.pathname==='/settings'){json(200,await configuration());return;}
    if(url.pathname==='/windows'){json(200,{windows:claudeWindows(await evidence(),now()),cloud:cloudCoverage(await reports())});return;}
    if(url.pathname==='/dashboard'||url.pathname==='/thread-health'){
-    const records=await refresh(),snapshot=claudeDashboard(records,await evidence(),await settings.read(),now()),inventory=claudeInventory(records);
+    const records=await refresh(),known=await evidence(),cloud=await reports(),snapshot=claudeDashboard(records,known,await settings.read(),now()),inventory=claudeInventory(records);
     await metrics(snapshot.conversation,[],inventory);
-    json(200,{...snapshot,claudeTop:{forecast:await evidence().then(e=>runOutForecast(e.observations,e.events,now())),windows:claudeWindows(await evidence(),now()),hours:providerHours(snapshot),cloud:cloudCoverage(await reports())},projectIcons:await readProjectIcons(inventory)});return;
+    snapshot.activityHours=await exchangeClaudeActivity(exchange,snapshot,{cloud:cloud.length>0}).catch(error=>{console.error('Activity exchange failed:',error.message);return {status:'unavailable',provider:'codex'};});
+    // Only a Claude session can read the balance, so this server never claims to.
+    const accountCheck={supported:false,requested:url.searchParams.get('account')==='1',balanceObservedAt:snapshot.refills.state.updated_at};
+    json(200,{...snapshot,accountCheck,claudeTop:{goal:useUpGoal(known.observations,known.events,now()),windows:claudeWindows(known,now()),hours:hoursSummary(snapshot),cloud:cloudCoverage(cloud,snapshot.refills.events.filter(e=>/refill|reset/.test(e.event_type)).map(e=>e.occurred_at))},projectIcons:await readProjectIcons(inventory)});return;
    }
    if(url.pathname==='/refill-tokens'){json(200,claudeTokenReport(await refresh(),await evidence(),url.searchParams.get('since')||undefined,now()));return;}
    res.writeHead(404).end();

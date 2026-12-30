@@ -6,7 +6,8 @@ import {responseCost,modelKey} from './claude-cost.mjs';
 import {claudeUsage,createClaudeArchive,summarizeClaude,projectNames,projectLabels} from './claude-code.mjs';
 import {normalizeUsage,recordObservation,readAllowance,windowHistory,wallCheck,weeklyState,short,weekly} from './claude-allowance.mjs';
 import {claudeDashboard,claudeTokenReport,claudeWindows} from './claude-dashboard.mjs';
-import {createClaudeServer,claudePage} from './claude-server.mjs';
+import {createClaudeServer,claudePage,wording} from './claude-server.mjs';
+import {writeDemo} from './claude-demo.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} is not ${b}`);
 const temp=async fn=>{const dir=await mkdtemp(join(tmpdir(),'steward claude '));try{return await fn(dir);}finally{await rm(dir,{recursive:true,force:true});}};
 const usage=(fresh,read,write,hour,out)=>claudeUsage({input_tokens:fresh,cache_read_input_tokens:read,cache_creation_input_tokens:write,cache_creation:{ephemeral_1h_input_tokens:hour},output_tokens:out});
@@ -91,8 +92,9 @@ test('the server feeds the existing page and keeps its boundaries',()=>temp(asyn
   assert.equal((await get('/dashboard',{})).status,403);assert.equal((await get('/missing')).status,404);
   const decode=x=>x.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
   const html=await (await get('/')).text();assert.match(html,/Keeping Claude in Line/);assert.doesNotMatch(html,/127\.0\.0\.1:8767/);
-  assert.doesNotMatch(html,/Codex/);const plain=decode(html),at=x=>plain.indexOf(x);assert.ok(at('</header>')<at('<div id="claude-top">')&&at('<div id="claude-top">')<at('<details data-steward-section="refills">'));
-  assert.ok(!html.includes('This Mac only'));
+  assert.equal(html.match(/Codex/g).length,2);for(const name of ['value=&quot;codex&quot;&gt;Codex','codex:&#x27;Codex&#x27;'])assert.ok(html.includes(name),name);const plain=decode(html),at=x=>plain.indexOf(x);assert.ok(at('</header>')<at('<div id="claude-top">')&&at('<div id="claude-top">')<at('<details data-steward-section="refills">'));
+  const shared=await readFile(new URL('../reports/refill-pattern.html',import.meta.url),'utf8');for(const [from] of wording)assert.ok(shared.includes(from),from);
+  assert.equal(d.refills.forecast.usedPercent,40);const asked=await (await get('/dashboard?account=1')).json();assert.deepEqual([asked.accountCheck.supported,asked.accountCheck.requested,asked.accountError],[false,true,undefined]);
   for(const text of ['awaiting update','will reassess your plan','check is needed'])assert.ok(!html.includes(text),text);
   assert.ok(html.includes('Number.isFinite(a[sort])'));
   const scripts=[...decode(html).matchAll(/<script(?![^>]*type=)[^>]*>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length>5);
@@ -127,3 +129,15 @@ test('the refill before a first reset keeps its start, and a reported reset need
  assert.equal(s.state.included_usage.cycle_status,'confirmed-user-requested-reset');
  assert.deepEqual(weeklyState([obs('2030-01-02T00:00:00Z',null,[70,w1])],[],now).events,[]);
 });
+
+test('the demo fills every section from invented data',()=>temp(async dir=>{
+ const now=new Date('2030-03-15T18:00:00Z'),{server,origin,settle}=await createClaudeServer({...await writeDemo(dir,now),port:0,now:()=>now});
+ try{
+  const d=await (await fetch(origin+'/dashboard?account=1',{headers:{'sec-fetch-site':'same-origin'}})).json();
+  assert.deepEqual(d.conversation.projects.map(p=>p.name).sort(),['atlas','beacon','comet (cloud)']);assert.equal(d.conversation.projects.find(p=>p.name==='comet (cloud)').myWords,null);
+  assert.ok(d.conversation.projects.find(p=>p.name==='atlas').myWords>0);
+  assert.equal(d.refills.forecast.status,'runs-out');assert.equal(d.refills.state.included_usage.cycle_status,'confirmed-user-requested-reset');assert.equal(d.refills.events[1].interrupted_used_percent,100);
+  assert.ok(d.activityHours.daily);assert.ok(d.threads.some(t=>t.context?.used));assert.equal(d.claudeTop.cloud[0].uncertainRefillDays.length,1);
+  await settle();
+ }finally{server.closeAllConnections();await new Promise(r=>server.close(r));}
+}));

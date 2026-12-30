@@ -14,7 +14,7 @@ test('adds a cloud chat as its own project with unknown words',()=>{
  assert.ok(Math.abs(row.estimate.usd-2*(4+5+8+.2+20))<1e-9);assert.equal(row.estimate.unpricedTokens,0);
  assert.equal(claudeTokenRows(records,{since:'2026-03-02T00:00:00Z'})[0].responses,3);
  const [project]=summarizeClaude(records,{now}).conversation.projects;assert.deepEqual([project.myWords,project.yourWords,project.chatCount,project.activeDays],[null,null,1,2]);
- const view=claudeDashboard(records,{},{revision:0,value:structuredClone(DEFAULT_SETTINGS)},now);assert.equal(view.conversation.projects[0].myWords,'—');assert.equal(Object.values(view.engagement.data).flat().length,2);
+ const view=claudeDashboard(records,{},{revision:0,value:structuredClone(DEFAULT_SETTINGS)},now);assert.equal(view.conversation.projects[0].myWords,null);assert.equal(Object.values(view.engagement.data).flat().length,2);
  assert.deepEqual(claudeInventory(records).roots,[]);
 });
 test('leaves request-size pricing unknown for daily totals',()=>{
@@ -24,12 +24,23 @@ test('a chat copied to this computer is not counted twice',()=>{
  const local=empty();local.sessions.s1={cwd:'/work/my.atlas',title:null,updatedAt:null,createdAt:null,context:null};
  assert.deepEqual(withCloudReports(local,[report()]).sessions,local.sessions);
 });
-test('keeps every report and uses the newest for each chat',async t=>{
+test('a wider report supersedes a narrower one, and an exact copy is not saved twice',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'steward-cloud-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const old=report({usage:[day('2026-03-01')]},{observedAt:'2026-03-02T09:00:00Z'}),latest=report({},{observedAt:'2026-03-02T10:00:00Z',beganAt:'2026-02-20T00:00:00Z'});
  assert.equal(await recordCloudReport(dir,latest),true);assert.equal(await recordCloudReport(dir,old),true);assert.equal(await recordCloudReport(dir,old),false);
- assert.deepEqual(await readCloudReports(dir),[latest]);assert.equal(cloudCoverage([latest])[0].incomplete,true);
+ assert.deepEqual(await readCloudReports(dir),[{...latest,derived_from:[old.id,latest.id]}]);assert.equal(cloudCoverage([latest])[0].incomplete,true);
  assert.equal(cloudCoverage([report({},{beganAt:'2026-03-01T10:00:00Z'})])[0].incomplete,false);
+});
+test('a later partial report cannot erase history unless it is recorded as a replacement',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'steward-cloud-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const partial={first_timestamp:'2026-03-02T08:00:00Z',last_timestamp:'2026-03-02T12:00:00Z',usage:[day('2026-03-02',{responses:9})],human_intervals:['2026-03-02T11:45:00Z'],human_messages:1};
+ await recordCloudReport(dir,report());await recordCloudReport(dir,report(partial));const [r]=await readCloudReports(dir);
+ assert.deepEqual(r.usage.map(u=>[u.date,u.responses]),[['2026-03-01',3],['2026-03-02',9]]);assert.equal(r.human_intervals.length,3);assert.equal(r.first_timestamp,'2026-03-01T10:05:00.000Z');assert.equal(r.human_messages,5);assert.equal(r.derived_from.length,2);
+ await recordCloudReport(dir,report({...partial,last_timestamp:'2026-03-02T13:00:00Z'},{replaces:true}));assert.deepEqual((await readCloudReports(dir))[0].usage.map(u=>u.date),['2026-03-02']);
+});
+test('marks a reported day that a refill divides',()=>{
+ const c=(...at)=>cloudCoverage([report()],at)[0];assert.deepEqual(c('2026-03-01T20:00:00.000Z','2026-02-22T20:00:00.000Z').uncertainRefillDays,['2026-03-01']);assert.deepEqual(c('2026-03-02T00:00:00.000Z').uncertainRefillDays,[]);
+ assert.deepEqual([c().usageGranularity,c().activityGranularity,c().evidenceStatus],['utc-day','15-minutes','reported']);
 });
 test('rejects reports that cannot be trusted whole',()=>{
  for(const bad of [{usage:[day('2026-03-01'),day('2026-03-01')]},{usage:[day('2026-02-01')]},{usage:[day('2026-03-01',{output_tokens:-1})]},{usage:[day('2026-03-01',{responses:null})]},{human_intervals:['2026-03-01T10:07:00Z']},{human_messages:1},{project:'<b>x</b>'},{last_timestamp:'2027-01-01T00:00:00Z'},{first_timestamp:'soon'}])assert.throws(()=>report(bad),undefined,JSON.stringify(bad));
