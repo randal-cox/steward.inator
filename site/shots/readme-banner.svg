@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" role="img" aria-labelledby="title desc">
+  <title id="title">steward.inator</title>
+  <desc id="desc">A gold lantern lights a navy masthead beside a rising chart. Keeping Codex in Line since 2026. See where your AI work goes.</desc>
+  <rect width="1440" height="360" rx="18" fill="#071f4a"/>
+  <path d="M0 336H1440" stroke="#28cce6" stroke-width="3"/>
+  <circle cx="156" cy="170" r="105" fill="#0d2c63"/>
+  <g transform="translate(53 66) scale(4.3)" fill="none" stroke="#f2f7ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12V9a4 4 0 0 1 8 0v3M17 14h14l4 6H13l4-6ZM15 20l-2 20h22l-2-20M11 43h26M17 40v3m14-3v3"/>
+    <path d="M24 24c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="#e5b762" stroke="#e5b762"/>
+    <path d="M7 20H3m42 0h-4M9 12 6 9m33 3 3-3" stroke="#28cce6"/>
+  </g>
+  <text x="305" y="143" fill="#fff" font-family="Georgia, 'Times New Roman', serif" font-size="76">steward.inator</text>
+  <text x="309" y="185" fill="#b9cde8" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23">Keeping Codex in Line since 2026</text>
+  <text x="309" y="260" fill="#fff" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32">See where your AI work goes.</text>
+  <g transform="translate(1000 73)">
+    <path d="M0 20H360M0 90H360M0 160H360M0 230H360" stroke="#365071" stroke-width="1"/>
+    <path d="M0 191L47 174L97 192L146 137L194 148L244 74L298 95L360 30V230H0Z" fill="#28cce6" opacity=".08"/>
+    <path d="M0 191L47 174L97 192L146 137L194 148L244 74L298 95L360 30" fill="none" stroke="#28cce6" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M0 204C80 204 96 174 146 163S248 140 360 81" fill="none" stroke="#e5b762" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="360" cy="30" r="6" fill="#28cce6"/>
+    <circle cx="360" cy="81" r="6" fill="#e5b762"/>
+  </g>
+</svg>
