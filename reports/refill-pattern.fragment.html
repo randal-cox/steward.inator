@@ -1,9 +1,13 @@
 <div id="steward-refill-pattern">
-  <header class="steward-header"><h1 class="steward-brand"><!-- steward-mark --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M20 12V9a4 4 0 0 1 8 0v3M17 14h14l4 6H13l4-6ZM15 20l-2 20h22l-2-20M11 43h26M17 40v3m14-3v3"/>
-  <path d="M24 24c1 4 5 5 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9Z" fill="var(--steward-glow,#dcb45b)" stroke="var(--steward-glow,#dcb45b)"/>
-  <path d="M7 20H3m42 0h-4M9 12 6 9m33 3 3-3" opacity=".55"/>
-</svg><!-- /steward-mark --><span class="steward-brand-copy"><span>steward.inator</span><span class="steward-brand-subtitle">Keeping Codex in Line since 2026</span></span></h1><div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><p>Checks your balance and refreshes charts. Plan advice needs Steward review.</p></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+        <header class="mast steward-header">
+    <a class="skip" href="#main">Skip to content</a>
+    <a class="brand steward-brand" href="#main">
+      <img src="data:image/svg+xml;base64,PHN2ZyBjb2xvcj0iI2YyZjdmZiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNDggNDgiIGFyaWEtaGlkZGVuPSJ0cnVlIiBmb2N1c2FibGU9ImZhbHNlIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgPHBhdGggZD0iTTIwIDEyVjlhNCA0IDAgMCAxIDggMHYzTTE3IDE0aDE0bDQgNkgxM2w0LTZaTTE1IDIwbC0yIDIwaDIybC0yLTIwTTExIDQzaDI2TTE3IDQwdjNtMTQtM3YzIi8+CiAgPHBhdGggZD0iTTI0IDI0YzEgNCA1IDUgNSA5YTUgNSAwIDAgMS0xMCAwYzAtMyAzLTUgNS05WiIgZmlsbD0idmFyKC0tc3Rld2FyZC1nbG93LCNkY2I0NWIpIiBzdHJva2U9InZhcigtLXN0ZXdhcmQtZ2xvdywjZGNiNDViKSIvPgogIDxwYXRoIGQ9Ik03IDIwSDNtNDIgMGgtNE05IDEyIDYgOW0zMyAzIDMtMyIgb3BhY2l0eT0iLjU1Ii8+Cjwvc3ZnPgo=" alt="" width="50" height="50">
+      <span class="steward-brand-copy"><strong>steward.inator</strong><small class="steward-brand-subtitle">Keeping Codex in Line since 2026</small></span>
+    </a>
+
+  <div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><p>Checks your balance and refreshes charts. Plan advice needs Steward review.</p></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+  <main id="main" tabindex="-1">
   <section data-steward-section="refills">
     <div class="steward-page-heading" role="heading" aria-level="2"><span>Refills</span><span class="steward-summary-metrics tabular-nums">Awaiting account data</span></div>
     <div class="steward-disclosure-content">
@@ -153,6 +157,7 @@
     <ul class="thread-health-bars" aria-label="Threads sorted by context occupancy"></ul>
     </div>
   </section>
+  </main>
   <div id="steward-settings-content" hidden>
       <form id="steward-settings-form">
         <fieldset><legend>Projects</legend><div class="steward-settings-grid">
@@ -447,6 +452,17 @@
   .steward-brand {font-size:2rem;}
   .steward-brand svg {width:48px;height:48px;}
 }
+/* Application spacing and controls around the shared Masthead renderer. */
+#steward-refill-pattern .steward-header.mast {background:var(--masthead-navy,#071f4a);color:#cfdef4;padding:10px 14px;border-radius:8px;margin-bottom:12px;--foreground:#eef5ff;--muted-foreground:#b5c9e5;--background:#071f4a;--muted:#17365e;--border:#365071;--blue:#79d9ef;}
+#steward-refill-pattern .steward-header.mast .brand {color:#fff;text-decoration:none;min-height:52px;font-size:inherit;}
+#steward-refill-pattern .steward-header.mast .brand img {width:46px;height:46px;flex:none;}
+#steward-refill-pattern .steward-header.mast .brand strong {font:500 1.65rem/1.1 Georgia,serif;}
+#steward-refill-pattern .steward-header.mast .brand span {height:auto;gap:5px;}
+#steward-refill-pattern .steward-header.mast .brand small {white-space:normal;font:400 12px/1.3 system-ui;color:#b5c9e5;}
+#steward-refill-pattern .steward-header.mast .steward-navigation {border-color:#365071;padding:4px 0 0;}
+#steward-refill-pattern .steward-header.mast .steward-navigation button {color:#b5c9e5;}
+#steward-refill-pattern .steward-header.mast .steward-navigation button[aria-selected=true] {color:white;background:#17365e;box-shadow:inset 0 -2px #28cce6;}
+@media(max-width:760px){#steward-refill-pattern .steward-header.mast .brand{padding:0;}#steward-refill-pattern .steward-header.mast .brand strong{font-size:1.5rem;}#steward-refill-pattern .steward-header.mast{padding:8px;}}
 
 </style>
 <style id="steward-commons-style">
@@ -3497,9 +3513,9 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 .steward-message-dialog .swarm-message-body {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin-bottom:16px;}
 .steward-message-dialog article+article {border-top:1px solid var(--border);padding-top:16px;margin-top:16px;}
 /* Page headings replace the former outer disclosure controls. */
-#steward-refill-pattern > [role=tabpanel] {border:0;margin-top:12px;min-width:0;}
-#steward-refill-pattern > [role=tabpanel] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
-#steward-refill-pattern > [role=tabpanel] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
+#steward-refill-pattern > main > [role=tabpanel] {border:0;margin-top:12px;min-width:0;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {font-size:13px;font-weight:400;}
 #steward-refill-pattern .steward-header {grid-template-columns:minmax(210px,1fr) auto auto;align-items:center;gap:8px 16px;}
 #steward-refill-pattern .steward-brand {font-size:1.8rem;min-height:48px;}
@@ -3539,9 +3555,9 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  #steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:11px;}
  #steward-refill-pattern #open-steward-settings {margin-left:4px;padding-left:10px;}
 }
-#steward-refill-pattern > [role=tabpanel] > .steward-page-heading {justify-content:flex-start;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {justify-content:flex-start;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
-#steward-refill-pattern > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
 /* Keep native selectors stable and give their arrow a consistent inset. */
 #steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {
@@ -3590,8 +3606,8 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  return result;
 };
  const names={refills:'Refills',swarm:'The Swarm',conversation:'Conversations',engagement:'Time engagement',threads:'Thread health'};
- root.querySelector(':scope > [data-steward-section=refills]').after(root.querySelector(':scope > [data-steward-section=swarm]'));
- const panels=[...root.querySelectorAll(':scope > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
+ root.querySelector(':scope > main > [data-steward-section=refills]').after(root.querySelector(':scope > main > [data-steward-section=swarm]'));
+ const panels=[...root.querySelectorAll(':scope > main > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
  const nav=document.createElement('nav');nav.className='steward-navigation';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Dashboard views');
  const alerts=document.createElement('div');alerts.className='steward-global-alerts';alerts.hidden=true;alerts.setAttribute('aria-live','polite');
  let snapshot={},messages=null,selected=root.stewardPreferences?.read('activeView')??'refills';
@@ -3619,3 +3635,77 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 })();
 
 </script>
+
+<style id="steward-family-style">
+/* The masthead and footer alone, with the colors the whole kit uses. A site with its own pages links this one and leaves
+   kit.css out (README.md, "Only the masthead and footer"). A project's own colors set the properties below again, in a
+   stylesheet of its own that comes after this. */
+#steward-refill-pattern {
+  --masthead-navy: #071f4a; --masthead-navy-2: #0d2c63; --masthead-cyan: #28cce6; --masthead-gold: #e5b762;
+  --masthead-bg: #ffffff; --masthead-wash: #eef4fb; --masthead-ink: #14253f; --masthead-muted: #4a5d78; --masthead-line: #c9d6e6; --masthead-link: #0a5bb5; --masthead-card: #ffffff;
+  --masthead-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --masthead-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --masthead-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  #steward-refill-pattern { --masthead-bg: #0a1424; --masthead-wash: #101f37; --masthead-ink: #e6edf7; --masthead-muted: #a9b9d0; --masthead-line: #2b4061; --masthead-link: #8cc4ff; --masthead-card: #12223c; }
+}
+.mast, .mast *, .foot, .foot * { box-sizing: border-box; min-width: 0; }
+.mast, .foot { font: 1rem/1.6 var(--masthead-sans); }
+.mast a, .foot a { text-underline-offset: .15em; }
+.mast :focus-visible, .foot :focus-visible { outline: 3px solid var(--masthead-cyan); outline-offset: 2px; }
+
+/* Masthead */
+.mast { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 0 2rem; padding: 0 1.75rem; background: var(--masthead-navy); color: #cfdef4; }
+.skip { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: #fff; color: var(--masthead-navy); z-index: 6; }
+.skip:focus { top: .5rem; }
+.brand { display: flex; align-items: center; gap: .7rem; min-height: 78px; color: #fff; text-decoration: none; }
+.brand img { flex: none; width: 50px; height: 50px; }
+.brand span { display: flex; flex-direction: column; justify-content: space-between; height: 46px; }
+.brand strong { font: 500 1.5rem/1.05 var(--masthead-serif); }
+.brand small { font: 600 .92rem/1.1 var(--masthead-sans); color: #a5c2e4; white-space: nowrap; }
+.mast nav { display: flex; align-items: stretch; }
+.mast nav > a, .menu > summary { display: flex; align-items: center; gap: .4rem; min-height: 48px; padding: 0 1rem; color: inherit; font-weight: 700; text-decoration: none; border-bottom: 3px solid transparent; cursor: pointer; list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.12rem) rotate(45deg); opacity: .75; }
+.mast nav > a:hover, .menu > summary:hover, .menu[open] > summary, .mast nav > a[aria-current], .menu.here > summary { color: #fff; border-bottom-color: var(--masthead-cyan); }
+.menu { position: relative; display: flex; align-items: stretch; }
+.menu > ul { position: absolute; top: calc(100% - 4px); right: 0; width: max-content; min-width: 15rem; max-width: min(21rem, calc(100vw - 2rem)); margin: 0; padding: .3rem; list-style: none; background: var(--masthead-card); color: var(--masthead-ink); border: 1px solid var(--masthead-line); border-radius: 8px; box-shadow: 0 12px 30px #00102e55; }
+.menu li a { display: block; padding: .5rem .75rem; border-radius: 5px; color: inherit; text-decoration: none; line-height: 1.35; }
+.menu li a:hover, .menu li a:focus-visible { background: var(--masthead-wash); }
+.menu li a[aria-current] { box-shadow: inset 3px 0 var(--masthead-cyan); }
+.menu li strong, .menu li small { display: block; }
+.menu li small { color: var(--masthead-muted); font-size: .85rem; }
+/* How to cite, at the end as docs.inator's medal is, with a mark of its own (site/cite-mark.svg). */
+.mast nav > .cite-link { margin-left: .75rem; padding-left: 1.25rem; gap: .6rem; box-shadow: inset 1px 0 #ffffff33; }
+.cite-link img { flex: none; width: 36px; height: 36px; }
+
+/* Footer */
+.foot { padding: 1.25rem 1.75rem; background: var(--masthead-navy); color: #b9cde8; font-size: .95rem; }
+.foot p { margin: .35rem 0; }
+.foot a { color: #fff; }
+.foot nav { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; }
+.foot nav a { padding: .35rem 0; font-weight: 700; text-decoration: none; }
+.foot nav a:hover { text-decoration: underline; }
+
+@media (max-width: 52rem) {
+  .mast { padding: 0; }
+  .brand { padding: 0 1.25rem; }
+  .mast nav { flex: 1 0 100%; justify-content: flex-start; gap: .5rem; padding: 0 .4rem; border-top: 1px solid #ffffff20; }
+  .mast nav > a, .menu > summary { padding: 0 .6rem; }
+  .mast nav > a, .menu > summary { white-space: nowrap; }
+  /* How to cite goes up beside the name, its words under its mark. */
+  .mast nav > .cite-link { position: absolute; top: 0; right: 0; flex-direction: column; justify-content: center; gap: .15rem; height: 78px; margin: 0; padding: 0 1rem; font-size: .8rem; }
+  .cite-link img { width: 34px; height: 34px; }
+  /* A menu opens across the page, under the whole row. */
+  .menu { position: static; }
+  .menu > ul { left: 1rem; right: 1rem; width: auto; max-width: none; top: 100%; }
+}
+@media (max-width: 22rem) {
+  .brand { padding: 0 .75rem; gap: .5rem; }
+  .brand small { font-size: .74rem; }
+  .mast nav > .cite-link { padding: 0 .5rem; font-size: .72rem; }
+}
+@media print { .mast nav, .foot, .skip { display: none; } }
+
+</style>

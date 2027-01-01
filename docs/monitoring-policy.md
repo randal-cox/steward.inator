@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Monitoring policy template
 
 Customize provider semantics and thresholds before activating account collection.

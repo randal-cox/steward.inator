@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # steward.inator — product requirements and implementation lessons
 
 Status: initial public reference release. The Codex workstation implementation supplied the working reference; installation on arbitrary machines and a complete Claude provider integration remain separate milestones.

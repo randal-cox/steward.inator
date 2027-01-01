@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # The Swarm
 
 **Unreleased prototype.** Version 0.3.0 was withdrawn; transport adoption and

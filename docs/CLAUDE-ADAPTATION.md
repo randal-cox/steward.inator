@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Adapting Steward to Claude
 
 Verified against the official references below on 2026-12-23. These recommendations concern Claude Code first. A Claude web-only workspace needs a different collection path; do not promise it access to local files or CLI telemetry.

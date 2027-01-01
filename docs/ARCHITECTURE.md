@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Architecture and code map
 
 ## Flow

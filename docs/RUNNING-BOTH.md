@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Running Codex and Claude together
 
 The estimated-hours chart offers **Codex**, **Claude**, **Both**, and **Combined** when both

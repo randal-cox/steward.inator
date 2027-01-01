@@ -1,0 +1,4 @@
+title: steward.inator
+description: Capacity, attention and coordination across AI projects.
+exclude: [bin, adapters, prompts, vendor, node_modules, package.json, package-lock.json, output, state, data, reports]
+plugins: [jekyll-relative-links]

@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # An introduction for Claude
 
 This repository grew out of a practical collaboration: use evidence to understand where AI capacity and human attention are going, then make better choices about the next piece of work.

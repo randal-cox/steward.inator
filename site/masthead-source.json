@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/randal-cox/masthead.inator",
+  "version": "0.0.2",
+  "source_commit": "cd3c602f3eb9cb8c15f2a401f1d998983e3ad217",
+  "files": {
+    "README.md": "c41dd2a5215fa3d7534b6da16d53654cfed9102cf94da26fe6aa93325376a02a",
+    "build.mjs": "8041f9a1f0459047df2f1dc85e8934c2cdab452936507ab6a7b8cc536ad6a499",
+    "cite-mark.svg": "15a382a9734230c4dab9ce994090eff6c592463d3b881d6f1c5169ba42f2f639",
+    "doc-page.mjs": "706a7de78038ec3ae518d83e81e13b24ed9ceeb78b3310f9d343567ce22cdde0",
+    "kit.css": "69527dd994c4f3229932bc0c726d1f4b33d2bda9d747f9f55a91a0e7e9fea685",
+    "kit.js": "540749c0ccbf6fadff0fbf867600f2b43027b508d1e8e1005401bb65910487e3",
+    "masthead.css": "bf4e28b1b80cbb78dcc9389adfb5665b3e510e2739bde268604bdcf356c2896b",
+    "pages.mjs": "c3e71de11cc5a7d42090da2d10c85454aaca7baefd4f15af3609a13808e0799a"
+  }
+}

@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Evidence contract
 
 Local runtime paths are ignored by Git. Examples below are synthetic shapes, not a user's records.

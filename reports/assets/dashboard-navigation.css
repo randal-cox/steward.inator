@@ -18,9 +18,9 @@
 .steward-message-dialog .swarm-message-body {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin-bottom:16px;}
 .steward-message-dialog article+article {border-top:1px solid var(--border);padding-top:16px;margin-top:16px;}
 /* Page headings replace the former outer disclosure controls. */
-#steward-refill-pattern > [role=tabpanel] {border:0;margin-top:12px;min-width:0;}
-#steward-refill-pattern > [role=tabpanel] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
-#steward-refill-pattern > [role=tabpanel] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
+#steward-refill-pattern > main > [role=tabpanel] {border:0;margin-top:12px;min-width:0;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {font-size:13px;font-weight:400;}
 #steward-refill-pattern .steward-header {grid-template-columns:minmax(210px,1fr) auto auto;align-items:center;gap:8px 16px;}
 #steward-refill-pattern .steward-brand {font-size:1.8rem;min-height:48px;}
@@ -60,9 +60,9 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  #steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:11px;}
  #steward-refill-pattern #open-steward-settings {margin-left:4px;padding-left:10px;}
 }
-#steward-refill-pattern > [role=tabpanel] > .steward-page-heading {justify-content:flex-start;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {justify-content:flex-start;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
-#steward-refill-pattern > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
+#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
 /* Keep native selectors stable and give their arrow a consistent inset. */
 #steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {

@@ -2,8 +2,8 @@
  const root=document.getElementById('steward-refill-pattern'),header=root.querySelector('.steward-header');
  const refillAvailability=REFILL_AVAILABILITY_FUNCTION,alertsFor=DASHBOARD_ALERTS_FUNCTION;
  const names={refills:'Refills',swarm:'The Swarm',conversation:'Conversations',engagement:'Time engagement',threads:'Thread health'};
- root.querySelector(':scope > [data-steward-section=refills]').after(root.querySelector(':scope > [data-steward-section=swarm]'));
- const panels=[...root.querySelectorAll(':scope > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
+ root.querySelector(':scope > main > [data-steward-section=refills]').after(root.querySelector(':scope > main > [data-steward-section=swarm]'));
+ const panels=[...root.querySelectorAll(':scope > main > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
  const nav=document.createElement('nav');nav.className='steward-navigation';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Dashboard views');
  const alerts=document.createElement('div');alerts.className='steward-global-alerts';alerts.hidden=true;alerts.setAttribute('aria-live','polite');
  let snapshot={},messages=null,selected=root.stewardPreferences?.read('activeView')??'refills';

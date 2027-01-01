@@ -1,0 +1,5 @@
+:root{--gold:#e5b762;}
+.brand small{white-space:normal;max-width:19rem;font-size:.8rem;}
+.hero .go{display:flex;flex-wrap:wrap;gap:.6rem;}
+.doc pre{overflow-x:auto;max-width:100%;}
+.doc table{display:block;overflow-x:auto;}

@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Written by site/kit/build.mjs from site/. Change it there. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title | strip_html | escape }} · {% endif %}steward.inator</title>
+  <meta name="description" content="{{ site.description | escape }}">
+  <link rel="icon" href="{{ '/' | relative_url }}site/icon.svg">
+  <link rel="stylesheet" href="{{ '/' | relative_url }}site/kit/masthead.css">
+  <link rel="stylesheet" href="{{ '/' | relative_url }}site/kit/kit.css">
+  <link rel="stylesheet" href="{{ '/' | relative_url }}site/steward.css">
+  <script src="{{ '/' | relative_url }}site/kit/kit.js" defer></script>
+</head>
+<body class="docs">
+  <header class="mast">
+    <a class="skip" href="#main">Skip to content</a>
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <img src="{{ '/' | relative_url }}site/mark.svg" alt="" width="50" height="50">
+      <span><strong>steward.inator</strong><small>Keeping Codex in Line since 2026</small></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="{{ '/' | relative_url }}docs/GETTING-STARTED.html">Get started</a>
+      <details class="menu">
+        <summary>Docs</summary>
+        <ul>
+          <li><a href="{{ '/' | relative_url }}docs/RUNNING-BOTH.html"><strong>Codex and Claude</strong><small>Run both providers together</small></a></li>
+          <li><a href="{{ '/' | relative_url }}docs/THE-SWARM.html"><strong>The Swarm</strong><small>Project and thread messages</small></a></li>
+          <li><a href="{{ '/' | relative_url }}docs/ARCHITECTURE.html"><strong>Architecture</strong><small>How Steward works</small></a></li>
+          <li><a href="{{ '/' | relative_url }}docs/PRD.html"><strong>Design and lessons</strong><small>The product and its decisions</small></a></li>
+        </ul>
+      </details>
+      <a class="cite-link" href="{{ '/' | relative_url }}site/cite.html"><img src="{{ '/' | relative_url }}site/kit/cite-mark.svg" alt="" width="36" height="36"><span>How to cite</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <article class="wrap doc">
+{{ content }}
+    </article>
+  </main>
+  <footer class="foot">
+    <nav aria-label="About steward.inator"><a href="https://github.com/randal-cox/steward.inator">GitHub</a> <a href="{{ '/' | relative_url }}site/built-with.html">Built with</a> <a href="{{ '/' | relative_url }}site/license.html">License</a></nav>
+  </footer>
+</body>
+</html>

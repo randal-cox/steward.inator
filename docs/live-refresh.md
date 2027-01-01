@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Live account refresh
 
 The Refresh button checks the signed-in Codex balance once, saves the observation,

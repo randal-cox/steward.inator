@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Project and thread mailbox
 
 This is a shared local mailbox for project and thread conversations, including

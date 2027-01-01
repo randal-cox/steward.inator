@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Saved plan-fit judgment
 
 After each successful scheduled observation, Steward reassesses plan fit and

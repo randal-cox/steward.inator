@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Release milestones
 
 ## 0.1.0 — Sharing
