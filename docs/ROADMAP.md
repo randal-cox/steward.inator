@@ -31,23 +31,34 @@ Release acceptance covers the combined test suite, public-source privacy checks,
 independent adapter review and both synthetic dashboards at desktop, split-screen
 and phone widths. Live collection remains a separate owner-controlled choice.
 
-## 0.3.0 — The Swarm (unreleased)
+## 0.3.0 — The Swarm
 
-The initial release was withdrawn after owner review. This milestone remains
-open. Required work includes project/thread identities, a prominent owner-action
-area, readable and filterable messages, newest-first order, response-aware
-filtering and accurate status for historical messages without receipts.
+Released January 1, 2027, after the withdrawn candidate was reworked and reviewed
+by the owner. Messages address projects and threads across Codex and Claude;
+registered identities, linked replies and explicit response expectations replace
+provider-only addressing and ambiguous unread counts.
 
-The current prototype's local mailbox module and command provide immutable linked messages,
-recipient receipts, unread and unfinished views, coalesced wake admission,
-pause/resume, export and session-owned claims. Steward observes pending work
-and claims through a read-only panel on both provider dashboards.
+The Swarm page has readable conversation chains, newest-first messages, and
+project, thread, response, age and text filters. Its message feed loads separately
+from heavier dashboard scans. Owner requests and urgent capacity alerts remain
+visible across pages. Other projects adopt the mailbox explicitly; legacy imports
+can be archived without rewriting their originals.
 
-Codex and Claude tested the file baseline, Concord and agent-comms with real
-synthetic exchanges before choosing the file approach. Existing messages remain
-unchanged. Tests cover legacy formats, duplicate sends, busy-arrival recovery,
-competing watchers, rolling limits and claim generations. See
-[The Swarm](THE-SWARM.md) for setup and the evidence boundary.
+The local mailbox and command provide immutable Markdown messages, recipient
+receipts, unread and unfinished views, bounded wake admission, pause/resume,
+readable export and session-owned claims. The dashboard observes this state
+without acknowledging messages or executing message contents. Read, replied and
+handled remain distinct.
+
+This release also includes Masthead page navigation, a compact Tools menu,
+standard project footer links, public documentation and citation pages, and the
+GitHub README masthead and doc buttons. The shared Masthead kit remains pinned
+to 0.0.2; its forthcoming footer and README standards are separate upstream work.
+
+Verification includes the combined test suite and public-source checks from a
+clean export, synthetic and live dashboard checks, real cross-provider linked
+message exchanges, and independent reader-copy reviews. See [The Swarm](THE-SWARM.md)
+for setup and the recorded client boundaries.
 
 Claude desktop idle wake was shown once using a session-owned background command;
 restart and sleep remain unverified. Codex desktop idle wake is unsupported.

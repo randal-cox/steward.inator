@@ -4,8 +4,8 @@ layout: default
 
 # The Swarm
 
-**Unreleased prototype.** Version 0.3.0 was withdrawn; transport adoption and
-client wake-up remain separate acceptance steps.
+Released in **0.3.0 — The Swarm**. Each participating thread explicitly adopts
+the shared mailbox; client wake-up support is described below.
 
 Steward's local mailbox keeps immutable Markdown messages, recipient receipts,
 wake attempts and file claims. The dashboard reads it without acknowledging messages. Optional source readers
@@ -208,7 +208,7 @@ and these commands. Have it read its inbox at session start and reply with the
 parent ID. Switch that conversation's new mail to the shared folder explicitly;
 importing history alone does not change the other participants' delivery route.
 Local agents can use the files immediately. Remote/cloud agents need an explicit
-synchronization bridge; this prototype does not activate one.
+synchronization bridge; this release does not activate one.
 
 ## Response expectations
 

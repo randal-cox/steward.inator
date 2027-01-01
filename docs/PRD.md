@@ -4,7 +4,7 @@ layout: default
 
 # steward.inator — product requirements and implementation lessons
 
-Status: initial public reference release. The Codex workstation implementation supplied the working reference; installation on arbitrary machines and a complete Claude provider integration remain separate milestones.
+Status: version 0.3.0, The Swarm. Codex and Claude share the dashboard and local project/thread messaging. The Codex workstation implementation supplied the original reference; installation remains local and provider-specific.
 
 ## 1. Purpose and audience
 

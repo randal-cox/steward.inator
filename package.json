@@ -1,6 +1,6 @@
 {
   "name": "steward.inator",
-  "version": "0.3.0-dev",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Local evidence, usage economics, project activity and deliberate AI work",

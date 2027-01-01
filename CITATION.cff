@@ -6,8 +6,8 @@ authors:
   - family-names: Cox
     given-names: Randal
     orcid: "https://orcid.org/0009-0002-3427-7190"
-version: 0.2.0
-date-released: "2026-12-30"
+version: 0.3.0
+date-released: "2027-01-01"
 repository-code: "https://github.com/randal-cox/steward.inator"
 url: "https://randal-cox.github.io/steward.inator/"
 license: MIT
