@@ -9,11 +9,12 @@
     if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
     root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
     const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
-    const panels=[...root.querySelectorAll('[role=tabpanel]')].map(el=>({el,hidden:el.hidden}));
+    const panels=[...root.querySelectorAll(':scope > main > [data-steward-section]')].map(el=>({el,hidden:el.hidden}));
     const originalWidth=root.style.width,originalMaxWidth=root.style.maxWidth;
     try {
       await root.prepareRefillTokens?.();
-      for(const {el} of details)el.open=true;
+      for(const {el} of details)if(!el.closest('.steward-header'))el.open=true;
+      root.querySelector('#steward-tools-menu').open=false;
       for(const {el} of panels)el.hidden=false;
       // Capture full tables even when the report is opened on a phone.
       root.style.width=Math.max(960,Math.ceil(root.getBoundingClientRect().width))+'px';

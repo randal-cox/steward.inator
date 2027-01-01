@@ -122,7 +122,7 @@
   footer.remove();content.remove();
   const toggle = root.commons.createToolButton({label:"Settings",icon:root.commons.createInatorIcon("parameters"),onClick:()=>{
     if(record){fill(record.value);transaction?.begin();}
-    announceDialog(true);surface.open(toggle);if(!transaction) load();
+    announceDialog(true);surface.open(root.querySelector('#steward-tools-menu > summary')||toggle);if(!transaction) load();
   }});
   toggle.id="open-steward-settings";
   root.querySelector("#open-steward-settings").replaceWith(toggle);

@@ -1,4 +1,4 @@
-import {dashboardMasthead,dashboardMastheadStyles} from './masthead.mjs';
+import {dashboardMasthead,dashboardMastheadStyles,dashboardFooter} from './masthead.mjs';
 import {dashboardAlerts} from './dashboard-alerts.mjs';
 import {refillAvailability} from './refill-availability.mjs';
 import { readFile, writeFile } from "node:fs/promises";
@@ -30,11 +30,16 @@ const runtime = `(() => {\n${icons}\n${actions}\n${merge}\n${transactions}\n${di
   + 'document.getElementById("steward-refill-pattern").commons = Object.freeze({ createSemanticAction, createToolButton, createInatorIcon, setToolButtonState, createSettingsTransaction, createDialogSurface });\n})();';
 let fragment = await readFile(resolve(base, "reports/refill-pattern.fragment.html"), "utf8");
 const headerStart=fragment.indexOf('<header class="'),headerEnd=fragment.indexOf('</header>',headerStart)+9;
-const header=fragment.slice(headerStart,headerEnd),controls=header.slice(header.indexOf('<div class="steward-horizon"'));
-fragment=fragment.slice(0,headerStart)+dashboardMasthead(await readFile(resolve(base,'reports/assets/steward.svg'),'utf8'),controls.replace(/<\/header>$/,''))+fragment.slice(headerEnd);
+fragment=fragment.slice(0,headerStart)+dashboardMasthead(await readFile(resolve(base,'reports/assets/steward.svg'),'utf8'))+fragment.slice(headerEnd);
+const appFooter=dashboardFooter();
+if(fragment.includes('id="steward-footer"'))fragment=fragment.replace(/<footer\b[^>]*id="steward-footer"[\s\S]*?<\/footer>/,()=>appFooter);
+else fragment=fragment.replace('</main>',()=>'</main>\n'+appFooter);
 if(!fragment.includes('id="steward-family-style"'))fragment+='\n<style id="steward-family-style"></style>\n';
 const awaitFamilyStyle=await readFile(resolve(base,'site/kit/masthead.css'),'utf8');
 fragment=fragment.replace(/<style id="steward-family-style">[\s\S]*?<\/style>/,()=>'<style id="steward-family-style">\n'+dashboardMastheadStyles(awaitFamilyStyle)+'\n</style>');
+if(!fragment.includes('id="steward-family-runtime"'))fragment+='\n<script id="steward-family-runtime"></script>\n';
+const familyRuntime=await readFile(resolve(base,'site/kit/kit.js'),'utf8');
+fragment=fragment.replace(/<script id="steward-family-runtime">[\s\S]*?<\/script>/,()=>'<script id="steward-family-runtime">\n(()=>{\n'+familyRuntime+'\n})();\n</script>');
 
 fragment = fragment.replace(/<style id="steward-commons-style">[\s\S]*?<\/style>/, `<style id="steward-commons-style">\n${await styles("action-bar.css")}\n${await styles("dialog.css")}\n</style>`)
   .replace(/<script id="steward-commons-runtime">[\s\S]*?<\/script>/, `<script id="steward-commons-runtime">\n${runtime}\n</script>`);

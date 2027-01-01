@@ -1,12 +1,30 @@
 <div id="steward-refill-pattern">
-        <header class="mast steward-header">
+            <header class="mast steward-header">
     <a class="skip" href="#main">Skip to content</a>
     <a class="brand steward-brand" href="#main">
       <img src="data:image/svg+xml;base64,PHN2ZyBjb2xvcj0iI2YyZjdmZiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNDggNDgiIGFyaWEtaGlkZGVuPSJ0cnVlIiBmb2N1c2FibGU9ImZhbHNlIiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgPHBhdGggZD0iTTIwIDEyVjlhNCA0IDAgMCAxIDggMHYzTTE3IDE0aDE0bDQgNkgxM2w0LTZaTTE1IDIwbC0yIDIwaDIybC0yLTIwTTExIDQzaDI2TTE3IDQwdjNtMTQtM3YzIi8+CiAgPHBhdGggZD0iTTI0IDI0YzEgNCA1IDUgNSA5YTUgNSAwIDAgMS0xMCAwYzAtMyAzLTUgNS05WiIgZmlsbD0idmFyKC0tc3Rld2FyZC1nbG93LCNkY2I0NWIpIiBzdHJva2U9InZhcigtLXN0ZXdhcmQtZ2xvdywjZGNiNDViKSIvPgogIDxwYXRoIGQ9Ik03IDIwSDNtNDIgMGgtNE05IDEyIDYgOW0zMyAzIDMtMyIgb3BhY2l0eT0iLjU1Ii8+Cjwvc3ZnPgo=" alt="" width="50" height="50">
       <span class="steward-brand-copy"><strong>steward.inator</strong><small class="steward-brand-subtitle">Keeping Codex in Line since 2026</small></span>
     </a>
-
-  <div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span class="text-small text-muted">Time range ▾</span><strong id="time-range-value">30 days</strong></button><div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div></div><div class="steward-tools"><button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button><button id="open-steward-settings" type="button" class="btn">Settings</button><div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" class="text-small text-muted" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><p>Checks your balance and refreshes charts. Plan advice needs Steward review.</p></div></div></div></header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
+    <nav aria-label="Dashboard views">
+      <a href="#steward-view-refills">Refills</a>
+      <a href="#steward-view-swarm">The Swarm</a>
+      <a href="#steward-view-conversation">Conversations</a>
+      <a href="#steward-view-engagement">Time engagement</a>
+      <a href="#steward-view-threads">Thread health</a>
+    <details class="menu steward-tools-menu" id="steward-tools-menu">
+ <summary>Tools</summary>
+ <div class="steward-tools-panel">
+  <div class="steward-horizon"><button id="time-range-toggle" type="button" aria-expanded="false" aria-controls="time-range-options"><span>Time range</span><strong id="time-range-value">30 days</strong></button>
+   <div id="time-range-options" class="range-popover" hidden><div class="range-presets"><button class="btn delta-range" type="button" data-days="14" aria-pressed="false">14 days</button><button class="btn delta-range" type="button" data-days="30" aria-pressed="true">30 days</button><button class="btn delta-range" type="button" data-days="months3" aria-pressed="false">3 months</button></div><form id="custom-range-form"><label for="custom-range-days">Days</label><input id="custom-range-days" class="form-control" type="number" min="1" max="3650" step="1" value="30" required><button id="apply-custom-range" class="btn" type="button">Apply</button></form></div>
+  </div>
+  <div class="steward-tools">
+   <button id="export-dashboard-pdf" type="button" class="btn">Export PDF</button>
+   <div class="steward-refresh"><button id="refresh-dashboard" type="button" class="btn">Refresh</button><span id="dashboard-refresh-status" role="status"></span><div id="dashboard-refresh-help" class="refresh-help" role="tooltip"><p>Checks your balance and refreshes charts.</p></div></div>
+   <button id="open-steward-settings" type="button" class="btn">Settings</button>
+  </div>
+ </div>
+</details></nav>
+  </header><div id="pdf-export-status" class="text-small text-muted" role="status"></div>
   <main id="main" tabindex="-1">
   <section data-steward-section="refills">
     <div class="steward-page-heading" role="heading" aria-level="2"><span>Refills</span><span class="steward-summary-metrics tabular-nums">Awaiting account data</span></div>
@@ -158,6 +176,9 @@
     </div>
   </section>
   </main>
+    <footer class="foot steward-footer" id="steward-footer">
+    <nav aria-label="About steward.inator"><a href="https://randal-cox.github.io/steward.inator/docs/ROADMAP.html">Milestones</a> <a href="https://github.com/randal-cox/steward.inator/releases">What’s new</a> <a href="https://randal-cox.github.io/steward.inator/site/built-with.html">Built with</a> <a href="https://randal-cox.github.io/steward.inator/site/license.html">License</a> <a href="https://github.com/randal-cox/steward.inator">GitHub</a> <a href="https://github.com/randal-cox/steward.inator/issues">Report a problem</a> <a href="https://randal-cox.github.io/steward.inator/site/cite.html">How to cite</a></nav>
+  </footer>
   <div id="steward-settings-content" hidden>
       <form id="steward-settings-form">
         <fieldset><legend>Projects</legend><div class="steward-settings-grid">
@@ -442,27 +463,84 @@
 
 </style>
 <style id="steward-masthead-style">
-.steward-brand {display:flex;align-items:center;gap:.6rem;min-height:72px;font-size:2.5rem;line-height:1;margin:0;}
-.steward-brand svg {width:64px;height:64px;flex:none;}
-.steward-brand-copy {display:grid;gap:.4rem;}
-.steward-brand-subtitle {font-size:12px;line-height:1.2;font-weight:400;color:var(--muted-foreground);}
-.steward-brand {min-width:0;}
-.steward-brand-copy {min-width:0;}
-@media(max-width:650px) {
-  .steward-brand {font-size:2rem;}
-  .steward-brand svg {width:48px;height:48px;}
+/* App controls extend the unchanged Masthead kit. */
+#steward-refill-pattern .steward-header.mast {
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 18px;
+ padding:8px 14px;background:#071f4a;color:#cfdef4;border-radius:8px;margin-bottom:12px;
+ --foreground:#eef5ff;--muted-foreground:#b5c9e5;--background:#071f4a;--muted:#17365e;--border:#365071;--blue:#79d9ef;
 }
-/* Application spacing and controls around the shared Masthead renderer. */
-#steward-refill-pattern .steward-header.mast {background:var(--masthead-navy,#071f4a);color:#cfdef4;padding:10px 14px;border-radius:8px;margin-bottom:12px;--foreground:#eef5ff;--muted-foreground:#b5c9e5;--background:#071f4a;--muted:#17365e;--border:#365071;--blue:#79d9ef;}
-#steward-refill-pattern .steward-header.mast .brand {color:#fff;text-decoration:none;min-height:52px;font-size:inherit;}
-#steward-refill-pattern .steward-header.mast .brand img {width:46px;height:46px;flex:none;}
-#steward-refill-pattern .steward-header.mast .brand strong {font:500 1.65rem/1.1 Georgia,serif;}
-#steward-refill-pattern .steward-header.mast .brand span {height:auto;gap:5px;}
+#steward-refill-pattern .steward-header.mast .brand {
+ min-width:0;min-height:58px;padding:0;color:#fff;text-decoration:none;gap:10px;justify-self:auto;
+}
+#steward-refill-pattern .steward-header.mast .brand img {width:44px;height:44px;flex:none;}
+#steward-refill-pattern .steward-header.mast .brand strong {font:500 1.6rem/1.1 Georgia,serif;}
+#steward-refill-pattern .steward-header.mast .brand span {height:auto;gap:5px;min-width:0;}
 #steward-refill-pattern .steward-header.mast .brand small {white-space:normal;font:400 12px/1.3 system-ui;color:#b5c9e5;}
-#steward-refill-pattern .steward-header.mast .steward-navigation {border-color:#365071;padding:4px 0 0;}
-#steward-refill-pattern .steward-header.mast .steward-navigation button {color:#b5c9e5;}
-#steward-refill-pattern .steward-header.mast .steward-navigation button[aria-selected=true] {color:white;background:#17365e;box-shadow:inset 0 -2px #28cce6;}
-@media(max-width:760px){#steward-refill-pattern .steward-header.mast .brand{padding:0;}#steward-refill-pattern .steward-header.mast .brand strong{font-size:1.5rem;}#steward-refill-pattern .steward-header.mast{padding:8px;}}
+#steward-refill-pattern .steward-header.mast nav {
+ display:flex;flex-wrap:wrap;align-items:stretch;gap:0;min-width:0;max-width:100%;overflow:visible;padding:0;border:0;
+}
+#steward-refill-pattern .steward-header.mast nav > a,
+#steward-refill-pattern .steward-tools-menu.menu > summary {
+ font-size:14px;font-weight:600;white-space:nowrap;padding:0 10px;min-height:48px;
+}
+#steward-refill-pattern .steward-header.mast nav > a[aria-current] {color:#fff;}
+#steward-refill-pattern .steward-tools-menu.menu {position:relative;display:block;margin-left:8px;}
+#steward-refill-pattern .steward-tools-menu.menu > summary {border-left:1px solid #ffffff33;gap:8px;}
+#steward-refill-pattern .steward-tools-panel {
+ position:absolute;right:0;top:100%;z-index:35;box-sizing:border-box;width:300px;max-width:calc(100vw - 48px);
+ max-height:calc(100dvh - 180px);overflow-y:auto;padding:6px;border:1px solid #365071;border-radius:8px;
+ background:#0d2c63;color:#eef5ff;box-shadow:0 12px 30px #00102e55;
+ --background:#0d2c63;--foreground:#eef5ff;--muted:#17365e;--border:#365071;
+}
+#steward-refill-pattern .steward-header.mast .steward-horizon {display:block;position:static;min-width:0;}
+#steward-refill-pattern .steward-header.mast #time-range-toggle {
+ display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:9px 10px;
+ text-align:left;border-radius:5px;color:inherit;font-size:14px;
+}
+#steward-refill-pattern .steward-header.mast #time-range-toggle > span {font-size:14px;}
+#steward-refill-pattern .steward-header.mast #time-range-toggle strong {font-size:13px;font-weight:400;color:#b5c9e5;}
+#steward-refill-pattern .steward-header.mast .range-popover {
+ position:static;transform:none;width:100%;max-width:none;padding:10px;border:0;border-bottom:1px solid #365071;
+ border-radius:0;box-shadow:none;background:transparent;
+}
+#steward-refill-pattern .steward-header.mast .range-presets {gap:6px;}
+#steward-refill-pattern .steward-header.mast .range-presets .btn {font-size:12px;flex:1;padding:6px;}
+#steward-refill-pattern .steward-header.mast #custom-range-form {justify-content:space-between;}
+#steward-refill-pattern .steward-header.mast #custom-range-days {width:76px;}
+#steward-refill-pattern .steward-header.mast .steward-tools {display:grid;justify-self:stretch;gap:0;}
+#steward-refill-pattern .steward-header.mast .steward-tools .inator-tool-button {
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-width:0;min-height:44px;
+ padding:9px 10px;border:0;border-radius:5px;color:inherit;background:transparent;margin:0;text-align:left;
+}
+#steward-refill-pattern .steward-header.mast .inator-tool-button__label {font-size:14px;line-height:1.4;}
+#steward-refill-pattern .steward-header.mast .inator-tool-button__icon svg {width:18px;height:18px;}
+#steward-refill-pattern .steward-header.mast .steward-tools .inator-tool-button:hover,
+#steward-refill-pattern .steward-header.mast #time-range-toggle:hover {background:#17365e;}
+#steward-refill-pattern .steward-header.mast .steward-refresh {display:grid;position:relative;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px;}
+#steward-refill-pattern .steward-header.mast #dashboard-refresh-status {
+ position:static;max-width:110px;padding:2px 5px;margin-right:8px;white-space:normal;font-size:11px;line-height:1.3;color:#b5c9e5;
+}
+#steward-refill-pattern .steward-header.mast #dashboard-refresh-status[data-freshness=old] {color:#ffd3d5;}
+#steward-refill-pattern .steward-header.mast #dashboard-refresh-status[data-freshness=warning] {color:#ffe0a3;}
+#steward-refill-pattern .steward-header.mast .refresh-help {display:none!important;}
+#steward-refill-pattern .steward-header.mast .steward-global-alerts {flex-basis:100%;padding-top:6px;}
+#steward-refill-pattern .steward-footer.foot {margin-top:28px;padding:12px 16px;border-radius:8px;font-size:13px;}
+#steward-refill-pattern .steward-footer.foot nav {gap:2px 20px;}
+#steward-refill-pattern .steward-footer.foot a {display:flex;align-items:center;min-height:44px;padding:4px 0;}
+@media(max-width:1150px) {
+ #steward-refill-pattern .steward-header.mast nav {flex:1 0 100%;border-top:1px solid #ffffff20;}
+ #steward-refill-pattern .steward-tools-menu.menu {margin-left:auto;}
+}
+@media(max-width:650px) {
+ #steward-refill-pattern .steward-header.mast {padding:6px 8px;}
+ #steward-refill-pattern .steward-header.mast .brand {min-height:56px;}
+ #steward-refill-pattern .steward-header.mast .brand strong {font-size:1.5rem;}
+ #steward-refill-pattern .steward-header.mast .brand img {width:38px;height:38px;}
+ #steward-refill-pattern .steward-header.mast nav > a,
+ #steward-refill-pattern .steward-tools-menu.menu > summary {font-size:13px;padding:0 8px;min-height:44px;}
+ #steward-refill-pattern .steward-tools-menu.menu {position:static;}
+ #steward-refill-pattern .steward-tools-panel {left:8px;right:8px;width:auto;max-width:none;}
+}
 
 </style>
 <style id="steward-commons-style">
@@ -2909,7 +2987,7 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
   footer.remove();content.remove();
   const toggle = root.commons.createToolButton({label:"Settings",icon:root.commons.createInatorIcon("parameters"),onClick:()=>{
     if(record){fill(record.value);transaction?.begin();}
-    announceDialog(true);surface.open(toggle);if(!transaction) load();
+    announceDialog(true);surface.open(root.querySelector('#steward-tools-menu > summary')||toggle);if(!transaction) load();
   }});
   toggle.id="open-steward-settings";
   root.querySelector("#open-steward-settings").replaceWith(toggle);
@@ -2997,11 +3075,12 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
     if(root.querySelector('#refresh-dashboard').disabled){status.textContent='Wait for Refresh to finish, then export.';return;}
     root.exporting=true;button.disabled=true;status.textContent='Preparing PDF…';
     const details=[...root.querySelectorAll('details')].map(el=>({el,open:el.open}));
-    const panels=[...root.querySelectorAll('[role=tabpanel]')].map(el=>({el,hidden:el.hidden}));
+    const panels=[...root.querySelectorAll(':scope > main > [data-steward-section]')].map(el=>({el,hidden:el.hidden}));
     const originalWidth=root.style.width,originalMaxWidth=root.style.maxWidth;
     try {
       await root.prepareRefillTokens?.();
-      for(const {el} of details)el.open=true;
+      for(const {el} of details)if(!el.closest('.steward-header'))el.open=true;
+      root.querySelector('#steward-tools-menu').open=false;
       for(const {el} of panels)el.hidden=false;
       // Capture full tables even when the report is opened on a phone.
       root.style.width=Math.max(960,Math.ceil(root.getBoundingClientRect().width))+'px';
@@ -3493,17 +3572,13 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 </script>
 
 <style id="steward-navigation-style">
-#steward-refill-pattern .steward-navigation {grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;max-width:100%;padding:4px 0;border-top:1px solid var(--border);}
-#steward-refill-pattern .steward-navigation button {background:none;border:0;border-radius:5px;padding:9px 12px;min-height:40px;color:var(--muted-foreground);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;}
-#steward-refill-pattern .steward-navigation button[aria-selected=true] {color:var(--foreground);background:var(--muted);font-weight:600;}
-#steward-refill-pattern .steward-navigation button:focus-visible {outline:2px solid var(--blue);outline-offset:-2px;}
-#steward-refill-pattern [role=tabpanel][hidden],#steward-refill-pattern .steward-global-alerts[hidden] {display:none!important;}
+#steward-refill-pattern [data-steward-section][hidden],#steward-refill-pattern .steward-global-alerts[hidden] {display:none!important;}
 #steward-refill-pattern .steward-global-alerts {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;}
 #steward-refill-pattern .steward-global-alert {display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;min-height:44px;border:0;border-radius:6px;padding:10px 12px;text-align:left;font:inherit;font-size:14px;font-weight:650;cursor:pointer;}
 #steward-refill-pattern .steward-global-alert[data-tone=danger] {background:#ae2835;color:white;}
 #steward-refill-pattern .steward-global-alert[data-tone=caution] {background:#e8b657;color:#261b08;}
 #steward-refill-pattern .steward-global-alert svg {width:20px;height:20px;flex:none;}
-@media print {#steward-refill-pattern .steward-navigation {display:none;}#steward-refill-pattern [role=tabpanel][hidden] {display:block!important;}}
+@media print {#steward-refill-pattern .steward-navigation {display:none;}#steward-refill-pattern [data-steward-section][hidden] {display:block!important;}}
 #steward-refill-pattern .swarm-filters {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
 #steward-refill-pattern .swarm-filters label {display:grid;gap:4px;font-size:13px;min-width:120px;flex:1;}
 #steward-refill-pattern .swarm-filters :is(select,input) {width:100%;min-width:0;min-height:38px;font:inherit;color:var(--foreground);background:var(--background);border:1px solid var(--border);border-radius:5px;padding:6px;}
@@ -3513,22 +3588,10 @@ document.getElementById("steward-refill-pattern").commons = Object.freeze({ crea
 .steward-message-dialog .swarm-message-body {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin-bottom:16px;}
 .steward-message-dialog article+article {border-top:1px solid var(--border);padding-top:16px;margin-top:16px;}
 /* Page headings replace the former outer disclosure controls. */
-#steward-refill-pattern > main > [role=tabpanel] {border:0;margin-top:12px;min-width:0;}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
+#steward-refill-pattern > main > [data-steward-section] {border:0;margin-top:12px;min-width:0;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {font-size:13px;font-weight:400;}
-#steward-refill-pattern .steward-header {grid-template-columns:minmax(210px,1fr) auto auto;align-items:center;gap:8px 16px;}
-#steward-refill-pattern .steward-brand {font-size:1.8rem;min-height:48px;}
-#steward-refill-pattern .steward-brand svg {width:42px;height:42px;}
-#steward-refill-pattern .steward-horizon {grid-column:2;grid-row:1;min-width:75px;}
-#steward-refill-pattern #time-range-toggle {min-height:44px;padding:4px 6px;gap:2px;}
-#steward-refill-pattern #time-range-toggle > span {font-size:11px;}
-#steward-refill-pattern #time-range-toggle strong {font-size:14px;}
-#steward-refill-pattern .steward-tools {grid-column:3;grid-row:1;align-items:center;}
-#steward-refill-pattern .steward-tools .inator-tool-button {border:0;min-height:44px;min-width:0;padding:8px;display:flex;gap:5px;align-items:center;}
-#steward-refill-pattern .steward-tools .inator-tool-button__icon svg {width:18px;height:18px;}
-#steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:12px;}
-#steward-refill-pattern #open-steward-settings {border-left:1px solid var(--border);border-radius:0;margin-left:8px;padding-left:14px;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table {width:100%;min-width:720px;table-layout:fixed;}
 #steward-refill-pattern [data-steward-section=swarm] th:nth-child(1),#steward-refill-pattern [data-steward-section=swarm] th:nth-child(2) {width:130px;}
 #steward-refill-pattern [data-steward-section=swarm] th:nth-child(4) {width:110px;}
@@ -3546,18 +3609,9 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 #steward-refill-pattern .swarm-message-row {cursor:pointer;}
 #steward-refill-pattern .swarm-message-row:hover {background:var(--muted);}
 #steward-refill-pattern .swarm-message-link {font-size:13px;text-decoration:underline;text-underline-offset:3px;}
-@media(max-width:760px){
- #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;}
- #steward-refill-pattern .steward-brand {grid-column:1/-1;font-size:1.6rem;min-height:44px;}
- #steward-refill-pattern .steward-horizon {grid-column:1;grid-row:2;}
- #steward-refill-pattern .steward-tools {grid-column:2;grid-row:2;}
- #steward-refill-pattern .steward-tools .inator-tool-button {padding:8px 6px;min-height:44px;}
- #steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:11px;}
- #steward-refill-pattern #open-steward-settings {margin-left:4px;padding-left:10px;}
-}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {justify-content:flex-start;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-page-heading {justify-content:flex-start;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
 /* Keep native selectors stable and give their arrow a consistent inset. */
 #steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {
@@ -3608,29 +3662,28 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
  const names={refills:'Refills',swarm:'The Swarm',conversation:'Conversations',engagement:'Time engagement',threads:'Thread health'};
  root.querySelector(':scope > main > [data-steward-section=refills]').after(root.querySelector(':scope > main > [data-steward-section=swarm]'));
  const panels=[...root.querySelectorAll(':scope > main > section[data-steward-section]')].filter(el=>names[el.dataset.stewardSection]);
- const nav=document.createElement('nav');nav.className='steward-navigation';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Dashboard views');
+ const nav=header.querySelector('nav');nav.classList.add('steward-navigation');
+ const toolsMenu=header.querySelector('#steward-tools-menu');
  const alerts=document.createElement('div');alerts.className='steward-global-alerts';alerts.hidden=true;alerts.setAttribute('aria-live','polite');
  let snapshot={},messages=null,selected=root.stewardPreferences?.read('activeView')??'refills';
  const buttons=new Map();
  function select(name,focus=false){
   if(!buttons.has(name))name='refills';selected=name;
   for(const panel of panels){const active=panel.dataset.stewardSection===name;panel.hidden=!active;}
-  for(const [key,button] of buttons){button.setAttribute('aria-selected',String(key===name));button.tabIndex=key===name?0:-1;}
+  for(const [key,button] of buttons){if(key===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
+  toolsMenu.open=false;
   if(focus)buttons.get(name).focus();root.stewardPreferences?.write('activeView',name);window.dispatchEvent(new Event('resize'));window.dispatchEvent(new CustomEvent('steward:view-change',{detail:name}));
  }
  for(const panel of panels){
-  const key=panel.dataset.stewardSection,button=document.createElement('button');button.type='button';button.textContent=names[key];button.id='steward-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','steward-view-'+key);button.addEventListener('click',()=>select(key));
-  panel.id='steward-view-'+key;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);buttons.set(key,button);nav.append(button);
+  const key=panel.dataset.stewardSection,button=nav.querySelector('a[href="#steward-view-'+key+'"]');button.id='steward-tab-'+key;button.setAttribute('aria-controls','steward-view-'+key);button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();select(key);});
+  panel.id='steward-view-'+key;panel.setAttribute('role','region');panel.setAttribute('aria-labelledby',button.id);buttons.set(key,button);
  }
- nav.addEventListener('keydown',event=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const keys=[...buttons.keys()],index=keys.indexOf(selected),next=event.key==='Home'?0:event.key==='End'?keys.length-1:(index+(event.key==='ArrowRight'?1:-1)+keys.length)%keys.length;select(keys[next],true);
- });
+ header.querySelector('#open-steward-settings').addEventListener('click',()=>{toolsMenu.open=false;});
  function renderAlerts(){
   alerts.replaceChildren();const notices=alertsFor(snapshot);alerts.hidden=!notices.length;
   for(const notice of notices){const button=document.createElement('button');button.type='button';button.className='steward-global-alert';button.dataset.tone=notice.tone;button.append(root.commons.createInatorIcon('fail'),document.createTextNode(notice.text));button.addEventListener('click',()=>{select(notice.view,true);if(notice.view==='swarm')window.dispatchEvent(new CustomEvent('steward:swarm-focus',{detail:notice}));});alerts.append(button);}
  }
- const tools=header.querySelector('.steward-tools');tools.append(header.querySelector('#open-steward-settings'));
- header.append(alerts,nav);root.selectStewardView=select;select(selected);
+ header.append(alerts);root.selectStewardView=select;select(selected);
  window.addEventListener('steward:thread-health-result',event=>{snapshot={...snapshot,...event.detail};if(messages)snapshot.swarm=messages;renderAlerts();});window.addEventListener('steward:messages-result',event=>{if(!event.detail?.error){messages=event.detail;snapshot.swarm=messages;renderAlerts();}});setInterval(renderAlerts,60000);
 })();
 
@@ -3709,3 +3762,32 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 @media print { .mast nav, .foot, .skip { display: none; } }
 
 </style>
+
+<script id="steward-family-runtime">
+(()=>{
+// The website's menus and Copy buttons. The menus are <details>, so they open without this; it closes one when another
+// opens, on Escape (back to its name), and on a click or a Tab elsewhere, and marks the page you are on.
+const menus = [...document.querySelectorAll('.menu')];
+for (const m of menus) {
+  m.addEventListener('toggle', () => { if (m.open) for (const o of menus) if (o !== m) o.open = false; });
+  m.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+  m.addEventListener('focusout', e => { if (e.relatedTarget && !m.contains(e.relatedTarget)) m.open = false; });
+}
+document.addEventListener('pointerdown', e => { for (const m of menus) if (!m.contains(e.target)) m.open = false; });
+const plain = u => u.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
+for (const a of document.querySelectorAll('.mast nav a')) {
+  const u = new URL(a.href);
+  if (u.origin !== location.origin || u.hash || plain(u) !== plain(location)) continue;
+  a.setAttribute('aria-current', 'page');
+  a.closest('.menu')?.classList.add('here');
+}
+for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
+  const from = document.getElementById(b.dataset.copy);
+  try { await navigator.clipboard.writeText(from.textContent); b.textContent = 'Copied'; } catch {
+    getSelection().selectAllChildren(from); b.textContent = 'Selected';   // no clipboard here: ready for the copy key
+  }
+  setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+});
+
+})();
+</script>

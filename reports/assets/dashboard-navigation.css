@@ -1,14 +1,10 @@
-#steward-refill-pattern .steward-navigation {grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;max-width:100%;padding:4px 0;border-top:1px solid var(--border);}
-#steward-refill-pattern .steward-navigation button {background:none;border:0;border-radius:5px;padding:9px 12px;min-height:40px;color:var(--muted-foreground);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;}
-#steward-refill-pattern .steward-navigation button[aria-selected=true] {color:var(--foreground);background:var(--muted);font-weight:600;}
-#steward-refill-pattern .steward-navigation button:focus-visible {outline:2px solid var(--blue);outline-offset:-2px;}
-#steward-refill-pattern [role=tabpanel][hidden],#steward-refill-pattern .steward-global-alerts[hidden] {display:none!important;}
+#steward-refill-pattern [data-steward-section][hidden],#steward-refill-pattern .steward-global-alerts[hidden] {display:none!important;}
 #steward-refill-pattern .steward-global-alerts {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;}
 #steward-refill-pattern .steward-global-alert {display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;min-height:44px;border:0;border-radius:6px;padding:10px 12px;text-align:left;font:inherit;font-size:14px;font-weight:650;cursor:pointer;}
 #steward-refill-pattern .steward-global-alert[data-tone=danger] {background:#ae2835;color:white;}
 #steward-refill-pattern .steward-global-alert[data-tone=caution] {background:#e8b657;color:#261b08;}
 #steward-refill-pattern .steward-global-alert svg {width:20px;height:20px;flex:none;}
-@media print {#steward-refill-pattern .steward-navigation {display:none;}#steward-refill-pattern [role=tabpanel][hidden] {display:block!important;}}
+@media print {#steward-refill-pattern .steward-navigation {display:none;}#steward-refill-pattern [data-steward-section][hidden] {display:block!important;}}
 #steward-refill-pattern .swarm-filters {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
 #steward-refill-pattern .swarm-filters label {display:grid;gap:4px;font-size:13px;min-width:120px;flex:1;}
 #steward-refill-pattern .swarm-filters :is(select,input) {width:100%;min-width:0;min-height:38px;font:inherit;color:var(--foreground);background:var(--background);border:1px solid var(--border);border-radius:5px;padding:6px;}
@@ -18,22 +14,10 @@
 .steward-message-dialog .swarm-message-body {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin-bottom:16px;}
 .steward-message-dialog article+article {border-top:1px solid var(--border);padding-top:16px;margin-top:16px;}
 /* Page headings replace the former outer disclosure controls. */
-#steward-refill-pattern > main > [role=tabpanel] {border:0;margin-top:12px;min-width:0;}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
+#steward-refill-pattern > main > [data-steward-section] {border:0;margin-top:12px;min-width:0;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-page-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;font-size:20px;font-weight:600;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-disclosure-content {border:0;border-radius:0;padding:0;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {font-size:13px;font-weight:400;}
-#steward-refill-pattern .steward-header {grid-template-columns:minmax(210px,1fr) auto auto;align-items:center;gap:8px 16px;}
-#steward-refill-pattern .steward-brand {font-size:1.8rem;min-height:48px;}
-#steward-refill-pattern .steward-brand svg {width:42px;height:42px;}
-#steward-refill-pattern .steward-horizon {grid-column:2;grid-row:1;min-width:75px;}
-#steward-refill-pattern #time-range-toggle {min-height:44px;padding:4px 6px;gap:2px;}
-#steward-refill-pattern #time-range-toggle > span {font-size:11px;}
-#steward-refill-pattern #time-range-toggle strong {font-size:14px;}
-#steward-refill-pattern .steward-tools {grid-column:3;grid-row:1;align-items:center;}
-#steward-refill-pattern .steward-tools .inator-tool-button {border:0;min-height:44px;min-width:0;padding:8px;display:flex;gap:5px;align-items:center;}
-#steward-refill-pattern .steward-tools .inator-tool-button__icon svg {width:18px;height:18px;}
-#steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:12px;}
-#steward-refill-pattern #open-steward-settings {border-left:1px solid var(--border);border-radius:0;margin-left:8px;padding-left:14px;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table {width:100%;min-width:720px;table-layout:fixed;}
 #steward-refill-pattern [data-steward-section=swarm] th:nth-child(1),#steward-refill-pattern [data-steward-section=swarm] th:nth-child(2) {width:130px;}
 #steward-refill-pattern [data-steward-section=swarm] th:nth-child(4) {width:110px;}
@@ -51,18 +35,9 @@ html[data-theme=light] #steward-refill-pattern .swarm-peer[data-provider=claude]
 #steward-refill-pattern .swarm-message-row {cursor:pointer;}
 #steward-refill-pattern .swarm-message-row:hover {background:var(--muted);}
 #steward-refill-pattern .swarm-message-link {font-size:13px;text-decoration:underline;text-underline-offset:3px;}
-@media(max-width:760px){
- #steward-refill-pattern .steward-header {grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;}
- #steward-refill-pattern .steward-brand {grid-column:1/-1;font-size:1.6rem;min-height:44px;}
- #steward-refill-pattern .steward-horizon {grid-column:1;grid-row:2;}
- #steward-refill-pattern .steward-tools {grid-column:2;grid-row:2;}
- #steward-refill-pattern .steward-tools .inator-tool-button {padding:8px 6px;min-height:44px;}
- #steward-refill-pattern .steward-tools .inator-tool-button__label {font-size:11px;}
- #steward-refill-pattern #open-steward-settings {margin-left:4px;padding-left:10px;}
-}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-page-heading {justify-content:flex-start;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-page-heading {justify-content:flex-start;}
 #steward-refill-pattern .steward-page-heading .steward-summary-metrics {margin-left:auto;}
-#steward-refill-pattern > main > [role=tabpanel] > .steward-disclosure-content {background:transparent;}
+#steward-refill-pattern > main > [data-steward-section] > .steward-disclosure-content {background:transparent;}
 #steward-refill-pattern [data-steward-section=swarm] .conversation-table :is(th,td) {text-align:left;vertical-align:top;padding:9px 8px;line-height:1.45;}
 /* Keep native selectors stable and give their arrow a consistent inset. */
 #steward-refill-pattern select:not([multiple]),.inator-dialog.steward-settings-dialog select {
